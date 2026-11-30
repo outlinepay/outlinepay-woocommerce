@@ -40,6 +40,7 @@ What the plugin does:
 * Adds refunds made in your payment provider's dashboard to the order, so WooCommerce shows the same refunded total.
 * Can let shoppers cancel their own paid orders from My Account. Cancelling refunds the full payment and cancels the order. Off until you turn on "Let shoppers cancel their own paid orders".
 * Shows a "View card receipt" link for card payments on the order screen, the thank-you page, the shopper's order page and the completed-order email.
+* Shows the card approval number on the order screen, the thank-you page, the shopper's order page and the processing-order and completed-order emails. Payments without one, such as points payments, show no line.
 * Supports High-Performance Order Storage (HPOS).
 * Walks you through setup after you connect. The OutlinePay page lists each check in two groups: needed to take payments, and keeps things running smoothly. Fix all makes the fixes the plugin can make itself. Payment methods show at checkout once every check needed to take payments passes.
 * Checks its own setup. The Self-check on the OutlinePay page shows each check, who needs to act when one fails, a button for the fixes the plugin can make, and a diagnostic code to send to your payment provider. It also runs once a day, and again when the store currency or the site address changes, or after an update.

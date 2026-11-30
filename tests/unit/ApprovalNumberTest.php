@@ -233,12 +233,129 @@ class ApprovalNumberTest extends RefundTestCase {
 	public function test_the_email_number_hooks_in_before_the_receipt_link() {
 		$hooks = array();
 		Functions\when( 'add_action' )->alias(
-			static function ( $hook, $callback, $priority = 10 ) use ( &$hooks ) {
-				$hooks[] = array( $hook, $callback[1], $priority );
+			static function ( $hook, $callback, $priority = 10, $accepted_args = 1 ) use ( &$hooks ) {
+				$hooks[] = array( $hook, $callback[1], $priority, $accepted_args );
 			}
 		);
 		Order_Display::register();
-		$this->assertContains( array( 'woocommerce_email_after_order_table', 'email_approval_number', 5 ), $hooks );
-		$this->assertContains( array( 'woocommerce_email_after_order_table', 'email_receipt', 10 ), $hooks );
+		$this->assertContains( array( 'woocommerce_email_after_order_table', 'email_approval_number', 5, 4 ), $hooks );
+		$this->assertContains( array( 'woocommerce_email_after_order_table', 'email_receipt', 10, 4 ), $hooks );
+	}
+
+	/** An order that waits for its payment, with attempts this store opened. */
+	private function pending_order( array $attempts = array( 'ppay_mine' ) ) {
+		$this->order->status                            = 'pending';
+		$this->order->date_paid                         = null;
+		$this->order->meta[ Order_Sync::META_ATTEMPTS ] = $attempts;
+		unset( $this->order->meta[ Order_Sync::META_APPLIED ] );
+	}
+
+	public function test_the_processing_email_sent_from_payment_complete_carries_the_number() {
+		$this->pending_order();
+		$printed                          = null;
+		$this->order->on_payment_complete = static function ( $order ) use ( &$printed ) {
+			// What WooCommerce's processing email prints, at the moment it is sent.
+			ob_start();
+			Order_Display::email_approval_number( $order, false, false, (object) array( 'id' => 'customer_processing_order' ) );
+			$printed = ob_get_clean();
+		};
+		$this->assertSame( Order_Sync::COMPLETE, Order_Sync::apply( $this->order, self::payment( array( 'approval_number' => '01234567' ) ) ) );
+		$this->assertSame( 1, $this->order->completed_calls );
+		$this->assertSame( '<p class="outlinepay-approval-number">Approval number: <strong>01234567</strong></p>', $printed );
+	}
+
+	public function test_a_new_payment_without_a_number_clears_the_earlier_number() {
+		$this->pending_order( array( 'ppay_first', 'ppay_mine' ) );
+		$this->order->meta[ Order_Sync::META_PAYMENT_ID ] = 'ppay_first';
+		$this->order->meta[ Order_Sync::META_APPROVAL ]   = self::NUMBER;
+		$this->assertSame( Order_Sync::COMPLETE, Order_Sync::apply( $this->order, self::payment() ) );
+		$this->assertSame( 'ppay_mine', $this->order->meta[ Order_Sync::META_PAYMENT_ID ] );
+		$this->assertArrayNotHasKey( Order_Sync::META_APPROVAL, $this->order->meta );
+	}
+
+	public function test_a_new_payment_without_a_number_clears_it_after_a_launch_moved_the_payment_id() {
+		// The gateway writes each new attempt's id at launch, so the paying
+		// payment's id may already be stored when it completes.
+		$this->pending_order( array( 'ppay_first', 'ppay_mine' ) );
+		$this->order->meta[ Order_Sync::META_APPROVAL ] = self::NUMBER;
+		Order_Sync::apply( $this->order, self::payment( array( 'approval_number' => null ) ) );
+		$this->assertArrayNotHasKey( Order_Sync::META_APPROVAL, $this->order->meta );
+	}
+
+	public function test_a_new_payment_with_its_own_number_replaces_the_earlier_number() {
+		$this->pending_order( array( 'ppay_first', 'ppay_mine' ) );
+		$this->order->meta[ Order_Sync::META_PAYMENT_ID ] = 'ppay_first';
+		$this->order->meta[ Order_Sync::META_APPROVAL ]   = self::NUMBER;
+		Order_Sync::apply( $this->order, self::payment( array( 'approval_number' => '01234567' ) ) );
+		$this->assertSame( '01234567', $this->order->meta[ Order_Sync::META_APPROVAL ] );
+	}
+
+	public function test_a_number_only_change_saves() {
+		$saves = $this->order->saves;
+		Order_Sync::apply( $this->order, self::payment( array( 'approval_number' => self::NUMBER ) ) );
+		$this->assertSame( $saves + 1, $this->order->saves );
+	}
+
+	public function test_a_receipt_only_change_saves() {
+		$saves = $this->order->saves;
+		Order_Sync::apply( $this->order, self::payment( array( 'receipt_url' => 'https://x.example/receipt' ) ) );
+		$this->assertSame( $saves + 1, $this->order->saves );
+		$this->assertArrayNotHasKey( Order_Sync::META_APPROVAL, $this->order->meta );
+	}
+
+	public function test_another_paid_payment_on_a_paid_order_does_not_store_its_number() {
+		$this->order->meta[ Order_Sync::META_ATTEMPTS ] = array( 'ppay_mine', 'ppay_two' );
+		$decision = Order_Sync::apply(
+			$this->order,
+			self::payment(
+				array(
+					'id'              => 'ppay_two',
+					'approval_number' => self::NUMBER,
+				)
+			)
+		);
+		$this->assertSame( Order_Sync::COMPLETE, $decision, 'only the payment id gate stops it' );
+		$this->assertArrayNotHasKey( Order_Sync::META_APPROVAL, $this->order->meta );
+	}
+
+	public function test_a_decision_other_than_complete_does_not_store_the_number() {
+		$decision = Order_Sync::apply(
+			$this->order,
+			self::payment(
+				array(
+					'status'          => 'failed',
+					'approval_number' => self::NUMBER,
+				)
+			)
+		);
+		$this->assertSame( Order_Sync::RETRY, $decision, 'reaches after_status, so only the decision gate stops it' );
+		$this->assertArrayNotHasKey( Order_Sync::META_APPROVAL, $this->order->meta );
+	}
+
+	public function test_a_settled_order_does_not_store_the_number() {
+		$this->order->meta[ Order_Sync::META_SETTLED ] = 'double';
+		$decision = Order_Sync::apply( $this->order, self::payment( array( 'approval_number' => self::NUMBER ) ) );
+		$this->assertSame( Order_Sync::COMPLETE, $decision, 'only the settled gate stops it' );
+		$this->assertArrayNotHasKey( Order_Sync::META_APPROVAL, $this->order->meta );
+	}
+
+	/**
+	 * @dataProvider later_bad_values
+	 */
+	public function test_a_later_bad_value_does_not_erase_or_replace_a_stored_number( $value ) {
+		$this->order->meta[ Order_Sync::META_APPROVAL ] = self::NUMBER;
+		$saves = $this->order->saves;
+		Order_Sync::apply( $this->order, self::payment( array( 'approval_number' => $value ) ) );
+		$this->assertSame( self::NUMBER, $this->order->meta[ Order_Sync::META_APPROVAL ] );
+		$this->assertSame( $saves, $this->order->saves );
+	}
+
+	public function later_bad_values() {
+		return array(
+			'empty'     => array( '' ),
+			'space'     => array( '0123 4567' ),
+			'script'    => array( '<script>' ),
+			'too long'  => array( str_repeat( '1', 33 ) ),
+		);
 	}
 }

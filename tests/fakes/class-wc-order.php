@@ -20,6 +20,8 @@ class WC_Order {
 	public $billing         = array();
 	/** @var WC_Order_Refund[] */
 	public $refunds         = array();
+	/** @var callable|null Runs inside payment_complete, where WooCommerce sends the status emails. */
+	public $on_payment_complete = null;
 	/** @var callable|null Builds WooCommerce's "status changed" prefix, as update_status does. */
 	public $status_prefix   = null;
 
@@ -65,6 +67,9 @@ class WC_Order {
 		++$this->completed_calls;
 		$this->transaction = $transaction;
 		$this->status      = 'processing';
+		if ( $this->on_payment_complete ) {
+			call_user_func( $this->on_payment_complete, $this );
+		}
 		return true;
 	}
 	public function get_payment_method() {

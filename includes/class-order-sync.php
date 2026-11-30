@@ -540,6 +540,16 @@ final class Order_Sync {
 					return;
 				}
 				self::take_back_gateway( $order, $payment );
+				// Set before payment_complete(): WooCommerce sends the processing
+				// email from inside it, with this order. The number belongs to the
+				// payment that pays the order, so a payment without one clears an
+				// earlier payment's number.
+				$approval = isset( $payment['approval_number'] ) ? Order_Display::safe_approval_number( $payment['approval_number'] ) : '';
+				if ( '' !== $approval ) {
+					$order->update_meta_data( self::META_APPROVAL, $approval );
+				} else {
+					$order->delete_meta_data( self::META_APPROVAL );
+				}
 				$order->update_meta_data( self::META_PAYMENT_ID, $payment_id );
 				// Written only here, when OutlinePay took the payment, so a test
 				// attempt on an order paid live elsewhere never reads as a test payment.
