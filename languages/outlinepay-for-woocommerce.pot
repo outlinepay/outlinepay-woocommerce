@@ -914,7 +914,7 @@ msgid "OutlinePay for WooCommerce needs WooCommerce to be installed and active."
 msgstr ""
 
 #: includes/class-refunds.php:109
-#: includes/class-refunds.php:335
+#: includes/class-refunds.php:337
 msgid "This store is not connected to OutlinePay. Refund this payment in your payment provider's dashboard."
 msgstr ""
 
@@ -954,90 +954,90 @@ msgid "Refunded %1$s through OutlinePay (refund %2$s)."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:193
+#: includes/class-refunds.php:195
 #, php-format
 msgid "The payment provider refused a refund of %1$s (refund %2$s). Nothing was refunded."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:208
+#: includes/class-refunds.php:210
 #, php-format
 msgid "OutlinePay is confirming a refund of %1$s with the payment provider (refund %2$s). It will be added to this order once confirmed."
 msgstr ""
 
-#: includes/class-refunds.php:213
+#: includes/class-refunds.php:215
 msgid "OutlinePay is confirming this refund with the payment provider. It will appear on this order automatically once confirmed."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: why OutlinePay refused, one sentence.
-#: includes/class-refunds.php:273
+#: includes/class-refunds.php:275
 #, php-format
 msgid "Refund of %1$s was refused: %2$s"
 msgstr ""
 
 #. translators: %s: amount such as 5,000 won.
-#: includes/class-refunds.php:298
+#: includes/class-refunds.php:300
 #, php-format
 msgid "OutlinePay did not answer a refund of %s. It may or may not have gone through. Do not refund this amount in your payment provider's dashboard. If it went through, it will appear on this order automatically, usually within a few minutes. Reload this order to check. Refunding the same amount again is safe: OutlinePay will not refund twice."
 msgstr ""
 
-#: includes/class-refunds.php:312
+#: includes/class-refunds.php:314
 msgid "OutlinePay did not answer. The refund may or may not have gone through. Wait a minute and check the order notes. To try again, refund the same amount."
 msgstr ""
 
-#: includes/class-refunds.php:316
+#: includes/class-refunds.php:318
 msgid "Refunds are paused for this store right now. Try again later, or refund in your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:318
+#: includes/class-refunds.php:320
 msgid "OutlinePay cannot refund this payment. Refund it in your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:320
+#: includes/class-refunds.php:322
 msgid "This payment method cannot be refunded from WooCommerce. Refund it in your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:322
+#: includes/class-refunds.php:324
 msgid "Partial refunds work for card payments only. Refund the full amount, or refund the rest in your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:324
+#: includes/class-refunds.php:326
 msgid "This is more than what is left to refund."
 msgstr ""
 
-#: includes/class-refunds.php:326
+#: includes/class-refunds.php:328
 msgid "Today's refund limit for this store is reached. Ask your payment provider."
 msgstr ""
 
-#: includes/class-refunds.php:328
+#: includes/class-refunds.php:330
 msgid "A shopper cancel must refund everything that is left on the payment."
 msgstr ""
 
-#: includes/class-refunds.php:330
+#: includes/class-refunds.php:332
 msgid "OutlinePay already has a different refund with this refund's number. Reload the order and check its refunds before you try again."
 msgstr ""
 
-#: includes/class-refunds.php:332
+#: includes/class-refunds.php:334
 msgid "Your payment provider has not turned on refunds for this store. Refund it in your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:337
+#: includes/class-refunds.php:339
 msgid "OutlinePay does not know this payment. Refund it in your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:339
+#: includes/class-refunds.php:341
 msgid "OutlinePay could not accept this refund. Refund a whole number of won."
 msgstr ""
 
-#: includes/class-refunds.php:341
+#: includes/class-refunds.php:343
 msgid "OutlinePay did not accept this refund. Nothing was refunded. Refund it in your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:353
+#: includes/class-refunds.php:355
 msgid "The payment provider did not accept this amount. Nothing was refunded."
 msgstr ""
 
-#: includes/class-refunds.php:355
+#: includes/class-refunds.php:360
 msgid "The payment provider refused this refund. Nothing was refunded. Refund it in your payment provider's dashboard."
 msgstr ""
 
@@ -1046,60 +1046,60 @@ msgid "The payment provider says this payment was already cancelled. This refund
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:373
+#: includes/class-refunds.php:374
 #, php-format
 msgid "The payment provider says this payment was already cancelled. The refund of %1$s was not made (refund %2$s)."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:394
+#: includes/class-refunds.php:415
 #, php-format
 msgid "The payment provider did not complete the refund of %1$s (refund %2$s). Nothing was refunded."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay payment id.
-#: includes/class-refunds.php:416
+#: includes/class-refunds.php:437
 #, php-format
 msgid "OutlinePay cancelled the duplicate payment %2$s automatically. %1$s went back to the shopper. This order's own payment is unchanged."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay payment id.
-#: includes/class-refunds.php:418
+#: includes/class-refunds.php:439
 #, php-format
 msgid "%1$s of OutlinePay payment %2$s was refunded. That payment did not pay this order, so no refund is added to it."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:483
+#: includes/class-refunds.php:504
 #, php-format
 msgid "OutlinePay confirmed a refund of %1$s (refund %2$s), but WooCommerce could not add it to this order. The order may already show this refund. Check the order's refunds."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id, 3: reason.
-#: includes/class-refunds.php:512
+#: includes/class-refunds.php:533
 #, php-format
 msgid "OutlinePay confirmed a refund of %1$s (refund %2$s): %3$s."
 msgstr ""
 
-#: includes/class-refunds.php:921
+#: includes/class-refunds.php:942
 #: includes/class-shopper-cancel.php:288
 msgid "Cancelled by the shopper"
 msgstr ""
 
-#: includes/class-refunds.php:925
+#: includes/class-refunds.php:946
 msgid "Refunded in the payment provider's dashboard"
 msgstr ""
 
-#: includes/class-refunds.php:927
+#: includes/class-refunds.php:948
 msgid "Duplicate payment cancelled automatically"
 msgstr ""
 
-#: includes/class-refunds.php:929
+#: includes/class-refunds.php:950
 msgid "Refund confirmed by the payment provider"
 msgstr ""
 
 #. translators: %s: amount in Korean won, such as 5,000.
-#: includes/class-refunds.php:952
+#: includes/class-refunds.php:973
 #, php-format
 msgid "%s won"
 msgstr ""
@@ -1356,26 +1356,26 @@ msgid "Your order is cancelled. The full payment goes back to your card or accou
 msgstr ""
 
 #. translators: %s: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:305
+#: includes/class-shopper-cancel.php:307
 #, php-format
 msgid "The shopper tried to cancel this order, but the payment provider refused the refund (refund %s). Nothing was refunded. The order is unchanged."
 msgstr ""
 
 #. translators: %s: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:319
+#: includes/class-shopper-cancel.php:321
 #, php-format
 msgid "The refund is being confirmed with the payment provider (refund %s)."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:326
+#: includes/class-shopper-cancel.php:328
 msgid "Your cancellation is being confirmed. We will email you."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:344
+#: includes/class-shopper-cancel.php:346
 msgid "The shopper asked to cancel, but OutlinePay's answer was lost. If the refund went through, this order will be cancelled automatically. Do not ship it until then."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:346
+#: includes/class-shopper-cancel.php:348
 msgid "We could not confirm your cancellation yet. We will email you."
 msgstr ""
 
