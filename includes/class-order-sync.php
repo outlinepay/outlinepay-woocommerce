@@ -27,6 +27,7 @@ final class Order_Sync {
 	const META_VA         = '_outlinepay_virtual_account';
 	const META_MODE       = '_outlinepay_mode';
 	const META_RECEIPT    = '_outlinepay_receipt_url';
+	const META_APPROVAL   = '_outlinepay_approval_number';
 	const META_LAUNCH     = '_outlinepay_launch';
 	const META_NOTED      = '_outlinepay_attempt_notes';
 	const META_TELL       = '_outlinepay_shopper_notice';
@@ -430,7 +431,8 @@ final class Order_Sync {
 	}
 
 	/**
-	 * What a payment carries besides its status: the card receipt and refunds.
+	 * What a payment carries besides its status: the card receipt, the card
+	 * approval number and refunds.
 	 * Runs every time, so a refund delivery for a payment already applied
 	 * still lands. The caller holds the order lock.
 	 *
@@ -448,10 +450,24 @@ final class Order_Sync {
 			&& $payment['id'] === $order->get_meta( self::META_PAYMENT_ID )
 			&& '' === (string) $order->get_meta( self::META_SETTLED );
 
-		if ( $is_order_payment && isset( $payment['receipt_url'] ) ) {
-			$receipt = Order_Display::safe_receipt_url( $payment['receipt_url'] );
-			if ( '' !== $receipt && $receipt !== $order->get_meta( self::META_RECEIPT ) ) {
-				$order->update_meta_data( self::META_RECEIPT, $receipt );
+		if ( $is_order_payment ) {
+			$changed = false;
+			if ( isset( $payment['receipt_url'] ) ) {
+				$receipt = Order_Display::safe_receipt_url( $payment['receipt_url'] );
+				if ( '' !== $receipt && $receipt !== $order->get_meta( self::META_RECEIPT ) ) {
+					$order->update_meta_data( self::META_RECEIPT, $receipt );
+					$changed = true;
+				}
+			}
+			// A later payment without a number never erases a stored one.
+			if ( isset( $payment['approval_number'] ) ) {
+				$approval = Order_Display::safe_approval_number( $payment['approval_number'] );
+				if ( '' !== $approval && $approval !== $order->get_meta( self::META_APPROVAL ) ) {
+					$order->update_meta_data( self::META_APPROVAL, $approval );
+					$changed = true;
+				}
+			}
+			if ( $changed ) {
 				$order->save();
 			}
 		}

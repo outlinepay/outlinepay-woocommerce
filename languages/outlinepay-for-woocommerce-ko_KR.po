@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.1\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.2\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
 "POT-Creation-Date: 2026-10-28T03:02:35+00:00\n"
 "PO-Revision-Date: 2026-10-27 22:41-0400\n"
@@ -836,6 +836,13 @@ msgstr "%s 주문번호:"
 #, php-format
 msgid "To find this payment in the %s admin, search by this order number."
 msgstr "%s 관리자 페이지에서 이 결제를 찾으려면 이 주문번호로 검색하십시오."
+
+#: includes/class-order-display.php:170
+#: includes/class-order-display.php:173
+#: includes/class-order-display.php:209
+#: includes/class-order-display.php:319
+msgid "Approval number:"
+msgstr "승인번호:"
 
 #: includes/class-order-display.php:260
 msgid "Test payment"

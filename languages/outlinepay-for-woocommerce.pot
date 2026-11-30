@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.1\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.2\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
 "Last-Translator: OutlinePay <dev@outlinepay.com>\n"
 "Language-Team: OutlinePay <dev@outlinepay.com>\n"
@@ -735,6 +735,13 @@ msgstr ""
 #: includes/class-order-display.php:245
 #, php-format
 msgid "To find this payment in the %s admin, search by this order number."
+msgstr ""
+
+#: includes/class-order-display.php:170
+#: includes/class-order-display.php:173
+#: includes/class-order-display.php:209
+#: includes/class-order-display.php:319
+msgid "Approval number:"
 msgstr ""
 
 #: includes/class-order-display.php:260
