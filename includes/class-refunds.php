@@ -362,13 +362,14 @@ final class Refunds {
 
 	/**
 	 * Order note for a refund that failed because the provider says the
-	 * payment was already cancelled, outside OutlinePay.
+	 * payment was already cancelled by an earlier cancel. Used by the store's
+	 * refund, the later delivery, and the shopper's cancel.
 	 *
 	 * @param int    $amount Whole KRW.
 	 * @param string $id     OutlinePay refund id.
 	 * @return string
 	 */
-	private static function already_cancelled_note( $amount, $id ) {
+	public static function already_cancelled_note( $amount, $id ) {
 		/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
 		return sprintf( __( 'The payment provider says this payment was already cancelled. The refund of %1$s was not made (refund %2$s).', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id );
 	}

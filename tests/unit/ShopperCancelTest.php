@@ -284,6 +284,18 @@ class ShopperCancelTest extends RefundTestCase {
 		$this->assertStringContainsString( 'OutlinePay confirmed a refund of 25,000 won (refund pref_one): Cancelled by the shopper.', $this->notes() );
 	}
 
+	public function test_a_cancel_answered_already_cancelled_tells_the_shopper_to_contact_the_store_and_notes_it_for_the_merchant() {
+		$this->answers[] = self::json( 200, self::refund( array( 'amount' => 25000, 'status' => 'failed', 'failure_code' => 'already_cancelled', 'requested_by' => 'shopper', 'refund_id' => 'shopper-cancel-42' ) ) );
+
+		$result = $this->cancel();
+		$this->assertSame( 'error', $result['type'] );
+		$this->assertSame( 'This order cannot be cancelled online. Contact the store.', $result['message'] );
+		$this->assertSame( 'processing', $this->order->status );
+		$this->assertCount( 0, $this->order->refunds );
+		$this->assertSame( 'The payment provider says this payment was already cancelled. The refund of 25,000 won was not made (refund pref_one).', $this->find_note( 'The payment provider says' ) );
+		$this->assertNull( $this->find_note( 'The shopper tried to cancel' ) );
+	}
+
 	private function find_note( $prefix ) {
 		foreach ( $this->order->notes as $note ) {
 			if ( 0 === strpos( $note, $prefix ) ) {

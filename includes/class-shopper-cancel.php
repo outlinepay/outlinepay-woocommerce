@@ -301,8 +301,10 @@ final class Shopper_Cancel {
 					Notes::write(
 						$order,
 						fn () => Order_Sync::note(
-							/* translators: %s: OutlinePay refund id. */
-							sprintf( __( 'The shopper tried to cancel this order, but the payment provider refused the refund (refund %s). Nothing was refunded. The order is unchanged.', 'outlinepay-for-woocommerce' ), $refund['id'] ),
+							isset( $refund['failure_code'] ) && 'already_cancelled' === $refund['failure_code']
+								? Refunds::already_cancelled_note( $refund['amount'], $refund['id'] )
+								/* translators: %s: OutlinePay refund id. */
+								: sprintf( __( 'The shopper tried to cancel this order, but the payment provider refused the refund (refund %s). Nothing was refunded. The order is unchanged.', 'outlinepay-for-woocommerce' ), $refund['id'] ),
 							$refund
 						)
 					);
