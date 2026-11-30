@@ -209,7 +209,7 @@ class ApprovalNumberTest extends RefundTestCase {
 		$this->order->meta[ Order_Sync::META_APPROVAL ] = self::NUMBER;
 		foreach ( array( 'customer_processing_order', 'customer_completed_order' ) as $id ) {
 			$this->assertSame( '<p class="outlinepay-approval-number">Approval number: <strong>12345678</strong></p>', $this->email( $id ), $id );
-			$this->assertSame( "Approval number: 12345678\n\n", $this->email( $id, true ), $id . ' plain' );
+			$this->assertSame( "\nApproval number: 12345678\n\n", $this->email( $id, true ), $id . ' plain' );
 		}
 	}
 

@@ -167,7 +167,8 @@ final class Order_Display {
 			return;
 		}
 		if ( $plain_text ) {
-			echo esc_html( __( 'Approval number:', 'outlinepay-for-woocommerce' ) . ' ' . $number ) . "\n\n";
+			// A blank line first: WooCommerce's totals rows end right above.
+			echo "\n" . esc_html( __( 'Approval number:', 'outlinepay-for-woocommerce' ) . ' ' . $number ) . "\n\n";
 			return;
 		}
 		echo '<p class="outlinepay-approval-number">' . esc_html__( 'Approval number:', 'outlinepay-for-woocommerce' ) . ' <strong>' . esc_html( $number ) . '</strong></p>';
