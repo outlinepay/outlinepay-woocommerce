@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.2\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.3\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
 "POT-Creation-Date: 2026-10-28T03:02:35+00:00\n"
 "PO-Revision-Date: 2026-10-27 22:41-0400\n"
@@ -1295,6 +1295,25 @@ msgid ""
 msgstr ""
 "결제대행사가 이 환불을 거절했습니다. 환불된 금액은 없습니다. 결제대행사 관리 "
 "화면에서 환불하십시오."
+
+#: includes/class-refunds.php:358
+msgid ""
+"The payment provider says this payment was already cancelled. This refund "
+"was not made. If the shopper has the money back, record it on this order "
+"with the manual refund button."
+msgstr ""
+"결제대행사는 이 결제가 이미 취소되었다고 합니다. 이 환불은 이루어지지 않았습"
+"니다. 구매자가 돈을 돌려받았다면 수동 환불 버튼으로 이 주문에 기록하십시오."
+
+#. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
+#: includes/class-refunds.php:373
+#, php-format
+msgid ""
+"The payment provider says this payment was already cancelled. The refund of "
+"%1$s was not made (refund %2$s)."
+msgstr ""
+"결제대행사는 이 결제가 이미 취소되었다고 합니다. %1$s 환불은 이루어지지 않았"
+"습니다 (환불 %2$s)."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
 #: includes/class-refunds.php:394

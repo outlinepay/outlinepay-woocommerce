@@ -312,6 +312,7 @@ class ShopperCancelTest extends RefundTestCase {
 			'cap'         => array( self::refusal( 409, 'refund_cap_reached' ), 'Contact the store' ),
 			'not full'    => array( self::refusal( 409, 'shopper_cancel_not_full' ), 'Contact the store' ),
 			'provider no' => array( self::json( 200, self::refund( array( 'status' => 'failed', 'failure_code' => 'not_cancellable' ) ) ), 'Contact the store' ),
+			'cancelled'   => array( self::json( 200, self::refund( array( 'status' => 'failed', 'failure_code' => 'already_cancelled' ) ) ), 'Contact the store' ),
 		);
 	}
 }

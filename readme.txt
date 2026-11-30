@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 9.9
-Stable tag: 0.7.2
+Stable tag: 0.7.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,6 +146,9 @@ CookiePay is the payment provider that takes the payment. The shopper clicks Pay
 CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 
 == Changelog ==
+
+= 0.7.3 =
+* Tells the merchant when the payment provider says a payment was already cancelled, in the refund error and the order note. The error points to the manual refund button.
 
 = 0.7.2 =
 * Shows the card approval number on the order screen, the shopper's order pages and order emails when the payment has one.

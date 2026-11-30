@@ -79,6 +79,25 @@ class ProcessRefundTest extends RefundTestCase {
 		);
 	}
 
+	public function test_a_payment_already_cancelled_at_the_provider_says_so_and_points_at_the_manual_refund() {
+		$this->wc_refund_row( 5000 );
+		$this->answers[] = self::json( 200, self::refund( array( 'amount' => 5000, 'status' => 'failed', 'failure_code' => 'already_cancelled' ) ) );
+
+		$result = Refunds::process( 42, 5000 );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( Refunds::failure_sentence( 'already_cancelled' ), $result->get_error_message() );
+		$this->assertStringContainsString( 'The payment provider says this payment was already cancelled. The refund of 5,000 won was not made (refund pref_one).', $this->notes() );
+		$this->assertStringNotContainsString( 'refused a refund', $this->notes() );
+		$this->assertContains( 'pref_one', $this->order->meta[ Refunds::META_DONE ] );
+	}
+
+	public function test_the_already_cancelled_sentence() {
+		$this->assertSame(
+			'The payment provider says this payment was already cancelled. This refund was not made. If the shopper has the money back, record it on this order with the manual refund button.',
+			Refunds::failure_sentence( 'already_cancelled' )
+		);
+	}
+
 	/**
 	 * @dataProvider open_statuses
 	 */

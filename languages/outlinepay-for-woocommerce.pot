@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.2\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.3\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
 "Last-Translator: OutlinePay <dev@outlinepay.com>\n"
 "Language-Team: OutlinePay <dev@outlinepay.com>\n"
@@ -1039,6 +1039,16 @@ msgstr ""
 
 #: includes/class-refunds.php:355
 msgid "The payment provider refused this refund. Nothing was refunded. Refund it in your payment provider's dashboard."
+msgstr ""
+
+#: includes/class-refunds.php:358
+msgid "The payment provider says this payment was already cancelled. This refund was not made. If the shopper has the money back, record it on this order with the manual refund button."
+msgstr ""
+
+#. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
+#: includes/class-refunds.php:373
+#, php-format
+msgid "The payment provider says this payment was already cancelled. The refund of %1$s was not made (refund %2$s)."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.

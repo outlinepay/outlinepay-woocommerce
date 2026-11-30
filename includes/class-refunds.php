@@ -189,8 +189,10 @@ final class Refunds {
 					Notes::write(
 						$order,
 						fn () => self::note(
-							/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
-							sprintf( __( 'The payment provider refused a refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $krw ), $refund['id'] ),
+							'already_cancelled' === self::field( $refund, 'failure_code' )
+								? self::already_cancelled_note( $krw, $refund['id'] )
+								/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+								: sprintf( __( 'The payment provider refused a refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $krw ), $refund['id'] ),
 							$refund
 						)
 					);
@@ -345,14 +347,30 @@ final class Refunds {
 	/**
 	 * Sentence for a refund the provider refused.
 	 *
-	 * @param mixed $failure_code not_cancellable, invalid_amount or null.
+	 * @param mixed $failure_code not_cancellable, invalid_amount, already_cancelled, another code or null.
 	 * @return string
 	 */
 	public static function failure_sentence( $failure_code ) {
 		if ( 'invalid_amount' === $failure_code ) {
 			return __( 'The payment provider did not accept this amount. Nothing was refunded.', 'outlinepay-for-woocommerce' );
 		}
+		if ( 'already_cancelled' === $failure_code ) {
+			return __( 'The payment provider says this payment was already cancelled. This refund was not made. If the shopper has the money back, record it on this order with the manual refund button.', 'outlinepay-for-woocommerce' );
+		}
 		return __( 'The payment provider refused this refund. Nothing was refunded. Refund it in your payment provider\'s dashboard.', 'outlinepay-for-woocommerce' );
+	}
+
+	/**
+	 * Order note for a refund that failed because the provider says the
+	 * payment was already cancelled, outside OutlinePay.
+	 *
+	 * @param int    $amount Whole KRW.
+	 * @param string $id     OutlinePay refund id.
+	 * @return string
+	 */
+	private static function already_cancelled_note( $amount, $id ) {
+		/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+		return sprintf( __( 'The payment provider says this payment was already cancelled. The refund of %1$s was not made (refund %2$s).', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id );
 	}
 
 	/**
@@ -390,8 +408,10 @@ final class Refunds {
 					Notes::write(
 						$order,
 						fn () => self::note(
-							/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
-							sprintf( __( 'The payment provider did not complete the refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id ),
+							'already_cancelled' === self::field( $refund, 'failure_code' )
+								? self::already_cancelled_note( $amount, $id )
+								/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+								: sprintf( __( 'The payment provider did not complete the refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id ),
 							$refund
 						)
 					);
