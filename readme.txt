@@ -148,7 +148,7 @@ CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 == Changelog ==
 
 = 0.7.4 =
-* Partial refunds are sent to your payment provider for every payment method that can be refunded from WooCommerce. Your payment provider decides whether it accepts each one.
+* Partial refunds are sent to your payment provider for every payment method that can be refunded from WooCommerce.
 
 = 0.7.3 =
 * Tells the merchant when the payment provider says a payment was already cancelled, in the refund error and the order note. The error points to the manual refund button.
