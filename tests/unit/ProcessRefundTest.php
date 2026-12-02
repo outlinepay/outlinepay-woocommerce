@@ -75,7 +75,7 @@ class ProcessRefundTest extends RefundTestCase {
 	public function failures() {
 		return array(
 			'not cancellable' => array( 'not_cancellable', 'refused this refund' ),
-			'invalid amount'  => array( 'invalid_amount', 'did not accept this amount' ),
+			'invalid amount'  => array( 'invalid_amount', 'did not accept this amount. Nothing was refunded. If this was a partial refund, try the full amount instead.' ),
 		);
 	}
 
@@ -148,7 +148,7 @@ class ProcessRefundTest extends RefundTestCase {
 			array( 409, 'refunds_paused', 'Refunds are paused' ),
 			array( 409, 'payment_not_refundable', 'cannot refund this payment' ),
 			array( 409, 'refund_not_supported', 'cannot be refunded from WooCommerce' ),
-			array( 409, 'partial_refund_not_supported', 'Partial refunds work for card payments only. Refund the full amount, or refund the rest in your payment provider\'s dashboard.' ),
+			array( 409, 'partial_refund_not_supported', 'This payment can only be refunded in full. Refund the full amount instead.' ),
 			array( 409, 'refund_exceeds_remaining', 'This is more than what is left to refund.' ),
 			array( 409, 'refund_cap_reached', 'Today\'s refund limit for this store is reached. Ask your payment provider.' ),
 			array( 409, 'refund_id_reused', 'already has a different refund' ),

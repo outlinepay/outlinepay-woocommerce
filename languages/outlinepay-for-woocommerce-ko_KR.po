@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.3\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.4\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
 "POT-Creation-Date: 2026-10-28T03:02:35+00:00\n"
 "PO-Revision-Date: 2026-10-27 22:41-0400\n"
@@ -477,15 +477,8 @@ msgid "Refunds and cancellations"
 msgstr "환불 및 주문 취소"
 
 #: includes/class-admin-page.php:1153
-msgid ""
-"Refund card, international card, bank transfer, KakaoPay and Naver Pay "
-"payments from the order screen with the Refund button. Partial refunds work "
-"for card payments only. Refund other payments in your payment provider's "
-"dashboard."
-msgstr ""
-"신용카드, 해외카드, 계좌이체, 카카오페이, 네이버페이 결제는 주문 화면의 환불 "
-"버튼으로 환불합니다. 부분 환불은 신용카드 결제만 가능합니다. 다른 결제는 결제"
-"대행사 관리 화면에서 환불하십시오."
+msgid "Refund card, international card, bank transfer, KakaoPay and Naver Pay payments from the order screen with the Refund button. You can refund all of a payment or part of it. Your payment provider decides whether it accepts a partial refund for each payment method."
+msgstr "신용카드, 해외카드, 계좌이체, 카카오페이, 네이버페이 결제는 주문 화면의 환불 버튼으로 환불합니다. 결제 금액의 전부 또는 일부를 환불할 수 있습니다. 결제수단별 부분 환불 가능 여부는 결제대행사가 결정합니다."
 
 #: includes/class-admin-page.php:1155
 msgid ""
@@ -1229,12 +1222,8 @@ msgstr ""
 "불하십시오."
 
 #: includes/class-refunds.php:324
-msgid ""
-"Partial refunds work for card payments only. Refund the full amount, or "
-"refund the rest in your payment provider's dashboard."
-msgstr ""
-"부분 환불은 신용카드 결제만 가능합니다. 전액을 환불하거나, 나머지는 결제대행"
-"사 관리 화면에서 환불하십시오."
+msgid "This payment can only be refunded in full. Refund the full amount instead."
+msgstr "이 결제는 전액만 환불할 수 있습니다. 대신 전액을 환불하십시오."
 
 #: includes/class-refunds.php:326
 msgid "This is more than what is left to refund."
@@ -1285,8 +1274,8 @@ msgstr ""
 "리 화면에서 환불하십시오."
 
 #: includes/class-refunds.php:355
-msgid "The payment provider did not accept this amount. Nothing was refunded."
-msgstr "결제대행사가 이 금액을 받지 않았습니다. 환불된 금액은 없습니다."
+msgid "The payment provider did not accept this amount. Nothing was refunded. If this was a partial refund, try the full amount instead."
+msgstr "결제대행사가 이 금액을 받지 않았습니다. 환불된 금액은 없습니다. 부분 환불이었다면 대신 전액으로 시도하십시오."
 
 #: includes/class-refunds.php:360
 msgid ""

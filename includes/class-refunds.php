@@ -321,7 +321,7 @@ final class Refunds {
 			case 'refund_not_supported':
 				return __( 'This payment method cannot be refunded from WooCommerce. Refund it in your payment provider\'s dashboard.', 'outlinepay-for-woocommerce' );
 			case 'partial_refund_not_supported':
-				return __( 'Partial refunds work for card payments only. Refund the full amount, or refund the rest in your payment provider\'s dashboard.', 'outlinepay-for-woocommerce' );
+				return __( 'This payment can only be refunded in full. Refund the full amount instead.', 'outlinepay-for-woocommerce' );
 			case 'refund_exceeds_remaining':
 				return __( 'This is more than what is left to refund.', 'outlinepay-for-woocommerce' );
 			case 'refund_cap_reached':
@@ -352,7 +352,7 @@ final class Refunds {
 	 */
 	public static function failure_sentence( $failure_code ) {
 		if ( 'invalid_amount' === $failure_code ) {
-			return __( 'The payment provider did not accept this amount. Nothing was refunded.', 'outlinepay-for-woocommerce' );
+			return __( 'The payment provider did not accept this amount. Nothing was refunded. If this was a partial refund, try the full amount instead.', 'outlinepay-for-woocommerce' );
 		}
 		if ( 'already_cancelled' === $failure_code ) {
 			return __( 'The payment provider says this payment was already cancelled. This refund was not made. If the shopper has the money back, record it on this order with the manual refund button.', 'outlinepay-for-woocommerce' );

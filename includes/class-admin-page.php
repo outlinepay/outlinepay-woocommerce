@@ -1150,7 +1150,7 @@ final class Admin_Page {
 		);
 		echo '<h2>' . esc_html__( 'Refunds and cancellations', 'outlinepay-for-woocommerce' ) . '</h2>';
 		if ( Settings::refunds_permitted() ) {
-			echo '<p>' . esc_html__( 'Refund card, international card, bank transfer, KakaoPay and Naver Pay payments from the order screen with the Refund button. Partial refunds work for card payments only. Refund other payments in your payment provider\'s dashboard.', 'outlinepay-for-woocommerce' ) . '</p>';
+			echo '<p>' . esc_html__( 'Refund card, international card, bank transfer, KakaoPay and Naver Pay payments from the order screen with the Refund button. You can refund all of a payment or part of it. Your payment provider decides whether it accepts a partial refund for each payment method.', 'outlinepay-for-woocommerce' ) . '</p>';
 		} else {
 			echo '<p>' . esc_html__( 'Your payment provider has not turned on refunds for this store. Refund payments in your payment provider\'s dashboard. Shoppers cannot cancel paid orders until refunds are on.', 'outlinepay-for-woocommerce' ) . '</p>';
 		}
