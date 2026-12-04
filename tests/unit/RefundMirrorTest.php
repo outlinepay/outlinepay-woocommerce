@@ -91,6 +91,16 @@ class RefundMirrorTest extends RefundTestCase {
 		$this->assertSame( array(), Refunds::pending( $this->order ) );
 	}
 
+	public function test_a_held_refund_that_was_declined_says_so_in_its_note() {
+		Refunds::remember_pending( $this->order, 'pref_one', 5000, 'store' );
+		Order_Sync::apply( $this->order, self::payment(), array( self::refund( array( 'amount' => 5000, 'status' => 'failed', 'failure_code' => 'approval_declined' ) ) ) );
+
+		$this->assertCount( 0, $this->order->refunds );
+		$this->assertStringContainsString( 'The held refund of 5,000 won was declined (refund pref_one). Nothing was refunded.', $this->notes() );
+		$this->assertStringNotContainsString( 'did not complete the refund', $this->notes() );
+		$this->assertSame( array(), Refunds::pending( $this->order ) );
+	}
+
 	public function test_a_full_refund_marks_the_order_refunded() {
 		Order_Sync::apply( $this->order, self::payment(), array( $this->dashboard_refund( array( 'amount' => 25000 ) ) ) );
 		$this->assertSame( 'refunded', $this->order->status );

@@ -203,6 +203,14 @@ final class Refunds {
 					// pending or unknown: the provider has not confirmed it. WooCommerce
 					// drops its refund row; the confirmation adds the refund later.
 					self::remember_pending( $order, $refund['id'], $krw, 'store' );
+					if ( ! empty( $refund['awaiting_approval'] ) ) {
+						// Held because it came from a server address this store has not
+						// used before. Nothing went to the provider. The merchant decides
+						// from the link in their email.
+						Notes::write( $order, fn () => self::note( self::held_note( $krw, $refund['id'] ), $refund ) );
+						$order->save();
+						return self::error( self::held_sentence() );
+					}
 					Notes::write(
 						$order,
 						fn () => self::note(
@@ -361,6 +369,39 @@ final class Refunds {
 	}
 
 	/**
+	 * Sentence for a refund held for the merchant's approval.
+	 *
+	 * @return string
+	 */
+	public static function held_sentence() {
+		return __( 'This refund needs your approval because it came from a server address this store has not used before. Nothing was refunded yet. Check your email for the approval link. Once approved, the refund appears on this order automatically.', 'outlinepay-for-woocommerce' );
+	}
+
+	/**
+	 * Order note for a refund held for the merchant's approval.
+	 *
+	 * @param int    $amount Whole KRW.
+	 * @param string $id     OutlinePay refund id.
+	 * @return string
+	 */
+	public static function held_note( $amount, $id ) {
+		/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+		return sprintf( __( 'A refund of %1$s is waiting for your approval (refund %2$s). It came from a server address this store has not used before, so nothing was sent to the payment provider. Approve or decline it from the link in your email. Nobody deciding within 7 days declines it.', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id );
+	}
+
+	/**
+	 * Order note for a held refund that was declined.
+	 *
+	 * @param int    $amount Whole KRW.
+	 * @param string $id     OutlinePay refund id.
+	 * @return string
+	 */
+	public static function declined_note( $amount, $id ) {
+		/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+		return sprintf( __( 'The held refund of %1$s was declined (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id );
+	}
+
+	/**
 	 * Order note for a refund that failed because the provider says the
 	 * payment was already cancelled by an earlier cancel. Used by the store's
 	 * refund, the later delivery, and the shopper's cancel.
@@ -406,13 +447,16 @@ final class Refunds {
 
 			if ( 'failed' === $refund['status'] ) {
 				if ( isset( $pending[ $id ] ) || self::is_unanswered( $order, self::field( $refund, 'refund_id' ) ) ) {
+					$failure = self::field( $refund, 'failure_code' );
 					Notes::write(
 						$order,
 						fn () => self::note(
-							'already_cancelled' === self::field( $refund, 'failure_code' )
+							'already_cancelled' === $failure
 								? self::already_cancelled_note( $amount, $id )
-								/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
-								: sprintf( __( 'The payment provider did not complete the refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id ),
+								: ( 'approval_declined' === $failure
+									? self::declined_note( $amount, $id )
+									/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+									: sprintf( __( 'The payment provider did not complete the refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id ) ),
 							$refund
 						)
 					);

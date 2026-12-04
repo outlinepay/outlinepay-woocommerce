@@ -284,6 +284,18 @@ class ShopperCancelTest extends RefundTestCase {
 		$this->assertStringContainsString( 'OutlinePay confirmed a refund of 25,000 won (refund pref_one): Cancelled by the shopper.', $this->notes() );
 	}
 
+	public function test_a_held_cancel_keeps_the_shopper_notice_and_tells_the_merchant_to_approve() {
+		$this->answers[] = self::json( 200, self::refund( array( 'status' => 'pending', 'awaiting_approval' => true, 'requested_by' => 'shopper', 'refund_id' => 'shopper-cancel-42' ) ) );
+
+		$result = $this->cancel();
+		$this->assertSame( 'notice', $result['type'] );
+		$this->assertSame( 'Your cancellation is being confirmed. We will email you.', $result['message'] );
+		$this->assertSame( 'processing', $this->order->status );
+		$this->assertSame( 'shopper', Refunds::pending( $this->order )['pref_one']['by'] );
+		$this->assertNotNull( $this->find_note( 'A refund of 25,000 won is waiting for your approval (refund pref_one).' ) );
+		$this->assertNull( $this->find_note( 'Order cancelled by customer.' ), 'nothing is cancelled until it is approved' );
+	}
+
 	public function test_a_cancel_answered_already_cancelled_tells_the_shopper_to_contact_the_store_and_notes_it_for_the_merchant() {
 		$this->answers[] = self::json( 200, self::refund( array( 'amount' => 25000, 'status' => 'failed', 'failure_code' => 'already_cancelled', 'requested_by' => 'shopper', 'refund_id' => 'shopper-cancel-42' ) ) );
 

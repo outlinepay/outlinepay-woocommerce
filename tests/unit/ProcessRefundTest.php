@@ -127,6 +127,20 @@ class ProcessRefundTest extends RefundTestCase {
 		);
 	}
 
+	public function test_a_held_refund_tells_the_merchant_to_check_their_email_and_is_still_followed() {
+		$this->wc_refund_row( 5000 );
+		$this->answers[] = self::json( 200, self::refund( array( 'amount' => 5000, 'status' => 'pending', 'awaiting_approval' => true ) ) );
+
+		$result = Refunds::process( 42, 5000 );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( Refunds::held_sentence(), $result->get_error_message() );
+		$this->assertStringContainsString( 'Check your email for the approval link.', $result->get_error_message() );
+		$this->assertStringNotContainsString( 'confirming', $result->get_error_message() );
+		$this->assertSame( 5000, Refunds::pending( $this->order )['pref_one']['amount'], 'the approval mirrors onto the order later' );
+		$this->assertStringContainsString( 'A refund of 5,000 won is waiting for your approval (refund pref_one).', $this->notes() );
+		$this->assertStringNotContainsString( 'confirming a refund', $this->notes() );
+	}
+
 	/**
 	 * @dataProvider refusals
 	 */

@@ -313,6 +313,13 @@ final class Shopper_Cancel {
 
 				default:
 					Refunds::remember_pending( $order, $refund['id'], $refund['amount'], 'shopper' );
+					if ( ! empty( $refund['awaiting_approval'] ) ) {
+						// Held for the merchant's approval. The shopper hears the same
+						// calm notice. The merchant's note says what to do.
+						Notes::write( $order, fn () => Order_Sync::note( Refunds::held_note( $refund['amount'], $refund['id'] ), $refund ) );
+						$order->save();
+						return self::result( 'notice', __( 'Your cancellation is being confirmed. We will email you.', 'outlinepay-for-woocommerce' ) );
+					}
 					Notes::write(
 						$order,
 						fn () => Order_Sync::note(
