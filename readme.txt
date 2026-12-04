@@ -5,7 +5,8 @@ Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 9.9
-Stable tag: 0.7.4
+WC tested up to: 11.2
+Stable tag: 0.7.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +25,7 @@ Methods your provider can enable:
 * Real-time bank transfer
 * Virtual account
 * KakaoPay
-* NaverPay
+* Naver Pay
 * Mobile carrier billing
 
 What the plugin does:
@@ -36,7 +37,7 @@ What the plugin does:
 * Puts a virtual account order on hold and shows the bank, account number and deadline on the thank-you page, the shopper's order page and in the order email. The order moves to processing when the deposit arrives.
 * Checks unpaid orders every 15 minutes, so a payment is not missed when the shopper closes the window early.
 * Marks test payments as test payments in order notes, on the order screen, on the shopper's order received page and in the shopper's emails.
-* Refunds from the order screen with WooCommerce's Refund button, once your payment provider turns refunds on for your store. Card, foreign card, bank transfer, KakaoPay and NaverPay payments can be refunded, in full or in part. Your payment provider decides whether it accepts a partial refund for each payment method.
+* Refunds from the order screen with WooCommerce's Refund button, once your payment provider turns refunds on for your store. Card, foreign card, bank transfer, KakaoPay and Naver Pay payments can be refunded, in full or in part. Your payment provider decides whether it accepts a partial refund for each payment method.
 * Adds refunds made in your payment provider's dashboard to the order, so WooCommerce shows the same refunded total.
 * Can let shoppers cancel their own paid orders from My Account. Cancelling refunds the full payment and cancels the order. Off until you turn on "Let shoppers cancel their own paid orders".
 * Shows a "View card receipt" link for card payments on the order screen, the thank-you page, the shopper's order page and the completed-order email.
@@ -83,7 +84,7 @@ No. Deactivating stops background checks but keeps the connection. Use the Disco
 
 = How do refunds work? =
 
-When your payment provider has turned refunds on for your store, open the order and use WooCommerce's Refund button. The refund goes to your payment provider through OutlinePay. Card, foreign card, bank transfer, KakaoPay and NaverPay payments can be refunded, in full or in part. Your payment provider decides whether it accepts a partial refund for each payment method. Your payment provider sets a daily refund limit for your store.
+When your payment provider has turned refunds on for your store, open the order and use WooCommerce's Refund button. The refund goes to your payment provider through OutlinePay. Card, foreign card, bank transfer, KakaoPay and Naver Pay payments can be refunded, in full or in part. Your payment provider decides whether it accepts a partial refund for each payment method. Your payment provider sets a daily refund limit for your store.
 
 Sometimes the payment provider takes a moment to confirm a refund. WooCommerce then shows a message, and the refund appears on the order by itself once it is confirmed.
 
@@ -146,6 +147,9 @@ CookiePay is the payment provider that takes the payment. The shopper clicks Pay
 CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 
 == Changelog ==
+
+= 0.7.5 =
+* Shows each payment gateway by its English or Korean name on the OutlinePay page instead of its short code.
 
 = 0.7.4 =
 * Partial refunds are sent to your payment provider for every payment method that can be refunded from WooCommerce.

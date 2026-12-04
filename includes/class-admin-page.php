@@ -1235,7 +1235,7 @@ final class Admin_Page {
 				echo '<span class="outlinepay-pg-label" aria-hidden="true">' . esc_html__( 'Payment gateway', 'outlinepay-for-woocommerce' ) . '</span>';
 				echo '<fieldset class="outlinepay-seg"><legend class="screen-reader-text">' . esc_html__( 'Payment gateway', 'outlinepay-for-woocommerce' ) . '</legend>';
 				foreach ( $contract['pgs'] as $pg ) {
-					$name = self::pg_name( $pg['pg'] );
+					$name = Settings::pg_name( $pg );
 					$on   = $pg['pg'] === $chosen;
 					echo '<label class="outlinepay-seg-option' . ( $on ? ' is-checked' : '' ) . '"><input type="radio" name="outlinepay_pg[' . esc_attr( (string) $type ) . ']" value="' . esc_attr( $pg['pg'] ) . '" data-outlinepay-pg-choice data-contract="' . esc_attr( (string) $type ) . '"' . checked( $pg['pg'], $chosen, false ) . '>';
 					echo '<svg class="outlinepay-check" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7"/></svg>';
@@ -1244,7 +1244,7 @@ final class Admin_Page {
 				echo '</fieldset>';
 			} else {
 				echo '<span class="outlinepay-pg-label">' . esc_html__( 'Payment gateway', 'outlinepay-for-woocommerce' ) . '</span>';
-				echo '<span class="outlinepay-pg-one">' . esc_html( self::pg_name( $contract['pgs'][0]['pg'] ) ) . '</span>';
+				echo '<span class="outlinepay-pg-one">' . esc_html( Settings::pg_name( $contract['pgs'][0] ) ) . '</span>';
 			}
 			echo '</div></div>';
 			foreach ( $contract['pgs'] as $index => $pg ) {
@@ -1261,16 +1261,6 @@ final class Admin_Page {
 		submit_button( __( 'Save methods', 'outlinepay-for-woocommerce' ), 'primary', 'submit', false );
 		echo ' <span class="outlinepay-save-note">' . esc_html__( 'Changes apply after you save.', 'outlinepay-for-woocommerce' ) . '</span></p>';
 		echo '</form>';
-	}
-
-	/**
-	 * A PG's name as the merchant reads it.
-	 *
-	 * @param string $pg PG name from the server, empty for the default one.
-	 * @return string
-	 */
-	private static function pg_name( $pg ) {
-		return '' !== $pg ? $pg : __( 'Default', 'outlinepay-for-woocommerce' );
 	}
 
 	/**

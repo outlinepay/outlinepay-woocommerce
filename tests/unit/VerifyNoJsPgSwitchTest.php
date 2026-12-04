@@ -70,7 +70,7 @@ class VerifyNoJsPgSwitchTest extends TestCase {
 
 	public function test_switching_pg_without_javascript_keeps_the_new_pgs_shown_methods() {
 		// Toss is chosen and rendered. Under Toss the form has card and kakaopay only.
-		$this->options['outlinepay_pg'] = array( '3' => '토스페이' );
+		$this->options['outlinepay_pg'] = array( '3' => 'TS' );
 		// Earlier, under Kiwoom, the merchant showed naverpay and bank transfer.
 		Settings::set_shown( 'naverpay', true );
 		Settings::set_shown( 'bank_transfer', true );
@@ -79,7 +79,7 @@ class VerifyNoJsPgSwitchTest extends TestCase {
 
 		// No JS: the radio moves to Kiwoom but the submitted boxes are Toss's.
 		$_POST['outlinepay_shown'] = array( 'card', 'kakaopay' );
-		$_POST['outlinepay_pg']    = array( '3' => '키움페이' );
+		$_POST['outlinepay_pg']    = array( '3' => 'KW' );
 
 		try {
 			Admin_Page::save_methods();
@@ -87,7 +87,7 @@ class VerifyNoJsPgSwitchTest extends TestCase {
 			$this->assertStringContainsString( 'methods_saved', $stop->getMessage() );
 		}
 
-		$this->assertSame( '키움페이', Settings::pg_for_contract( 3 ) );
+		$this->assertSame( 'KW', Settings::pg_for_contract( 3 ) );
 		$this->assertTrue( Settings::shown( 'card' ) );
 		$this->assertTrue( Settings::shown( 'kakaopay' ) );
 		$this->assertTrue( Settings::shown( 'naverpay' ), 'its box was not on the form: the choice must stay' );

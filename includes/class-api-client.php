@@ -194,7 +194,7 @@ class Api_Client {
 	 * Repeats of a contract, a pg or a method keep the first.
 	 *
 	 * @param mixed $raw The contracts value.
-	 * @return array List of array( 'contract_type' => int, 'label' => string, 'label_ko' => string, 'description' => string, 'description_ko' => string, 'pgs' => list of array( 'pg' => string, 'methods' => list ) ).
+	 * @return array List of array( 'contract_type' => int, 'label' => string, 'label_ko' => string, 'description' => string, 'description_ko' => string, 'pgs' => list of array( 'pg' => string, 'pg_name' => string, 'pg_name_ko' => string, 'methods' => list ) ).
 	 */
 	public static function parse_contracts( $raw ) {
 		$contracts = array();
@@ -232,8 +232,10 @@ class Api_Client {
 				}
 				if ( $methods ) {
 					$pgs[ $pg['pg'] ] = array(
-						'pg'      => $pg['pg'],
-						'methods' => array_values( $methods ),
+						'pg'         => $pg['pg'],
+						'pg_name'    => isset( $pg['pg_name'] ) && is_string( $pg['pg_name'] ) ? $pg['pg_name'] : '',
+						'pg_name_ko' => isset( $pg['pg_name_ko'] ) && is_string( $pg['pg_name_ko'] ) ? $pg['pg_name_ko'] : '',
+						'methods'    => array_values( $methods ),
 					);
 				}
 			}

@@ -308,7 +308,9 @@ class ApiClientTest extends TestCase {
 		$this->assertSame( 'Authenticated general', $catalog['contracts'][0]['label'] );
 		$this->assertSame( '', $catalog['contracts'][0]['description'], 'optional: the server may not send it yet' );
 		$this->assertSame( '', $catalog['contracts'][0]['description_ko'] );
-		$this->assertSame( array( '키움페이', '토스페이' ), array_column( $catalog['contracts'][0]['pgs'], 'pg' ) );
+		$this->assertSame( array( 'KW', 'TS' ), array_column( $catalog['contracts'][0]['pgs'], 'pg' ) );
+		$this->assertSame( array( 'Kiwoom Pay', 'Toss Pay' ), array_column( $catalog['contracts'][0]['pgs'], 'pg_name' ) );
+		$this->assertSame( array( '키움페이', '토스페이' ), array_column( $catalog['contracts'][0]['pgs'], 'pg_name_ko' ) );
 		$this->assertSame( array( 'card', 'kakaopay' ), array_column( $catalog['contracts'][0]['pgs'][1]['methods'], 'method' ) );
 		$this->assertSame(
 			array(
@@ -317,6 +319,41 @@ class ApiClientTest extends TestCase {
 			),
 			$catalog['contracts'][1]['pgs'][0]['methods'][0]
 		);
+	}
+
+	public function test_a_pg_keeps_the_names_the_server_sent() {
+		$contracts = Api_Client::parse_contracts(
+			array(
+				array(
+					'contract_type' => 3,
+					'pgs'           => array(
+						array(
+							'pg'         => 'KW',
+							'pg_name'    => 'Kiwoom Pay',
+							'pg_name_ko' => '키움페이',
+							'methods'    => array( array( 'method' => 'card' ) ),
+						),
+						array(
+							'pg'         => 'TS',
+							'pg_name'    => array( 'not a string' ),
+							'pg_name_ko' => 7,
+							'methods'    => array( array( 'method' => 'card' ) ),
+						),
+						array(
+							'pg'      => 'WP',
+							'methods' => array( array( 'method' => 'card' ) ),
+						),
+					),
+				),
+			)
+		);
+
+		$this->assertSame( 'Kiwoom Pay', $contracts[0]['pgs'][0]['pg_name'] );
+		$this->assertSame( '키움페이', $contracts[0]['pgs'][0]['pg_name_ko'] );
+		$this->assertSame( '', $contracts[0]['pgs'][1]['pg_name'] );
+		$this->assertSame( '', $contracts[0]['pgs'][1]['pg_name_ko'] );
+		$this->assertSame( '', $contracts[0]['pgs'][2]['pg_name'] );
+		$this->assertSame( '', $contracts[0]['pgs'][2]['pg_name_ko'] );
 	}
 
 	public function test_a_contract_keeps_the_description_the_server_sent() {
@@ -406,8 +443,10 @@ class ApiClientTest extends TestCase {
 					'description_ko' => '',
 					'pgs'            => array(
 						array(
-							'pg'      => '',
-							'methods' => array(
+							'pg'         => '',
+							'pg_name'    => '',
+							'pg_name_ko' => '',
+							'methods'    => array(
 								array(
 									'method'   => 'card',
 									'label_ko' => '신용카드',

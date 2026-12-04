@@ -317,6 +317,30 @@ final class Settings {
 	}
 
 	/**
+	 * The name of a payment gateway (PG) in the site language: the server's
+	 * Korean name on a Korean site, its English name elsewhere, then the raw
+	 * PG code, or Default when empty.
+	 *
+	 * @param array $pg One entry of a contract's pgs list.
+	 * @return string
+	 */
+	public static function pg_name( array $pg ) {
+		$ko   = isset( $pg['pg_name_ko'] ) ? (string) $pg['pg_name_ko'] : '';
+		$en   = isset( $pg['pg_name'] ) ? (string) $pg['pg_name'] : '';
+		$code = isset( $pg['pg'] ) ? (string) $pg['pg'] : '';
+		if ( 0 === strpos( (string) get_locale(), 'ko' ) && '' !== $ko ) {
+			return $ko;
+		}
+		if ( '' !== $en ) {
+			return $en;
+		}
+		if ( '' !== $ko ) {
+			return $ko;
+		}
+		return '' !== $code ? $code : __( 'Default', 'outlinepay-for-woocommerce' );
+	}
+
+	/**
 	 * One cached contract, or null.
 	 *
 	 * @param int|string|null $contract_type Contract number.

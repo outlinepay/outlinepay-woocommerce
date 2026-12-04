@@ -34,8 +34,10 @@ trait ContractsFixture {
 					'label_ko'      => '인증 일반',
 					'pgs'           => array(
 						array(
-							'pg'      => '키움페이',
-							'methods' => array(
+							'pg'         => 'KW',
+							'pg_name'    => 'Kiwoom Pay',
+							'pg_name_ko' => '키움페이',
+							'methods'    => array(
 								self::method_row( 'card', '신용카드' ),
 								self::method_row( 'bank_transfer', '계좌이체' ),
 								self::method_row( 'virtual_account', '가상계좌' ),
@@ -44,8 +46,10 @@ trait ContractsFixture {
 							),
 						),
 						array(
-							'pg'      => '토스페이',
-							'methods' => array(
+							'pg'         => 'TS',
+							'pg_name'    => 'Toss Pay',
+							'pg_name_ko' => '토스페이',
+							'methods'    => array(
 								self::method_row( 'card', '신용카드' ),
 								self::method_row( 'kakaopay', '카카오페이' ),
 							),
@@ -59,8 +63,10 @@ trait ContractsFixture {
 					'label_ko'      => '인증 해외원화',
 					'pgs'           => array(
 						array(
-							'pg'      => '키움페이',
-							'methods' => array( self::method_row( 'foreign_card_krw', '해외카드 (원화 결제)' ) ),
+							'pg'         => 'KW',
+							'pg_name'    => 'Kiwoom Pay',
+							'pg_name_ko' => '키움페이',
+							'methods'    => array( self::method_row( 'foreign_card_krw', '해외카드 (원화 결제)' ) ),
 						),
 					),
 				),

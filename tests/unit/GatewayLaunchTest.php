@@ -385,12 +385,12 @@ class GatewayLaunchTest extends RefundTestCase {
 
 	public function test_the_payment_names_the_pg_chosen_for_the_method_contract() {
 		$this->options['outlinepay_methods'] = self::methods_option();
-		$this->options['outlinepay_pg']      = array( '3' => '토스페이' );
+		$this->options['outlinepay_pg']      = array( '3' => 'TS' );
 		$this->answers[]                     = self::opened( array( 'window' => self::form_window() ) );
 
 		$this->gateway->process_payment( 42 );
 
-		$this->assertSame( '토스페이', $this->requests[0]['body']['pg'] );
+		$this->assertSame( 'TS', $this->requests[0]['body']['pg'] );
 	}
 
 	public function test_the_payment_names_the_first_pg_when_none_was_chosen() {
@@ -400,7 +400,7 @@ class GatewayLaunchTest extends RefundTestCase {
 
 		$this->gateway->process_payment( 42 );
 
-		$this->assertSame( '키움페이', $this->requests[0]['body']['pg'] );
+		$this->assertSame( 'KW', $this->requests[0]['body']['pg'] );
 	}
 
 	public function test_an_unnamed_pg_is_sent_as_an_empty_string() {

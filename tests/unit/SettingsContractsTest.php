@@ -53,37 +53,37 @@ class SettingsContractsTest extends TestCase {
 	}
 
 	public function test_the_first_pg_is_the_choice_until_the_merchant_chooses() {
-		$this->assertSame( '키움페이', Settings::pg_for_contract( 3 ) );
-		$this->assertSame( '키움페이', Settings::pg_for_contract( '7' ) );
+		$this->assertSame( 'KW', Settings::pg_for_contract( 3 ) );
+		$this->assertSame( 'KW', Settings::pg_for_contract( '7' ) );
 		$this->assertNull( Settings::pg_for_contract( 9 ) );
 		$this->assertNull( Settings::pg_for_contract( null ) );
 	}
 
 	public function test_a_chosen_pg_the_provider_no_longer_lists_falls_back_to_the_first() {
-		$this->options[ Settings::OPTION_PG ] = array( '3' => '토스페이' );
-		$this->assertSame( '토스페이', Settings::pg_for_contract( 3 ) );
+		$this->options[ Settings::OPTION_PG ] = array( '3' => 'TS' );
+		$this->assertSame( 'TS', Settings::pg_for_contract( 3 ) );
 
 		$this->options[ Settings::OPTION_PG ] = array( '3' => 'NicePay' );
-		$this->assertSame( '키움페이', Settings::pg_for_contract( 3 ) );
+		$this->assertSame( 'KW', Settings::pg_for_contract( 3 ) );
 
 		$this->options[ Settings::OPTION_PG ] = 'junk';
-		$this->assertSame( '키움페이', Settings::pg_for_contract( 3 ) );
+		$this->assertSame( 'KW', Settings::pg_for_contract( 3 ) );
 	}
 
 	public function test_save_pgs_keeps_only_listed_pgs_of_known_contracts() {
-		Settings::save_pgs( array( '3' => '토스페이' ) );
-		$this->assertSame( '토스페이', Settings::pg_for_contract( 3 ) );
+		Settings::save_pgs( array( '3' => 'TS' ) );
+		$this->assertSame( 'TS', Settings::pg_for_contract( 3 ) );
 
 		Settings::save_pgs(
 			array(
 				'3' => 'NicePay',
-				'7' => '토스페이',
-				'9' => '키움페이',
+				'7' => 'TS',
+				'9' => 'KW',
 			)
 		);
-		$this->assertSame( '토스페이', Settings::pg_for_contract( 3 ), 'an unknown pg is ignored' );
-		$this->assertSame( '키움페이', Settings::pg_for_contract( 7 ) );
-		$this->assertSame( array( '3' => '토스페이' ), $this->options[ Settings::OPTION_PG ] );
+		$this->assertSame( 'TS', Settings::pg_for_contract( 3 ), 'an unknown pg is ignored' );
+		$this->assertSame( 'KW', Settings::pg_for_contract( 7 ) );
+		$this->assertSame( array( '3' => 'TS' ), $this->options[ Settings::OPTION_PG ] );
 	}
 
 	public function test_contract_for_method() {
@@ -92,7 +92,7 @@ class SettingsContractsTest extends TestCase {
 		$this->assertSame( 7, Settings::contract_for_method( 'foreign_card_krw' ) );
 		$this->assertNull( Settings::contract_for_method( 'carrier_billing' ) );
 
-		$this->options[ Settings::OPTION_PG ] = array( '3' => '토스페이' );
+		$this->options[ Settings::OPTION_PG ] = array( '3' => 'TS' );
 		$this->assertSame( 3, Settings::contract_for_method( 'naverpay' ), 'listed by a pg not chosen' );
 	}
 
@@ -104,7 +104,7 @@ class SettingsContractsTest extends TestCase {
 	}
 
 	public function test_toss_without_naverpay_turns_naverpay_off() {
-		$this->options[ Settings::OPTION_PG ] = array( '3' => '토스페이' );
+		$this->options[ Settings::OPTION_PG ] = array( '3' => 'TS' );
 
 		$this->assertTrue( Settings::method_enabled_by_server( 'card' ) );
 		$this->assertTrue( Settings::method_enabled_by_server( 'kakaopay' ) );
@@ -116,7 +116,7 @@ class SettingsContractsTest extends TestCase {
 
 	public function test_without_contracts_the_flat_list_decides() {
 		unset( $this->options[ Settings::OPTION_METHODS ]['contracts'] );
-		$this->options[ Settings::OPTION_PG ] = array( '3' => '토스페이' );
+		$this->options[ Settings::OPTION_PG ] = array( '3' => 'TS' );
 
 		$this->assertTrue( Settings::method_enabled_by_server( 'naverpay' ) );
 		$this->assertFalse( Settings::method_enabled_by_server( 'carrier_billing' ) );
@@ -143,5 +143,22 @@ class SettingsContractsTest extends TestCase {
 		Functions\when( 'get_locale' )->justReturn( 'ko_KR' );
 		$this->assertSame( '카드와 간편결제', Settings::contract_description( $contract ) );
 		$this->assertSame( 'Cards and wallets', Settings::contract_description( array( 'contract_type' => 3, 'description' => 'Cards and wallets' ) ) );
+	}
+
+	public function test_the_pg_name_follows_the_site_language() {
+		Functions\stubTranslationFunctions();
+		$pg = array( 'pg' => 'KW', 'pg_name' => 'Kiwoom Pay', 'pg_name_ko' => '키움페이' );
+
+		$this->assertSame( 'Kiwoom Pay', Settings::pg_name( $pg ) );
+		$this->assertSame( '키움페이', Settings::pg_name( array( 'pg' => 'KW', 'pg_name' => '', 'pg_name_ko' => '키움페이' ) ) );
+		$this->assertSame( 'KW', Settings::pg_name( array( 'pg' => 'KW' ) ), 'cached option without pg_name fields' );
+		$this->assertSame( 'Default', Settings::pg_name( array( 'pg' => '' ) ) );
+		$this->assertSame( 'Default', Settings::pg_name( array() ) );
+
+		Functions\when( 'get_locale' )->justReturn( 'ko_KR' );
+		$this->assertSame( '키움페이', Settings::pg_name( $pg ) );
+		$this->assertSame( 'Kiwoom Pay', Settings::pg_name( array( 'pg' => 'KW', 'pg_name' => 'Kiwoom Pay', 'pg_name_ko' => '' ) ) );
+		$this->assertSame( 'KW', Settings::pg_name( array( 'pg' => 'KW' ) ) );
+		$this->assertSame( 'Default', Settings::pg_name( array( 'pg' => '' ) ) );
 	}
 }

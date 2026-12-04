@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.4\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.5\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
 "Last-Translator: OutlinePay <dev@outlinepay.com>\n"
 "Language-Team: OutlinePay <dev@outlinepay.com>\n"
@@ -499,111 +499,111 @@ msgstr ""
 msgid "Changes apply after you save."
 msgstr ""
 
-#: includes/class-admin-page.php:1273
+#: includes/class-settings.php:340
 msgid "Default"
 msgstr ""
 
-#: includes/class-admin-page.php:1317
-#: includes/class-admin-page.php:1322
+#: includes/class-admin-page.php:1307
+#: includes/class-admin-page.php:1312
 msgid "Disconnect"
 msgstr ""
 
-#: includes/class-admin-page.php:1318
+#: includes/class-admin-page.php:1308
 msgid "Disconnecting turns off OutlinePay payments in this store. Reconnecting needs a new connect code from your payment provider."
 msgstr ""
 
-#: includes/class-admin-page.php:1319
+#: includes/class-admin-page.php:1309
 msgid "Disconnect this store from OutlinePay?"
 msgstr ""
 
-#: includes/class-admin-page.php:1347
+#: includes/class-admin-page.php:1337
 msgid "Your store is connected. Finish setup below."
 msgstr ""
 
-#: includes/class-admin-page.php:1347
+#: includes/class-admin-page.php:1337
 msgid "Your store is connected."
 msgstr ""
 
-#: includes/class-admin-page.php:1348
+#: includes/class-admin-page.php:1338
 msgid "Your store is disconnected."
 msgstr ""
 
-#: includes/class-admin-page.php:1349
+#: includes/class-admin-page.php:1339
 msgid "Payment methods saved."
 msgstr ""
 
-#: includes/class-admin-page.php:1350
+#: includes/class-admin-page.php:1340
 msgid "Enter the connect code from your payment provider."
 msgstr ""
 
-#: includes/class-admin-page.php:1351
+#: includes/class-admin-page.php:1341
 msgid "This connect code is not valid. It may have expired or already been used. Ask your payment provider for a new code."
 msgstr ""
 
-#: includes/class-admin-page.php:1352
+#: includes/class-admin-page.php:1342
 msgid "OutlinePay could not accept this store's address. The store must be reachable over HTTPS from the internet."
 msgstr ""
 
-#: includes/class-admin-page.php:1353
+#: includes/class-admin-page.php:1343
 msgid "Too many connect attempts. Wait a minute and try again."
 msgstr ""
 
-#: includes/class-admin-page.php:1354
+#: includes/class-admin-page.php:1344
 msgid "OutlinePay could not be reached. Check that this server can make outgoing HTTPS requests, then try again."
 msgstr ""
 
-#: includes/class-admin-page.php:1355
+#: includes/class-admin-page.php:1345
 msgid "The store could not be connected. Try again in a moment."
 msgstr ""
 
-#: includes/class-admin-page.php:1356
+#: includes/class-admin-page.php:1346
 msgid "The copied connection is removed from this site. Your live store keeps working."
 msgstr ""
 
-#: includes/class-admin-page.php:1357
+#: includes/class-admin-page.php:1347
 msgid "This site no longer looks like a copy. Nothing changed."
 msgstr ""
 
-#: includes/class-admin-page.php:1358
+#: includes/class-admin-page.php:1348
 msgid "This address is saved as your store. Payments are back on."
 msgstr ""
 
-#: includes/class-admin-page.php:1359
+#: includes/class-admin-page.php:1349
 msgid "This address is saved as your store and payments are back on. OutlinePay could not be told the new address yet. Open this page again later to retry."
 msgstr ""
 
-#: includes/class-admin-page.php:1361
+#: includes/class-admin-page.php:1351
 msgid "Email setting saved."
 msgstr ""
 
-#: includes/class-admin-page.php:1362
+#: includes/class-admin-page.php:1352
 msgid "Cancellation setting saved."
 msgstr ""
 
-#: includes/class-admin-page.php:1363
+#: includes/class-admin-page.php:1353
 msgid "The payment check and the method refresh ran now."
 msgstr ""
 
-#: includes/class-admin-page.php:1364
+#: includes/class-admin-page.php:1354
 msgid "The payment check ran now. The method list could not be refreshed. Try again in a few minutes."
 msgstr ""
 
-#: includes/class-admin-page.php:1365
+#: includes/class-admin-page.php:1355
 msgid "The store is not connected. Nothing ran."
 msgstr ""
 
 #. translators: %s: currency code such as KRW.
-#: includes/class-admin-page.php:1367
+#: includes/class-admin-page.php:1357
 #, php-format
 msgid "Store currency set to %s. Prices kept their numbers. Check your product prices."
 msgstr ""
 
-#: includes/class-admin-page.php:1368
-#: includes/class-admin-page.php:1369
+#: includes/class-admin-page.php:1358
+#: includes/class-admin-page.php:1359
 msgid "The store is not connected. Nothing changed."
 msgstr ""
 
-#: includes/class-admin-page.php:1408
+#: includes/class-admin-page.php:1398
 msgid "You do not have permission to change OutlinePay settings."
 msgstr ""
 
@@ -1147,7 +1147,7 @@ msgstr ""
 #: includes/class-self-check.php:1046
 #: includes/class-self-check.php:1053
 #: includes/class-self-check.php:1119
-#: includes/class-settings.php:598
+#: includes/class-settings.php:622
 msgid "Your payment provider"
 msgstr ""
 
@@ -1297,35 +1297,35 @@ msgstr ""
 msgid "Failed."
 msgstr ""
 
-#: includes/class-settings.php:463
+#: includes/class-settings.php:487
 msgid "Credit or debit card"
 msgstr ""
 
-#: includes/class-settings.php:465
+#: includes/class-settings.php:489
 msgid "International card (KRW)"
 msgstr ""
 
-#: includes/class-settings.php:467
+#: includes/class-settings.php:491
 msgid "Bank transfer"
 msgstr ""
 
-#: includes/class-settings.php:469
+#: includes/class-settings.php:493
 msgid "Virtual account"
 msgstr ""
 
-#: includes/class-settings.php:471
+#: includes/class-settings.php:495
 msgid "KakaoPay"
 msgstr ""
 
-#: includes/class-settings.php:473
+#: includes/class-settings.php:497
 msgid "Naver Pay"
 msgstr ""
 
-#: includes/class-settings.php:475
+#: includes/class-settings.php:499
 msgid "Mobile carrier billing"
 msgstr ""
 
-#: includes/class-settings.php:489
+#: includes/class-settings.php:513
 msgid "CookiePay"
 msgstr ""
 

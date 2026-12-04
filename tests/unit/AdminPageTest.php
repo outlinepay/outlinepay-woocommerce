@@ -1161,13 +1161,13 @@ class AdminPageTest extends TestCase {
 		$this->store_with_contracts();
 		$_POST['outlinepay_shown']   = array( 'card', 'kakaopay' );
 		$_POST['outlinepay_offered'] = array( 'card', 'kakaopay', 'foreign_card_krw' );
-		$_POST['outlinepay_pg']      = array( '3' => '토스페이' );
+		$_POST['outlinepay_pg']      = array( '3' => 'TS' );
 
 		$result = $this->post( 'save_methods', 'outlinepay_methods' );
 		unset( $_POST['outlinepay_shown'], $_POST['outlinepay_offered'], $_POST['outlinepay_pg'] );
 
 		$this->assertStringContainsString( 'outlinepay_result=methods_saved', $result );
-		$this->assertSame( '토스페이', Settings::pg_for_contract( 3 ) );
+		$this->assertSame( 'TS', Settings::pg_for_contract( 3 ) );
 		$this->assertTrue( Settings::shown( 'card' ) );
 		$this->assertTrue( Settings::shown( 'kakaopay' ) );
 		$this->assertFalse( Settings::shown( 'foreign_card_krw' ) );
@@ -1177,7 +1177,7 @@ class AdminPageTest extends TestCase {
 
 	public function test_saving_methods_ignores_a_pg_the_contract_does_not_list() {
 		$this->store_with_contracts();
-		$this->options['outlinepay_pg'] = array( '3' => '토스페이' );
+		$this->options['outlinepay_pg'] = array( '3' => 'TS' );
 		$_POST['outlinepay_shown']      = array( 'card' );
 		$_POST['outlinepay_pg']         = array(
 			'3' => 'NicePay',
@@ -1188,13 +1188,13 @@ class AdminPageTest extends TestCase {
 		unset( $_POST['outlinepay_shown'], $_POST['outlinepay_pg'] );
 
 		$this->assertStringContainsString( 'outlinepay_result=methods_saved', $result );
-		$this->assertSame( '토스페이', Settings::pg_for_contract( 3 ) );
-		$this->assertSame( '키움페이', Settings::pg_for_contract( 7 ) );
+		$this->assertSame( 'TS', Settings::pg_for_contract( 3 ) );
+		$this->assertSame( 'KW', Settings::pg_for_contract( 7 ) );
 	}
 
 	public function test_saving_methods_needs_the_capability_and_a_good_nonce() {
 		$this->store_with_contracts();
-		$_POST['outlinepay_pg'] = array( '3' => '토스페이' );
+		$_POST['outlinepay_pg'] = array( '3' => 'TS' );
 		$this->assertSame( 'wp_die', $this->post( 'save_methods', 'outlinepay_methods', false ) );
 		$this->assertSame( 'bad nonce', $this->post( 'save_methods', 'outlinepay_methods', true, false ) );
 		unset( $_POST['outlinepay_pg'] );
@@ -1222,7 +1222,7 @@ class AdminPageTest extends TestCase {
 
 	public function test_the_methods_section_groups_methods_by_contract_with_a_pg_choice() {
 		$this->store_with_contracts();
-		$this->options['outlinepay_pg'] = array( '3' => '토스페이' );
+		$this->options['outlinepay_pg'] = array( '3' => 'TS' );
 		Functions\when( 'wp_nonce_field' )->justReturn( '' );
 		Functions\when( 'submit_button' )->justReturn( '' );
 		Functions\when( 'checked' )->alias(
@@ -1241,17 +1241,19 @@ class AdminPageTest extends TestCase {
 		$this->assertStringNotContainsString( '3. Authenticated', $html );
 		$this->assertStringNotContainsString( '7. Authenticated', $html );
 		$this->assertSame( 2, substr_count( $html, 'type="radio"' ), 'one radio per pg, contract 7 has none' );
-		$this->assertStringContainsString( 'name="outlinepay_pg[3]" value="토스페이" data-outlinepay-pg-choice data-contract="3" checked', $html );
-		$this->assertStringContainsString( '<label class="outlinepay-seg-option is-checked"><input type="radio" name="outlinepay_pg[3]" value="토스페이"', $html );
-		$this->assertStringContainsString( '<label class="outlinepay-seg-option"><input type="radio" name="outlinepay_pg[3]" value="키움페이"', $html );
+		$this->assertStringContainsString( 'name="outlinepay_pg[3]" value="TS" data-outlinepay-pg-choice data-contract="3" checked', $html );
+		$this->assertStringContainsString( '<label class="outlinepay-seg-option is-checked"><input type="radio" name="outlinepay_pg[3]" value="TS"', $html );
+		$this->assertStringContainsString( '<label class="outlinepay-seg-option"><input type="radio" name="outlinepay_pg[3]" value="KW"', $html );
+		$this->assertStringContainsString( '<span>Toss Pay</span></label>', $html );
+		$this->assertStringContainsString( '<span>Kiwoom Pay</span></label>', $html );
 		$this->assertStringNotContainsString( 'outlinepay_pg[7]', $html );
 		// A single-PG contract names its PG in a static pill.
-		$this->assertStringContainsString( '<span class="outlinepay-pg-label">Payment gateway</span><span class="outlinepay-pg-one">키움페이</span>', $html );
+		$this->assertStringContainsString( '<span class="outlinepay-pg-label">Payment gateway</span><span class="outlinepay-pg-one">Kiwoom Pay</span>', $html );
 		$this->assertStringNotContainsString( 'outlinepay-contract-route', $html, 'no route line: the gateway control shows the choice' );
 		// Kiwoom's tiles are in the page, hidden and disabled. Toss's are live.
-		$this->assertMatchesRegularExpression( '#<div class="outlinepay-methods" data-outlinepay-pg-rows data-contract="3" data-pg="키움페이" style="display:none">.*?value="naverpay"[^>]* disabled>#u', $html );
-		$this->assertMatchesRegularExpression( '#<div class="outlinepay-methods" data-outlinepay-pg-rows data-contract="3" data-pg="토스페이">.*?value="kakaopay"[^>]*>#u', $html );
-		$this->assertDoesNotMatchRegularExpression( '#data-pg="토스페이">[^\n]*?value="kakaopay"[^>]* disabled>#u', $html );
+		$this->assertMatchesRegularExpression( '#<div class="outlinepay-methods" data-outlinepay-pg-rows data-contract="3" data-pg="KW" style="display:none">.*?value="naverpay"[^>]* disabled>#u', $html );
+		$this->assertMatchesRegularExpression( '#<div class="outlinepay-methods" data-outlinepay-pg-rows data-contract="3" data-pg="TS">.*?value="kakaopay"[^>]*>#u', $html );
+		$this->assertDoesNotMatchRegularExpression( '#data-pg="TS">[^\n]*?value="kakaopay"[^>]* disabled>#u', $html );
 		$this->assertSame( 2, preg_match_all( '#type="checkbox"[^>]*value="card"#', $html ), 'each pg of contract 3 has its own card tile' );
 		$this->assertSame( 1, preg_match_all( '#type="checkbox"[^>]*value="naverpay"#', $html ), 'Toss has no NaverPay tile' );
 		$this->assertStringContainsString( '<input type="hidden" name="outlinepay_offered[]" value="naverpay" disabled>', $html, 'disabled with its box' );
@@ -1260,6 +1262,24 @@ class AdminPageTest extends TestCase {
 		$this->assertStringContainsString( '<span class="outlinepay-save-note">Changes apply after you save.</span></p>', $html );
 		$this->assertStringNotContainsString( 'outlinepay-contract-desc', $html, 'no description line when the server sent none' );
 		$this->assertStringContainsString( 'value="outlinepay_methods"', $html );
+	}
+
+	public function test_the_methods_section_shows_korean_pg_names_on_a_korean_site() {
+		$this->store_with_contracts();
+		Functions\when( 'get_locale' )->justReturn( 'ko_KR' );
+		Functions\when( 'wp_nonce_field' )->justReturn( '' );
+		Functions\when( 'submit_button' )->justReturn( '' );
+		Functions\when( 'checked' )->justReturn( '' );
+
+		$html = $this->render_private( 'render_methods' );
+
+		$this->assertStringContainsString( 'value="KW"', $html );
+		$this->assertStringContainsString( 'value="TS"', $html );
+		$this->assertStringContainsString( 'data-pg="KW"', $html );
+		$this->assertStringContainsString( 'data-pg="TS"', $html );
+		$this->assertStringContainsString( '<span>키움페이</span></label>', $html );
+		$this->assertStringContainsString( '<span>토스페이</span></label>', $html );
+		$this->assertStringContainsString( '<span class="outlinepay-pg-one">키움페이</span>', $html );
 	}
 
 	public function test_a_contract_card_shows_the_description_the_server_sent() {

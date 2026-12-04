@@ -45,7 +45,7 @@ class VerifySelfCheckShownTest extends TestCase {
 	}
 
 	public function test_a_method_the_chosen_pg_lacks_does_not_count_as_shown() {
-		$this->options['outlinepay_pg'] = array( '3' => '토스페이' );
+		$this->options['outlinepay_pg'] = array( '3' => 'TS' );
 		foreach ( Settings::METHODS as $method ) {
 			Settings::set_shown( $method, false );
 		}
