@@ -571,7 +571,7 @@ msgstr "저장 후 적용됩니다."
 msgid "Default"
 msgstr "기본"
 
-#: includes/class-admin-page.php:1307 includes/class-admin-page.php:1322
+#: includes/class-admin-page.php:1307 includes/class-admin-page.php:1312
 msgid "Disconnect"
 msgstr "연결 해제"
 
@@ -696,7 +696,7 @@ msgstr ""
 "스토어 통화를 %s로 설정했습니다. 가격 숫자는 그대로 유지되었습니다. 상품 가격"
 "을 확인하십시오."
 
-#: includes/class-admin-page.php:1358 includes/class-admin-page.php:1369
+#: includes/class-admin-page.php:1358 includes/class-admin-page.php:1359
 msgid "The store is not connected. Nothing changed."
 msgstr "스토어가 연결되어 있지 않습니다. 바뀐 것은 없습니다."
 
@@ -1421,7 +1421,7 @@ msgid "You"
 msgstr "스토어 운영자"
 
 #: includes/class-self-check.php:1046 includes/class-self-check.php:1053
-#: includes/class-self-check.php:1119 includes/class-settings.php:598
+#: includes/class-self-check.php:1119 includes/class-settings.php:622
 msgid "Your payment provider"
 msgstr "결제대행사"
 
