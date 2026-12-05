@@ -187,15 +187,20 @@ final class Refunds {
 				case 'failed':
 					self::mark_done( $order, $refund['id'] );
 					$failure = self::field( $refund, 'failure_code' );
-					if ( 'already_cancelled' === $failure ) {
-						$failed_note = self::already_cancelled_note( $krw, $refund['id'] );
-					} elseif ( 'approval_declined' === $failure ) {
-						$failed_note = self::declined_note( $krw, $refund['id'] );
-					} else {
-						/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
-						$failed_note = sprintf( __( 'The payment provider refused a refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $krw ), $refund['id'] );
-					}
-					Notes::write( $order, fn () => self::note( $failed_note, $refund ) );
+					Notes::write(
+						$order,
+						static function () use ( $failure, $krw, $refund ) {
+							if ( 'already_cancelled' === $failure ) {
+								$failed_note = self::already_cancelled_note( $krw, $refund['id'] );
+							} elseif ( 'approval_declined' === $failure ) {
+								$failed_note = self::declined_note( $krw, $refund['id'] );
+							} else {
+								/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+								$failed_note = sprintf( __( 'The payment provider refused a refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $krw ), $refund['id'] );
+							}
+							return self::note( $failed_note, $refund );
+						}
+					);
 					$order->save();
 					return self::error( self::failure_sentence( $failure ) );
 
