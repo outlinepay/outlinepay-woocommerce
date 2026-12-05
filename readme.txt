@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 9.9
 WC tested up to: 11.2
-Stable tag: 0.7.5
+Stable tag: 0.7.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -147,6 +147,13 @@ CookiePay is the payment provider that takes the payment. The shopper clicks Pay
 CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 
 == Changelog ==
+
+= 0.7.6 =
+* Held refunds now tell the merchant to check their email for the approval link and note declined holds accurately.
+* Connected OutlinePay page puts Payment methods above the fold, combines settings under one Save changes button, collapses passing Self-checks, and moves Disconnect into a clear danger zone.
+* Disconnected stores show as Inactive on Settings > Payments, clicking Manage goes straight to the OutlinePay page, and the Connect banner stays visible until connected.
+* Order screen shows a prominent amber Test payment banner at the top and groups View card receipt beside Approval number.
+* Checkout shows payment method icons with a one-line reassurance note, Virtual Account order pages show a deposit card with a one-tap Copy account number button, and mobile checkout auto-opens the payment page in the same tab.
 
 = 0.7.5 =
 * Shows each payment gateway by its English or Korean name on the OutlinePay page instead of its short code.
