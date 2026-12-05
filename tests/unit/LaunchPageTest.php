@@ -284,8 +284,11 @@ class LaunchPageTest extends TestCase {
 		$this->assertStringContainsString( 'data-payment-id="ppay_abc"', $html );
 		$this->assertStringContainsString( 'data-opening="Opening payment page..."', $html );
 		$this->assertStringContainsString( 'window.matchMedia && window.matchMedia("(max-width: 767px), (pointer: coarse)").matches', $html );
-		$this->assertStringContainsString( 'window.sessionStorage.getItem(storageKey) === "1"', $html );
+		$this->assertStringContainsString( 'var canAutoSubmit = false;', $html );
+		$this->assertStringContainsString( 'window.sessionStorage.getItem(storageKey) !== "1"', $html );
 		$this->assertStringContainsString( 'window.sessionStorage.setItem(storageKey, "1")', $html );
+		$this->assertStringContainsString( 'canAutoSubmit = true;', $html );
+		$this->assertStringContainsString( 'if (canAutoSubmit)', $html );
 		$this->assertStringContainsString( 'outlinepay_launched_', $html );
 		$this->assertStringContainsString( 'form.submit();', $html );
 		$this->assertStringContainsString( 'window.addEventListener("pageshow"', $html );

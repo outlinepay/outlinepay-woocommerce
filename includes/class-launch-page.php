@@ -531,18 +531,18 @@ a{color:inherit}
 	if (isMobile) {
 		var paymentId = form.getAttribute("data-payment-id") || "";
 		var storageKey = paymentId ? "outlinepay_launched_" + paymentId : "";
-		var alreadyLaunched = false;
+		var canAutoSubmit = false;
 		if (storageKey) {
 			try {
-				alreadyLaunched = window.sessionStorage.getItem(storageKey) === "1";
-				if (!alreadyLaunched) {
+				if (window.sessionStorage.getItem(storageKey) !== "1") {
 					window.sessionStorage.setItem(storageKey, "1");
+					canAutoSubmit = true;
 				}
 			} catch (e) {
-				alreadyLaunched = false;
+				canAutoSubmit = false;
 			}
 		}
-		if (!alreadyLaunched) {
+		if (canAutoSubmit) {
 			form.target = "_self";
 			button.disabled = true;
 			button.textContent = button.getAttribute("data-opening");
