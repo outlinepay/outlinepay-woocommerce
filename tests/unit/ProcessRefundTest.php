@@ -141,6 +141,27 @@ class ProcessRefundTest extends RefundTestCase {
 		$this->assertStringNotContainsString( 'confirming a refund', $this->notes() );
 	}
 
+	public function test_a_retried_refund_that_was_declined_does_not_blame_the_provider() {
+		$this->wc_refund_row( 5000 );
+		$this->answers[] = self::json(
+			200,
+			self::refund(
+				array(
+					'amount'       => 5000,
+					'status'       => 'failed',
+					'failure_code' => 'approval_declined',
+				)
+			)
+		);
+
+		$result = Refunds::process( 42, 5000 );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'This held refund was declined. Nothing was refunded.', $result->get_error_message() );
+		$this->assertStringNotContainsString( 'payment provider', $result->get_error_message() );
+		$this->assertStringContainsString( 'The held refund of 5,000 won was declined (refund pref_one).', $this->notes() );
+		$this->assertStringNotContainsString( 'refused a refund', $this->notes() );
+	}
+
 	/**
 	 * @dataProvider refusals
 	 */

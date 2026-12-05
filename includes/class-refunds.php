@@ -186,18 +186,18 @@ final class Refunds {
 
 				case 'failed':
 					self::mark_done( $order, $refund['id'] );
-					Notes::write(
-						$order,
-						fn () => self::note(
-							'already_cancelled' === self::field( $refund, 'failure_code' )
-								? self::already_cancelled_note( $krw, $refund['id'] )
-								/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
-								: sprintf( __( 'The payment provider refused a refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $krw ), $refund['id'] ),
-							$refund
-						)
-					);
+					$failure = self::field( $refund, 'failure_code' );
+					if ( 'already_cancelled' === $failure ) {
+						$failed_note = self::already_cancelled_note( $krw, $refund['id'] );
+					} elseif ( 'approval_declined' === $failure ) {
+						$failed_note = self::declined_note( $krw, $refund['id'] );
+					} else {
+						/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+						$failed_note = sprintf( __( 'The payment provider refused a refund of %1$s (refund %2$s). Nothing was refunded.', 'outlinepay-for-woocommerce' ), self::won( $krw ), $refund['id'] );
+					}
+					Notes::write( $order, fn () => self::note( $failed_note, $refund ) );
 					$order->save();
-					return self::error( self::failure_sentence( isset( $refund['failure_code'] ) ? $refund['failure_code'] : null ) );
+					return self::error( self::failure_sentence( $failure ) );
 
 				default:
 					// pending or unknown: the provider has not confirmed it. WooCommerce
@@ -353,9 +353,9 @@ final class Refunds {
 	}
 
 	/**
-	 * Sentence for a refund the provider refused.
+	 * Sentence for a refund that failed or was declined.
 	 *
-	 * @param mixed $failure_code not_cancellable, invalid_amount, already_cancelled, another code or null.
+	 * @param mixed $failure_code not_cancellable, invalid_amount, already_cancelled, approval_declined, another code or null.
 	 * @return string
 	 */
 	public static function failure_sentence( $failure_code ) {
@@ -364,6 +364,9 @@ final class Refunds {
 		}
 		if ( 'already_cancelled' === $failure_code ) {
 			return __( 'The payment provider says this payment was already cancelled. This refund was not made. If the shopper has the money back, record it on this order with the manual refund button.', 'outlinepay-for-woocommerce' );
+		}
+		if ( 'approval_declined' === $failure_code ) {
+			return __( 'This held refund was declined. Nothing was refunded.', 'outlinepay-for-woocommerce' );
 		}
 		return __( 'The payment provider refused this refund. Nothing was refunded. Refund it in your payment provider\'s dashboard.', 'outlinepay-for-woocommerce' );
 	}

@@ -1292,7 +1292,11 @@ msgstr ""
 "결제대행사는 이 결제가 이미 취소되었다고 합니다. 이 환불은 이루어지지 않았습"
 "니다. 구매자가 돈을 돌려받았다면 수동 환불 버튼으로 이 주문에 기록하십시오."
 
-#: includes/class-refunds.php:368
+#: includes/class-refunds.php:369
+msgid "This held refund was declined. Nothing was refunded."
+msgstr "보류된 이 환불이 거절되었습니다. 환불된 금액은 없습니다."
+
+#: includes/class-refunds.php:371
 msgid ""
 "The payment provider refused this refund. Nothing was refunded. Refund it in "
 "your payment provider's dashboard."

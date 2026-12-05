@@ -1037,7 +1037,11 @@ msgstr ""
 msgid "The payment provider says this payment was already cancelled. This refund was not made. If the shopper has the money back, record it on this order with the manual refund button."
 msgstr ""
 
-#: includes/class-refunds.php:368
+#: includes/class-refunds.php:369
+msgid "This held refund was declined. Nothing was refunded."
+msgstr ""
+
+#: includes/class-refunds.php:371
 msgid "The payment provider refused this refund. Nothing was refunded. Refund it in your payment provider's dashboard."
 msgstr ""
 
