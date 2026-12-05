@@ -157,6 +157,27 @@ class ApprovalNumberTest extends RefundTestCase {
 		$this->assertStringNotContainsString( 'Approval number', $html );
 	}
 
+	public function test_the_admin_order_screen_places_view_card_receipt_beside_the_approval_number() {
+		$this->paid_with( self::NUMBER );
+		$this->order->meta[ Order_Sync::META_RECEIPT ] = 'https://x.example/receipt';
+		$html = $this->admin_html();
+
+		$this->assertStringContainsString( 'Approval number:', $html );
+		$this->assertStringContainsString( '12345678', $html );
+		$this->assertStringContainsString( 'View card receipt', $html );
+		$this->assertMatchesRegularExpression( '/<p class="outlinepay-approval-number"[^>]*>.*12345678.*View card receipt.*<\/p>/', $html );
+	}
+
+	public function test_the_admin_order_screen_shows_receipt_when_there_is_no_approval_number() {
+		$this->paid_with( null );
+		$this->order->meta[ Order_Sync::META_RECEIPT ] = 'https://x.example/receipt';
+		$html = $this->admin_html();
+
+		$this->assertStringNotContainsString( 'Approval number:', $html );
+		$this->assertStringContainsString( '<p class="outlinepay-receipt" style="margin:4px 0 0"><a class="outlinepay-receipt-link"', $html );
+		$this->assertStringContainsString( 'View card receipt', $html );
+	}
+
 	public function test_the_admin_block_stays_hidden_without_a_paid_payment_id() {
 		$this->order->meta[ Order_Sync::META_APPROVAL ] = self::NUMBER;
 		$this->assertSame( '', $this->admin_html(), 'no mode, so no paid payment' );

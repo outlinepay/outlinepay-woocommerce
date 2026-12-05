@@ -69,8 +69,8 @@ msgstr ""
 msgid "OutlinePay is active. Paste your connect code to start taking payments."
 msgstr ""
 
-#: includes/class-admin-page.php:251
-msgid "Go to OutlinePay"
+#: includes/class-admin-page.php:277
+msgid "Connect OutlinePay"
 msgstr ""
 
 #: includes/class-admin-page.php:270
@@ -277,18 +277,37 @@ msgstr ""
 msgid "No check has run yet."
 msgstr ""
 
-#: includes/class-admin-page.php:863
-msgid "Run check"
+#: includes/class-admin-page.php:896
+msgid "Save changes"
+msgstr ""
+
+#: includes/class-admin-page.php:907
+msgid "Notifications"
 msgstr ""
 
 #. translators: %s: the site admin email address.
-#: includes/class-admin-page.php:873
+#: includes/class-admin-page.php:912
 #, php-format
 msgid "Email me when a daily check fails (to the site admin address, %s)"
 msgstr ""
 
-#: includes/class-admin-page.php:877
-#: includes/class-admin-page.php:1170
+#: includes/class-admin-page.php:960
+msgid "All checks passed"
+msgstr ""
+
+#. translators: %d: number of checks that failed.
+#: includes/class-admin-page.php:964
+#, php-format
+msgid "%d check needs attention"
+msgid_plural "%d checks need attention"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-admin-page.php:999
+msgid "Run check"
+msgstr ""
+
+#: includes/class-admin-page.php:1299
 msgid "Save"
 msgstr ""
 
@@ -520,11 +539,15 @@ msgstr ""
 msgid "Your store is connected."
 msgstr ""
 
-#: includes/class-admin-page.php:1338
+#: includes/class-admin-page.php:1475
 msgid "Your store is disconnected."
 msgstr ""
 
-#: includes/class-admin-page.php:1339
+#: includes/class-admin-page.php:1476
+msgid "Settings saved."
+msgstr ""
+
+#: includes/class-admin-page.php:1477
 msgid "Payment methods saved."
 msgstr ""
 
@@ -740,12 +763,12 @@ msgstr ""
 msgid "To find this payment in the %s admin, search by this order number."
 msgstr ""
 
-#: includes/class-order-display.php:335
-msgid "Test payment"
+#: includes/class-order-display.php:340
+msgid "Test payment: Do not ship goods."
 msgstr ""
 
-#: includes/class-order-display.php:335
-msgid "OutlinePay took this payment in test mode. Your payment provider reverses it. Do not ship goods."
+#: includes/class-order-display.php:340
+msgid "OutlinePay took this payment in test mode. It is not a real sale."
 msgstr ""
 
 #: includes/class-order-display.php:345

@@ -32,9 +32,8 @@ final class Order_Display {
 		add_action( 'woocommerce_email_before_order_table', array( self::class, 'email' ), 10, 3 );
 		add_action( 'woocommerce_email_after_order_table', array( self::class, 'email_approval_number' ), 5, 4 );
 		add_action( 'woocommerce_email_after_order_table', array( self::class, 'email_receipt' ), 10, 4 );
-		add_action( 'woocommerce_admin_order_data_after_payment_info', array( self::class, 'admin_order_number' ) );
-		add_action( 'woocommerce_admin_order_data_after_order_details', array( self::class, 'admin_test_mode' ) );
-		add_action( 'woocommerce_admin_order_data_after_order_details', array( self::class, 'admin_receipt' ) );
+		add_action( 'woocommerce_admin_order_data_after_payment_info', array( self::class, 'admin_test_mode' ), 5 );
+		add_action( 'woocommerce_admin_order_data_after_payment_info', array( self::class, 'admin_order_number' ), 10 );
 	}
 
 	/**
@@ -316,14 +315,19 @@ final class Order_Display {
 			echo '<p style="margin:4px 0 0;color:#646970">' . esc_html( sprintf( __( 'To find this payment in the %s admin, search by this order number.', 'outlinepay-for-woocommerce' ), $name ) ) . '</p>';
 		}
 		$approval = self::approval_number( $order );
-		if ( '' !== $approval ) {
+		$receipt  = self::receipt_link( $order );
+		if ( '' !== $approval && '' !== $receipt ) {
+			echo '<p class="outlinepay-approval-number" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0"><span><strong>' . esc_html__( 'Approval number:', 'outlinepay-for-woocommerce' ) . '</strong> <code style="user-select:all">' . esc_html( $approval ) . '</code></span> ' . $receipt . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url and esc_html in receipt_link().
+		} elseif ( '' !== $approval ) {
 			echo '<p class="outlinepay-approval-number" style="margin:4px 0 0"><strong>' . esc_html__( 'Approval number:', 'outlinepay-for-woocommerce' ) . '</strong> <code style="user-select:all">' . esc_html( $approval ) . '</code></p>';
+		} elseif ( '' !== $receipt ) {
+			echo '<p class="outlinepay-receipt" style="margin:4px 0 0">' . $receipt . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url and esc_html in receipt_link().
 		}
 		echo '</div>';
 	}
 
 	/**
-	 * "Test payment" line in the admin order view.
+	 * "Test payment" banner at the top of the admin order view.
 	 *
 	 * @param \WC_Order $order Order.
 	 * @return void
@@ -332,7 +336,9 @@ final class Order_Display {
 		if ( ! self::is_test_payment( $order ) ) {
 			return;
 		}
-		echo '<p class="form-field form-field-wide outlinepay-test-payment"><strong>' . esc_html__( 'Test payment', 'outlinepay-for-woocommerce' ) . '</strong><br>' . esc_html__( 'OutlinePay took this payment in test mode. Your payment provider reverses it. Do not ship goods.', 'outlinepay-for-woocommerce' ) . '</p>';
+		echo '<div class="outlinepay-test-payment" style="clear:both;background:#fcf9e8;border:1px solid #f0c36d;border-left:4px solid #dba617;padding:10px 12px;margin:10px 0;border-radius:3px">';
+		echo '<p style="margin:0"><strong>' . esc_html__( 'Test payment: Do not ship goods.', 'outlinepay-for-woocommerce' ) . '</strong><br>' . esc_html__( 'OutlinePay took this payment in test mode. It is not a real sale.', 'outlinepay-for-woocommerce' ) . '</p>';
+		echo '</div>';
 	}
 
 	/**

@@ -57,6 +57,7 @@ final class Admin_Page {
 		add_action( 'admin_menu', array( self::class, 'menu' ), 60 );
 		add_action( 'admin_post_outlinepay_connect', array( self::class, 'connect' ) );
 		add_action( 'admin_post_outlinepay_disconnect', array( self::class, 'disconnect' ) );
+		add_action( 'admin_post_outlinepay_save_settings', array( self::class, 'save_settings' ) );
 		add_action( 'admin_post_outlinepay_methods', array( self::class, 'save_methods' ) );
 		add_action( 'admin_post_outlinepay_copy_separate', array( self::class, 'copy_separate' ) );
 		add_action( 'admin_post_outlinepay_copy_moved', array( self::class, 'copy_moved' ) );
@@ -70,7 +71,29 @@ final class Admin_Page {
 		add_action( 'admin_notices', array( self::class, 'copy_notice' ) );
 		add_action( 'admin_notices', array( self::class, 'activation_notice' ) );
 		add_action( 'admin_init', array( Site_Identity::class, 'ensure_saved' ) );
+		add_action( 'admin_init', array( self::class, 'redirect_gateway_settings' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( OUTLINEPAY_PLUGIN_FILE ), array( self::class, 'action_links' ) );
+	}
+
+	/**
+	 * Sends clicks on WooCommerce > Settings > Payments > Manage for any
+	 * OutlinePay gateway straight to the OutlinePay page.
+	 *
+	 * @return void
+	 */
+	public static function redirect_gateway_settings() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- routing read-only query args to the OutlinePay page.
+		$page    = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$tab     = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ( 'wc-settings' !== $page || 'checkout' !== $tab || null === Settings::method_for_gateway( $section ) ) {
+			return;
+		}
+		self::redirect( self::url() );
 	}
 
 	/**
@@ -234,21 +257,21 @@ final class Admin_Page {
 	}
 
 	/**
-	 * Once after activation of a store that is not connected: where to paste
-	 * the connect code.
+	 * Persistent notice on every admin page (except the OutlinePay page) while
+	 * the store is not connected.
 	 *
 	 * @return void
 	 */
 	public static function activation_notice() {
-		if ( ! current_user_can( self::CAPABILITY ) || ! get_transient( Plugin::TRANSIENT_ACTIVATED ) ) {
+		if ( ! current_user_can( self::CAPABILITY ) || Settings::is_connected() || Credentials::unreadable() || Site_Identity::is_copy() ) {
 			return;
 		}
-		delete_transient( Plugin::TRANSIENT_ACTIVATED );
-		if ( Settings::is_connected() ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only decides which page is showing.
+		if ( isset( $_GET['page'] ) && self::SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
 			return;
 		}
-		echo '<div class="notice notice-info is-dismissible outlinepay-activated"><p>' . esc_html__( 'OutlinePay is active. Paste your connect code to start taking payments.', 'outlinepay-for-woocommerce' );
-		echo ' <a href="' . esc_url( self::url( array( 'focus' => 'connect_code' ) ) ) . '">' . esc_html__( 'Go to OutlinePay', 'outlinepay-for-woocommerce' ) . '</a></p></div>';
+		echo '<div class="notice notice-info outlinepay-activated"><p>' . esc_html__( 'OutlinePay is active. Paste your connect code to start taking payments.', 'outlinepay-for-woocommerce' ) . '</p>';
+		echo '<p><a class="button button-primary" href="' . esc_url( self::url( array( 'focus' => 'connect_code' ) ) ) . '">' . esc_html__( 'Connect OutlinePay', 'outlinepay-for-woocommerce' ) . '</a></p></div>';
 	}
 
 	/**
@@ -450,6 +473,20 @@ final class Admin_Page {
 	}
 
 	/**
+	 * Saves payment methods, shopper cancellation and notification settings together.
+	 *
+	 * @return void
+	 */
+	public static function save_settings() {
+		self::require_capability();
+		check_admin_referer( 'outlinepay_save_settings' );
+		self::apply_methods_from_post();
+		self::apply_shopper_cancel_from_post();
+		self::apply_self_check_email_from_post();
+		self::back( 'settings_saved' );
+	}
+
+	/**
 	 * Saves "Email me when a daily check fails".
 	 *
 	 * @return void
@@ -457,8 +494,7 @@ final class Admin_Page {
 	public static function save_self_check_email() {
 		self::require_capability();
 		check_admin_referer( 'outlinepay_self_check_email' );
-		$on = isset( $_POST['outlinepay_self_check_email'] ) && 'yes' === sanitize_key( wp_unslash( $_POST['outlinepay_self_check_email'] ) );
-		update_option( Self_Check::OPTION_EMAIL, $on ? 'yes' : 'no', false );
+		self::apply_self_check_email_from_post();
 		self::back( 'self_check_email_saved' );
 	}
 
@@ -470,14 +506,7 @@ final class Admin_Page {
 	public static function save_shopper_cancel() {
 		self::require_capability();
 		check_admin_referer( 'outlinepay_shopper_cancel' );
-		$on       = isset( $_POST['outlinepay_cancel_enabled'] ) && 'yes' === sanitize_key( wp_unslash( $_POST['outlinepay_cancel_enabled'] ) );
-		$statuses = isset( $_POST['outlinepay_cancel_statuses'] ) && is_array( $_POST['outlinepay_cancel_statuses'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['outlinepay_cancel_statuses'] ) ) : array();
-		if ( ! $on ) {
-			// The status boxes are greyed out while the switch is off, and greyed
-			// boxes do not post. Keep the stored statuses for when it is turned on.
-			$statuses = Settings::shopper_cancel()['statuses'];
-		}
-		Settings::save_shopper_cancel( $on, $statuses );
+		self::apply_shopper_cancel_from_post();
 		self::back( 'shopper_cancel_saved' );
 	}
 
@@ -489,6 +518,50 @@ final class Admin_Page {
 	public static function save_methods() {
 		self::require_capability();
 		check_admin_referer( 'outlinepay_methods' );
+		self::apply_methods_from_post();
+		self::back( 'methods_saved' );
+	}
+
+	/**
+	 * Applies the posted daily self-check email preference.
+	 *
+	 * @return void
+	 */
+	private static function apply_self_check_email_from_post() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- caller verified its nonce.
+		$on = isset( $_POST['outlinepay_self_check_email'] ) && 'yes' === sanitize_key( wp_unslash( $_POST['outlinepay_self_check_email'] ) );
+		update_option( Self_Check::OPTION_EMAIL, $on ? 'yes' : 'no', false );
+	}
+
+	/**
+	 * Applies the posted shopper cancellation settings.
+	 *
+	 * @return void
+	 */
+	private static function apply_shopper_cancel_from_post() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- caller verified its nonce.
+		$on       = isset( $_POST['outlinepay_cancel_enabled'] ) && 'yes' === sanitize_key( wp_unslash( $_POST['outlinepay_cancel_enabled'] ) );
+		$statuses = isset( $_POST['outlinepay_cancel_statuses'] ) && is_array( $_POST['outlinepay_cancel_statuses'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['outlinepay_cancel_statuses'] ) ) : array();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		if ( ! $on ) {
+			// The status boxes are greyed out while the switch is off, and greyed
+			// boxes do not post. Keep the stored statuses for when it is turned on.
+			$statuses = Settings::shopper_cancel()['statuses'];
+		}
+		Settings::save_shopper_cancel( $on, $statuses );
+	}
+
+	/**
+	 * Applies the posted payment method switches and contract PG choices.
+	 *
+	 * @return void
+	 */
+	private static function apply_methods_from_post() {
+		$methods = Settings::methods();
+		if ( empty( $methods ) ) {
+			return;
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- caller verified its nonce.
 		$shown = isset( $_POST['outlinepay_shown'] ) && is_array( $_POST['outlinepay_shown'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['outlinepay_shown'] ) ) : array();
 		$pgs   = array();
 		if ( isset( $_POST['outlinepay_pg'] ) && is_array( $_POST['outlinepay_pg'] ) ) {
@@ -498,12 +571,13 @@ final class Admin_Page {
 				}
 			}
 		}
-		$offered   = isset( $_POST['outlinepay_offered'] ) && is_array( $_POST['outlinepay_offered'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['outlinepay_offered'] ) ) : array();
+		$offered = isset( $_POST['outlinepay_offered'] ) && is_array( $_POST['outlinepay_offered'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['outlinepay_offered'] ) ) : array();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$contracts = Settings::contracts();
 		if ( $contracts ) {
 			Settings::save_pgs( $pgs );
 		}
-		foreach ( Settings::methods() as $row ) {
+		foreach ( $methods as $row ) {
 			if ( $contracts && ! in_array( $row['method'], $offered, true ) ) {
 				// Its box was not sent (another PG's, or the PG radio changed
 				// without JavaScript). Keep the merchant's choice.
@@ -511,7 +585,6 @@ final class Admin_Page {
 			}
 			Settings::set_shown( $row['method'], in_array( $row['method'], $shown, true ) );
 		}
-		self::back( 'methods_saved' );
 	}
 
 	/**
@@ -573,14 +646,14 @@ final class Admin_Page {
 
 		$status = isset( $installation['status'] ) ? (string) $installation['status'] : '';
 		self::render_status( $installation );
-		self::render_self_check();
 
 		if ( 'connected' === $status ) {
 			self::render_currency_warning();
-			self::render_methods();
-			self::render_shopper_cancel();
+			self::render_settings_form();
+			self::render_self_check( true );
 		} else {
 			echo '<div class="notice notice-error inline"><p>' . esc_html__( 'OutlinePay no longer accepts this store\'s connection. Payments are off. Ask your payment provider for a new connect code, then disconnect and connect again.', 'outlinepay-for-woocommerce' ) . '</p></div>';
+			self::render_self_check( false );
 		}
 
 		self::render_disconnect_form( true );
@@ -823,7 +896,7 @@ final class Admin_Page {
 			echo ' <span class="outlinepay-badge" style="background:#f0b849;color:#1e1e1e;border-radius:3px;padding:2px 8px;font-size:12px;vertical-align:middle;">' . esc_html__( 'Test mode', 'outlinepay-for-woocommerce' ) . '</span>';
 		}
 		echo '</h2>';
-		echo '<table class="widefat striped" style="max-width:640px"><tbody>';
+		echo '<table class="widefat striped outlinepay-status-table" style="max-width:640px"><tbody>';
 		self::row( __( 'Status', 'outlinepay-for-woocommerce' ), isset( $labels[ $status ] ) ? $labels[ $status ] : $status );
 		self::row( __( 'Mode', 'outlinepay-for-woocommerce' ), Settings::is_test_mode() ? __( 'Test. Your payment provider reverses test payments. Do not ship goods.', 'outlinepay-for-woocommerce' ) : __( 'Live', 'outlinepay-for-woocommerce' ) );
 		self::row( __( 'Payment provider', 'outlinepay-for-woocommerce' ), Brand::connected() ? Brand::user_name() : Settings::provider_name( isset( $installation['provider'] ) ? (string) $installation['provider'] : '' ) );
@@ -838,15 +911,113 @@ final class Admin_Page {
 	}
 
 	/**
-	 * The self-check: the last stored result, the code to send to the
-	 * provider, the Run check button and the email option.
+	 * The combined settings form on the connected view: payment methods,
+	 * refunds and cancellations, notifications, and one Save changes button.
 	 *
 	 * @return void
 	 */
-	private static function render_self_check() {
+	private static function render_settings_form() {
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="outlinepay-settings-form">';
+		wp_nonce_field( 'outlinepay_save_settings' );
+		echo '<input type="hidden" name="action" value="outlinepay_save_settings">';
+		self::render_methods( false );
+		self::render_shopper_cancel( false );
+		self::render_notifications();
+		echo '<p class="submit outlinepay-save">';
+		submit_button( __( 'Save changes', 'outlinepay-for-woocommerce' ), 'primary', 'outlinepay_save_settings', false );
+		echo ' <span class="outlinepay-save-note">' . esc_html__( 'Changes apply after you save.', 'outlinepay-for-woocommerce' ) . '</span></p>';
+		echo '</form>';
+	}
+
+	/**
+	 * The daily self-check failure email checkbox.
+	 *
+	 * @return void
+	 */
+	private static function render_notifications() {
+		echo '<h2>' . esc_html__( 'Notifications', 'outlinepay-for-woocommerce' ) . '</h2>';
+		echo '<p><label><input type="checkbox" name="outlinepay_self_check_email" value="yes"' . checked( Self_Check::email_enabled(), true, false ) . '> ';
+		echo esc_html(
+			sprintf(
+				/* translators: %s: the site admin email address. */
+				__( 'Email me when a daily check fails (to the site admin address, %s)', 'outlinepay-for-woocommerce' ),
+				(string) get_option( 'admin_email' )
+			)
+		) . '</label></p>';
+	}
+
+	/**
+	 * Whether the current result notice belongs to a self-check action.
+	 *
+	 * @return bool
+	 */
+	private static function self_check_result_active() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only: decides whether the self-check accordion opens.
+		$result = isset( $_GET['outlinepay_result'] ) ? sanitize_key( wp_unslash( $_GET['outlinepay_result'] ) ) : '';
+		return in_array(
+			$result,
+			array(
+				'self_check_done',
+				'self_check_rate_limited',
+				'fix_all_done',
+				'fix_all_partial',
+				'fix_all_failed',
+				'jobs_ran',
+				'jobs_ran_methods_failed',
+				'currency_set',
+			),
+			true
+		);
+	}
+
+	/**
+	 * The self-check: the last stored result, the code to send to the
+	 * provider and the Run check button. On the connected view, wraps it in a
+	 * native <details> accordion collapsed when all checks pass.
+	 *
+	 * @param bool $collapsible Whether to wrap in a collapsible <details> block.
+	 * @return void
+	 */
+	private static function render_self_check( $collapsible = false ) {
 		$last = Self_Check::last();
 
-		echo '<h2 id="outlinepay-self-check">' . esc_html__( 'Self-check', 'outlinepay-for-woocommerce' ) . '</h2>';
+		if ( $collapsible ) {
+			$failed       = $last ? (int) $last['failed_count'] : 0;
+			$open         = ! $last || $failed > 0 || self::self_check_result_active();
+			$status_class = 'outlinepay-self-check-status-warn';
+			if ( ! $last ) {
+				$summary = __( 'No check has run yet.', 'outlinepay-for-woocommerce' );
+			} elseif ( 0 === $failed ) {
+				$status_class = 'outlinepay-self-check-status-ok';
+				$summary      = __( 'All checks passed', 'outlinepay-for-woocommerce' );
+			} else {
+				$summary = sprintf(
+					/* translators: %d: number of checks that failed. */
+					_n( '%d check needs attention', '%d checks need attention', $failed, 'outlinepay-for-woocommerce' ),
+					$failed
+				);
+			}
+			$last_run = ( $last && ! empty( $last['ran_at'] ) )
+				? sprintf(
+					/* translators: %s: date and time of the last check. */
+					__( 'Last run %s.', 'outlinepay-for-woocommerce' ),
+					wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['ran_at'] )
+				)
+				: '';
+
+			echo '<details class="outlinepay-self-check-details" id="outlinepay-self-check"' . ( $open ? ' open' : '' ) . '>';
+			echo '<summary class="outlinepay-self-check-summary">';
+			echo '<span class="outlinepay-self-check-title">' . esc_html__( 'Self-check', 'outlinepay-for-woocommerce' ) . '</span>';
+			echo '<span class="outlinepay-self-check-status ' . esc_attr( $status_class ) . '">' . esc_html( $summary ) . '</span>';
+			if ( '' !== $last_run ) {
+				echo '<span class="outlinepay-self-check-time">' . esc_html( $last_run ) . '</span>';
+			}
+			echo '</summary>';
+			echo '<div class="outlinepay-self-check-body">';
+		} else {
+			echo '<h2 id="outlinepay-self-check">' . esc_html__( 'Self-check', 'outlinepay-for-woocommerce' ) . '</h2>';
+		}
+
 		echo '<p>' . esc_html__( 'Checks the connection between this store, OutlinePay and your payment provider. No shopper or order details are checked or sent.', 'outlinepay-for-woocommerce' ) . '</p>';
 		self::render_rate_limited_notice();
 
@@ -863,19 +1034,9 @@ final class Admin_Page {
 		submit_button( __( 'Run check', 'outlinepay-for-woocommerce' ), 'secondary', 'outlinepay_run_check', true );
 		echo '</form>';
 
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-		wp_nonce_field( 'outlinepay_self_check_email' );
-		echo '<input type="hidden" name="action" value="outlinepay_self_check_email">';
-		echo '<p><label><input type="checkbox" name="outlinepay_self_check_email" value="yes"' . checked( Self_Check::email_enabled(), true, false ) . '> ';
-		echo esc_html(
-			sprintf(
-				/* translators: %s: the site admin email address. */
-				__( 'Email me when a daily check fails (to the site admin address, %s)', 'outlinepay-for-woocommerce' ),
-				(string) get_option( 'admin_email' )
-			)
-		) . '</label> ';
-		submit_button( __( 'Save', 'outlinepay-for-woocommerce' ), 'secondary', 'outlinepay_save_email', false );
-		echo '</p></form>';
+		if ( $collapsible ) {
+			echo '</div></details>';
+		}
 	}
 
 	/**
@@ -1140,9 +1301,10 @@ final class Admin_Page {
 	/**
 	 * The shopper cancel setting.
 	 *
+	 * @param bool $standalone True to render its own form and submit button.
 	 * @return void
 	 */
-	private static function render_shopper_cancel() {
+	private static function render_shopper_cancel( $standalone = true ) {
 		$setting = Settings::shopper_cancel();
 		$labels  = array(
 			'processing' => __( 'Processing', 'outlinepay-for-woocommerce' ),
@@ -1154,9 +1316,11 @@ final class Admin_Page {
 		} else {
 			echo '<p>' . esc_html__( 'Your payment provider has not turned on refunds for this store. Refund payments in your payment provider\'s dashboard. Shoppers cannot cancel paid orders until refunds are on.', 'outlinepay-for-woocommerce' ) . '</p>';
 		}
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-		wp_nonce_field( 'outlinepay_shopper_cancel' );
-		echo '<input type="hidden" name="action" value="outlinepay_shopper_cancel">';
+		if ( $standalone ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			wp_nonce_field( 'outlinepay_shopper_cancel' );
+			echo '<input type="hidden" name="action" value="outlinepay_shopper_cancel">';
+		}
 		// The statuses belong to the switch: admin.js greys them out while it is off.
 		echo '<p><label><input type="checkbox" id="outlinepay-cancel-enabled" name="outlinepay_cancel_enabled" value="yes"' . checked( $setting['enabled'], true, false ) . '> ' . esc_html__( 'Let shoppers cancel their own paid orders', 'outlinepay-for-woocommerce' ) . '</label></p>';
 		echo '<div id="outlinepay-cancel-statuses" data-outlinepay-cancel-statuses>';
@@ -1167,16 +1331,19 @@ final class Admin_Page {
 		}
 		echo '</fieldset>';
 		echo '</div>';
-		submit_button( __( 'Save', 'outlinepay-for-woocommerce' ), 'secondary', 'outlinepay_save_cancel' );
-		echo '</form>';
+		if ( $standalone ) {
+			submit_button( __( 'Save', 'outlinepay-for-woocommerce' ), 'secondary', 'outlinepay_save_cancel' );
+			echo '</form>';
+		}
 	}
 
 	/**
 	 * The method switches.
 	 *
+	 * @param bool $standalone True to render its own form and submit button.
 	 * @return void
 	 */
-	private static function render_methods() {
+	private static function render_methods( $standalone = true ) {
 		$methods = Settings::methods();
 		echo '<h2>' . esc_html__( 'Payment methods', 'outlinepay-for-woocommerce' ) . '</h2>';
 		if ( empty( $methods ) ) {
@@ -1185,13 +1352,15 @@ final class Admin_Page {
 		}
 		$contracts = Settings::contracts();
 		if ( $contracts ) {
-			self::render_contract_methods( $contracts );
+			self::render_contract_methods( $contracts, $standalone );
 			return;
 		}
 		echo '<p>' . esc_html__( 'These are the methods your payment provider has enabled for your store. You can hide any of them. To add a method, ask your payment provider.', 'outlinepay-for-woocommerce' ) . '</p>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-		wp_nonce_field( 'outlinepay_methods' );
-		echo '<input type="hidden" name="action" value="outlinepay_methods">';
+		if ( $standalone ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			wp_nonce_field( 'outlinepay_methods' );
+			echo '<input type="hidden" name="action" value="outlinepay_methods">';
+		}
 		echo '<table class="widefat striped" style="max-width:640px"><thead><tr><th>' . esc_html__( 'Method', 'outlinepay-for-woocommerce' ) . '</th><th>' . esc_html__( 'Show at checkout', 'outlinepay-for-woocommerce' ) . '</th></tr></thead><tbody>';
 		foreach ( $methods as $row ) {
 			$id = 'outlinepay_shown_' . $row['method'];
@@ -1199,8 +1368,10 @@ final class Admin_Page {
 			echo '<td><input type="checkbox" id="' . esc_attr( $id ) . '" name="outlinepay_shown[]" value="' . esc_attr( $row['method'] ) . '"' . checked( Settings::shown( $row['method'] ), true, false ) . '></td></tr>';
 		}
 		echo '</tbody></table>';
-		submit_button( __( 'Save methods', 'outlinepay-for-woocommerce' ) );
-		echo '</form>';
+		if ( $standalone ) {
+			submit_button( __( 'Save methods', 'outlinepay-for-woocommerce' ) );
+			echo '</form>';
+		}
 	}
 
 	/**
@@ -1211,14 +1382,17 @@ final class Admin_Page {
 	 * hidden and their boxes disabled, so they are not sent. admin.js swaps
 	 * them when the choice changes.
 	 *
-	 * @param array $contracts From Settings::contracts().
+	 * @param array $contracts  From Settings::contracts().
+	 * @param bool  $standalone True to render its own form and submit button.
 	 * @return void
 	 */
-	private static function render_contract_methods( array $contracts ) {
+	private static function render_contract_methods( array $contracts, $standalone = true ) {
 		echo '<p>' . esc_html__( 'These are the methods your payment provider has enabled for your store, grouped by contract. Tick the methods to show at checkout. Each contract takes payments through one payment gateway. Where you have more than one, pick the one that takes the payments. Switching the gateway hides the other gateway\'s methods at checkout. Your ticks are kept.', 'outlinepay-for-woocommerce' ) . '</p>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-		wp_nonce_field( 'outlinepay_methods' );
-		echo '<input type="hidden" name="action" value="outlinepay_methods">';
+		if ( $standalone ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			wp_nonce_field( 'outlinepay_methods' );
+			echo '<input type="hidden" name="action" value="outlinepay_methods">';
+		}
 		echo '<div class="outlinepay-contracts">';
 		foreach ( $contracts as $contract ) {
 			$type   = (int) $contract['contract_type'];
@@ -1257,10 +1431,12 @@ final class Admin_Page {
 			echo '</div>';
 		}
 		echo '</div>';
-		echo '<p class="submit outlinepay-save">';
-		submit_button( __( 'Save methods', 'outlinepay-for-woocommerce' ), 'primary', 'submit', false );
-		echo ' <span class="outlinepay-save-note">' . esc_html__( 'Changes apply after you save.', 'outlinepay-for-woocommerce' ) . '</span></p>';
-		echo '</form>';
+		if ( $standalone ) {
+			echo '<p class="submit outlinepay-save">';
+			submit_button( __( 'Save methods', 'outlinepay-for-woocommerce' ), 'primary', 'submit', false );
+			echo ' <span class="outlinepay-save-note">' . esc_html__( 'Changes apply after you save.', 'outlinepay-for-woocommerce' ) . '</span></p>';
+			echo '</form>';
+		}
 	}
 
 	/**
@@ -1295,7 +1471,7 @@ final class Admin_Page {
 	}
 
 	/**
-	 * The disconnect form.
+	 * The disconnect form, styled as a danger zone.
 	 *
 	 * @param bool $show Whether to show it.
 	 * @return void
@@ -1304,13 +1480,15 @@ final class Admin_Page {
 		if ( ! $show ) {
 			return;
 		}
+		echo '<div class="outlinepay-danger-zone">';
 		echo '<h2>' . esc_html__( 'Disconnect', 'outlinepay-for-woocommerce' ) . '</h2>';
 		echo '<p>' . esc_html__( 'Disconnecting turns off OutlinePay payments in this store. Reconnecting needs a new connect code from your payment provider.', 'outlinepay-for-woocommerce' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'' . esc_js( __( 'Disconnect this store from OutlinePay?', 'outlinepay-for-woocommerce' ) ) . '\');">';
 		wp_nonce_field( 'outlinepay_disconnect' );
 		echo '<input type="hidden" name="action" value="outlinepay_disconnect">';
-		submit_button( __( 'Disconnect', 'outlinepay-for-woocommerce' ), 'delete', 'submit', false );
+		submit_button( __( 'Disconnect', 'outlinepay-for-woocommerce' ), 'secondary outlinepay-danger-button', 'submit', false );
 		echo '</form>';
+		echo '</div>';
 	}
 
 	/**
@@ -1336,6 +1514,7 @@ final class Admin_Page {
 		$messages = array(
 			'connected'               => array( 'success', $in_setup ? __( 'Your store is connected. Finish setup below.', 'outlinepay-for-woocommerce' ) : __( 'Your store is connected.', 'outlinepay-for-woocommerce' ) ),
 			'disconnected'            => array( 'success', __( 'Your store is disconnected.', 'outlinepay-for-woocommerce' ) ),
+			'settings_saved'          => array( 'success', __( 'Settings saved.', 'outlinepay-for-woocommerce' ) ),
 			'methods_saved'           => array( 'success', __( 'Payment methods saved.', 'outlinepay-for-woocommerce' ) ),
 			'code_missing'            => array( 'error', __( 'Enter the connect code from your payment provider.', 'outlinepay-for-woocommerce' ) ),
 			'code_invalid'            => array( 'error', __( 'This connect code is not valid. It may have expired or already been used. Ask your payment provider for a new code.', 'outlinepay-for-woocommerce' ) ),
@@ -1407,7 +1586,16 @@ final class Admin_Page {
 	 * @return void
 	 */
 	private static function back( $result, array $args = array() ) {
-		$url = self::url( array_merge( array( 'outlinepay_result' => $result ), $args ) );
+		self::redirect( self::url( array_merge( array( 'outlinepay_result' => $result ), $args ) ) );
+	}
+
+	/**
+	 * Redirects to a URL, using the test seam when set.
+	 *
+	 * @param string $url Destination URL.
+	 * @return void
+	 */
+	private static function redirect( $url ) {
 		if ( self::$redirect ) {
 			call_user_func( self::$redirect, $url );
 		}

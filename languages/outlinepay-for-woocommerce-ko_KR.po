@@ -84,9 +84,9 @@ msgid "OutlinePay is active. Paste your connect code to start taking payments."
 msgstr ""
 "OutlinePay가 활성화되었습니다. 결제를 받으려면 연결 코드를 붙여 넣으십시오."
 
-#: includes/class-admin-page.php:251
-msgid "Go to OutlinePay"
-msgstr "OutlinePay로 이동"
+#: includes/class-admin-page.php:277
+msgid "Connect OutlinePay"
+msgstr "OutlinePay 연결"
 
 #: includes/class-admin-page.php:270 includes/class-gateway.php:193
 #: includes/class-site-health.php:193
@@ -326,17 +326,36 @@ msgstr ""
 msgid "No check has run yet."
 msgstr "아직 실행한 점검이 없습니다."
 
-#: includes/class-admin-page.php:863
-msgid "Run check"
-msgstr "점검 실행"
+#: includes/class-admin-page.php:896
+msgid "Save changes"
+msgstr "변경 사항 저장"
+
+#: includes/class-admin-page.php:907
+msgid "Notifications"
+msgstr "알림"
 
 #. translators: %s: the site admin email address.
-#: includes/class-admin-page.php:873
+#: includes/class-admin-page.php:912
 #, php-format
 msgid "Email me when a daily check fails (to the site admin address, %s)"
 msgstr "일일 점검이 실패하면 이메일로 알림 받기 (사이트 관리자 주소 %s)"
 
-#: includes/class-admin-page.php:877 includes/class-admin-page.php:1170
+#: includes/class-admin-page.php:960
+msgid "All checks passed"
+msgstr "모든 점검 통과"
+
+#. translators: %d: number of checks that failed.
+#: includes/class-admin-page.php:964
+#, php-format
+msgid "%d check needs attention"
+msgid_plural "%d checks need attention"
+msgstr[0] "확인이 필요한 점검 항목 %d건"
+
+#: includes/class-admin-page.php:999
+msgid "Run check"
+msgstr "점검 실행"
+
+#: includes/class-admin-page.php:1299
 msgid "Save"
 msgstr "저장"
 
@@ -598,11 +617,15 @@ msgstr "스토어가 연결되었습니다. 아래에서 설정을 마치십시�
 msgid "Your store is connected."
 msgstr "스토어가 연결되었습니다."
 
-#: includes/class-admin-page.php:1338
+#: includes/class-admin-page.php:1475
 msgid "Your store is disconnected."
 msgstr "스토어 연결이 해제되었습니다."
 
-#: includes/class-admin-page.php:1339
+#: includes/class-admin-page.php:1476
+msgid "Settings saved."
+msgstr "설정을 저장했습니다."
+
+#: includes/class-admin-page.php:1477
 msgid "Payment methods saved."
 msgstr "결제수단을 저장했습니다."
 
@@ -838,17 +861,13 @@ msgstr "%s 주문번호:"
 msgid "To find this payment in the %s admin, search by this order number."
 msgstr "%s 관리자 페이지에서 이 결제를 찾으려면 이 주문번호로 검색하십시오."
 
-#: includes/class-order-display.php:335
-msgid "Test payment"
-msgstr "테스트 결제"
+#: includes/class-order-display.php:340
+msgid "Test payment: Do not ship goods."
+msgstr "테스트 결제: 상품을 발송하지 마십시오."
 
-#: includes/class-order-display.php:335
-msgid ""
-"OutlinePay took this payment in test mode. Your payment provider reverses "
-"it. Do not ship goods."
-msgstr ""
-"OutlinePay가 테스트 모드로 받은 결제입니다. 결제대행사가 이 결제를 취소합니"
-"다. 상품을 발송하지 마십시오."
+#: includes/class-order-display.php:340
+msgid "OutlinePay took this payment in test mode. It is not a real sale."
+msgstr "OutlinePay가 테스트 모드로 받은 결제입니다. 실제 판매가 아닙니다."
 
 #: includes/class-order-display.php:345
 msgid ""

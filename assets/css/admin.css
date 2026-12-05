@@ -195,6 +195,109 @@
 	color: #787c82;
 }
 
+.outlinepay-status-table th,
+.outlinepay-status-table td {
+	padding: 6px 10px;
+}
+
+.outlinepay-self-check-details {
+	max-width: 720px;
+	margin-top: 24px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	box-sizing: border-box;
+}
+
+.outlinepay-self-check-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 12px 16px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.outlinepay-self-check-summary::-webkit-details-marker {
+	display: none;
+}
+
+.outlinepay-self-check-summary::before {
+	content: "\25B6";
+	font-size: 10px;
+	color: #50575e;
+	transition: transform 0.15s ease;
+}
+
+.outlinepay-self-check-details[open] > .outlinepay-self-check-summary::before {
+	transform: rotate(90deg);
+}
+
+.outlinepay-self-check-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.outlinepay-self-check-status {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.outlinepay-self-check-status-ok {
+	background: #edfaef;
+	color: #007017;
+}
+
+.outlinepay-self-check-status-warn {
+	background: #fcf0f1;
+	color: #b32d2e;
+}
+
+.outlinepay-self-check-time {
+	margin-left: auto;
+	font-size: 12px;
+	color: #646970;
+}
+
+.outlinepay-self-check-body {
+	padding: 4px 16px 16px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.outlinepay-danger-zone {
+	max-width: 720px;
+	margin-top: 24px;
+	padding: 16px 18px;
+	background: #fff;
+	border: 1px solid #d63638;
+	border-left-width: 4px;
+	border-radius: 6px;
+	box-sizing: border-box;
+}
+
+.outlinepay-danger-zone h2 {
+	margin-top: 0;
+	color: #b32d2e;
+}
+
+.outlinepay-admin .button.outlinepay-danger-button {
+	background: #d63638;
+	border-color: #b32d2e;
+	color: #fff;
+}
+
+.outlinepay-admin .button.outlinepay-danger-button:hover,
+.outlinepay-admin .button.outlinepay-danger-button:focus {
+	background: #b32d2e;
+	border-color: #8a2424;
+	color: #fff;
+}
+
 @media (max-width: 600px) {
 	.outlinepay-methods {
 		grid-template-columns: 1fr;

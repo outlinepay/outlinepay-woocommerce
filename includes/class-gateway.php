@@ -51,7 +51,7 @@ class Gateway extends \WC_Payment_Gateway {
 
 		$this->title       = Settings::method_name( $method );
 		$this->description = '';
-		$this->enabled     = Settings::shown( $method ) ? 'yes' : 'no';
+		$this->enabled     = Settings::is_connected() && Settings::shown( $method ) ? 'yes' : 'no';
 	}
 
 	/**

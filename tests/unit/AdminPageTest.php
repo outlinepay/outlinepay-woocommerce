@@ -183,8 +183,9 @@ class AdminPageTest extends TestCase {
 		$this->assertContains( Scheduler::HOOK_METHODS_NOW, $this->queued );
 	}
 
-	public function test_activation_of_a_store_that_is_not_connected_shows_the_notice_once() {
-		Plugin::activate();
+	public function test_connect_banner_persists_until_connected_and_hides_on_outlinepay_page() {
+		Functions\when( 'sanitize_key' )->returnArg();
+		Functions\when( 'wp_unslash' )->returnArg();
 
 		ob_start();
 		Admin_Page::activation_notice();
@@ -195,8 +196,71 @@ class AdminPageTest extends TestCase {
 
 		$this->assertStringContainsString( 'OutlinePay is active. Paste your connect code to start taking payments.', $first );
 		$this->assertStringContainsString( 'focus=connect_code', $first );
-		$this->assertStringContainsString( 'Go to OutlinePay', $first );
-		$this->assertSame( '', $second );
+		$this->assertStringContainsString( 'class="button button-primary"', $first );
+		$this->assertStringContainsString( 'Connect OutlinePay', $first );
+		$this->assertSame( $first, $second, 'banner persists across reloads until connected' );
+
+		$_GET['page'] = 'outlinepay';
+		ob_start();
+		Admin_Page::activation_notice();
+		$on_page = ob_get_clean();
+		unset( $_GET['page'] );
+		$this->assertSame( '', $on_page, 'hidden when already on page=outlinepay' );
+
+		$this->options['outlinepay_credentials'] = 'corrupt-ciphertext';
+		Credentials::reset_cache();
+		ob_start();
+		Admin_Page::activation_notice();
+		$unreadable = ob_get_clean();
+		$this->assertSame( '', $unreadable, 'hidden when credentials are unreadable' );
+
+		unset( $this->options['outlinepay_credentials'] );
+		Credentials::reset_cache();
+		Admin_Page::finish_connect( self::answer() );
+		ob_start();
+		Admin_Page::activation_notice();
+		$connected = ob_get_clean();
+		$this->assertSame( '', $connected, 'hidden once connected' );
+	}
+
+	public function test_payments_tab_manage_redirects_to_the_outlinepay_page() {
+		Functions\when( 'sanitize_key' )->returnArg();
+		Functions\when( 'wp_unslash' )->returnArg();
+		$redirected = null;
+		Admin_Page::set_redirect(
+			static function ( $url ) use ( &$redirected ) {
+				$redirected = $url;
+				throw new \RuntimeException( 'redirected' );
+			}
+		);
+
+		$_GET = array(
+			'page'    => 'wc-settings',
+			'tab'     => 'checkout',
+			'section' => 'outlinepay_card',
+		);
+		try {
+			Admin_Page::redirect_gateway_settings();
+			$this->fail( 'expected redirect' );
+		} catch ( \RuntimeException $stop ) {
+			$this->assertSame( 'redirected', $stop->getMessage() );
+		}
+		$this->assertSame( 'https://shop.example/wp-admin/admin.php?page=outlinepay', $redirected );
+
+		$redirected       = null;
+		$_GET['section']  = 'bacs';
+		Admin_Page::redirect_gateway_settings();
+		$this->assertNull( $redirected, 'non-OutlinePay gateway section does not redirect' );
+
+		$_GET = array(
+			'page'    => 'wc-settings',
+			'tab'     => 'general',
+			'section' => 'outlinepay_card',
+		);
+		Admin_Page::redirect_gateway_settings();
+		$this->assertNull( $redirected, 'non-checkout tab does not redirect' );
+
+		$_GET = array();
 	}
 
 	public function test_activation_of_a_connected_store_shows_no_notice() {
@@ -253,7 +317,8 @@ class AdminPageTest extends TestCase {
 		$this->assertStringNotContainsString( 'Use this address', $html, 'not a copy: no move button' );
 		$this->assertStringContainsString( 'The store currency is USD. CookiePay takes payments in KRW only. Prices keep their numbers. Check your product prices after switching.', $html );
 		$this->assertStringContainsString( 'value="Set store currency to KRW"', $html );
-		$this->assertStringContainsString( 'Email me when a daily check fails (to the site admin address, owner@shop.example)', $html );
+		$notifications = $this->render_private( 'render_notifications' );
+		$this->assertStringContainsString( 'Email me when a daily check fails (to the site admin address, owner@shop.example)', $notifications );
 	}
 
 	public function test_every_result_a_form_handler_sends_back_has_a_notice() {
@@ -1081,13 +1146,117 @@ class AdminPageTest extends TestCase {
 		$html = $this->render_page();
 
 		$this->assertStringNotContainsString( 'Set up OutlinePay', $html );
-		$this->assertStringContainsString( 'Self-check</h2>', $html );
 		$this->assertStringContainsString( 'Payment methods</h2>', $html );
-		$this->assertStringContainsString( 'Refunds and cancellations', $html );
+		$this->assertStringContainsString( 'Refunds and cancellations</h2>', $html );
+		$this->assertStringContainsString( 'Notifications</h2>', $html );
+		$this->assertStringContainsString( 'value="outlinepay_save_settings"', $html );
+		$this->assertStringContainsString( 'value="Save changes"', $html );
+		$this->assertStringContainsString( '<details class="outlinepay-self-check-details" id="outlinepay-self-check">', $html, 'collapsed when all checks pass' );
+		$this->assertStringContainsString( 'All checks passed', $html );
+		$this->assertStringContainsString( 'Last run 2026-10-23 10:00.', $html );
+		$this->assertStringContainsString( 'class="outlinepay-danger-zone"', $html );
 		$this->assertStringContainsString( '<th scope="row" style="width:200px">Payment provider</th><td>CookiePay</td>', $html );
 		$this->assertStringContainsString( '<th scope="row" style="width:200px">Plugin</th><td>OutlinePay for WooCommerce ' . OUTLINEPAY_VERSION . '</td>', $html );
 		$this->assertStringContainsString( 'outlinepay-wordmark', $html );
 		$this->assertSame( array(), preg_grep( '#/self_checks$#', $this->requests ), 'no run on a plain visit' );
+
+		// Section order: Connection -> Payment methods -> Refunds -> Notifications -> Save changes -> Self-check -> Disconnect.
+		$pos_connection    = strpos( $html, 'Connection</h2>' );
+		$pos_methods       = strpos( $html, 'Payment methods</h2>' );
+		$pos_cancel        = strpos( $html, 'Refunds and cancellations</h2>' );
+		$pos_notifications = strpos( $html, 'Notifications</h2>' );
+		$pos_save          = strpos( $html, 'value="Save changes"' );
+		$pos_self_check    = strpos( $html, 'class="outlinepay-self-check-details"' );
+		$pos_disconnect    = strpos( $html, 'class="outlinepay-danger-zone"' );
+		$this->assertLessThan( $pos_methods, $pos_connection );
+		$this->assertLessThan( $pos_cancel, $pos_methods );
+		$this->assertLessThan( $pos_notifications, $pos_cancel );
+		$this->assertLessThan( $pos_save, $pos_notifications );
+		$this->assertLessThan( $pos_self_check, $pos_save );
+		$this->assertLessThan( $pos_disconnect, $pos_self_check );
+
+		// Zero nested HTML forms.
+		$this->assertDoesNotMatchRegularExpression( '/<form\b[^>]*>(?:(?!<\/form>).)*<form\b/s', $html );
+	}
+
+	public function test_self_check_accordion_auto_opens_on_failures_no_run_or_self_check_result() {
+		$this->connected_store();
+		$this->options[ Setup::OPTION_DONE ] = self::NOW;
+
+		// No check has run yet -> open.
+		$html = $this->render_page();
+		$this->assertStringContainsString( '<details class="outlinepay-self-check-details" id="outlinepay-self-check" open>', $html );
+		$this->assertStringContainsString( 'No check has run yet.', $html );
+
+		// One check failed -> open with singular summary.
+		$this->options['outlinepay_self_check_last'] = array(
+			'code'         => 'chk_one',
+			'online'       => true,
+			'trigger'      => 'page',
+			'ran_at'       => self::NOW,
+			'failed_count' => 1,
+			'worst_side'   => 'store',
+			'checks'       => array(
+				array( 'code' => 'wp_cron', 'ok' => false, 'side' => 'store', 'detail' => array() ),
+			),
+		);
+		$html = $this->render_page();
+		$this->assertStringContainsString( '<details class="outlinepay-self-check-details" id="outlinepay-self-check" open>', $html );
+		$this->assertStringContainsString( '1 check needs attention', $html );
+
+		// Two checks failed -> open with plural summary.
+		$this->options['outlinepay_self_check_last']['failed_count'] = 2;
+		$html = $this->render_page();
+		$this->assertStringContainsString( '2 checks need attention', $html );
+
+		// All checks passed, but outlinepay_result=self_check_done -> auto-open.
+		$this->options['outlinepay_self_check_last'] = Self_Check::offline( Self_Check::local_checks( self::healthy_facts( 'KRW' ), self::NOW ), 'page', self::NOW );
+		$_GET['outlinepay_result']                   = 'self_check_done';
+		$html                                        = $this->render_page();
+		unset( $_GET['outlinepay_result'] );
+		$this->assertStringContainsString( '<details class="outlinepay-self-check-details" id="outlinepay-self-check" open>', $html );
+		$this->assertStringContainsString( 'All checks passed', $html );
+	}
+
+	public function test_save_settings_saves_methods_cancel_and_email_together() {
+		$this->store_with_contracts();
+		$_POST['outlinepay_shown']            = array( 'card', 'kakaopay' );
+		$_POST['outlinepay_offered']          = array( 'card', 'kakaopay', 'foreign_card_krw' );
+		$_POST['outlinepay_pg']               = array( '3' => 'TS' );
+		$_POST['outlinepay_cancel_enabled']   = 'yes';
+		$_POST['outlinepay_cancel_statuses']  = array( 'processing', 'on-hold' );
+		$_POST['outlinepay_self_check_email'] = 'no';
+
+		$result = $this->post( 'save_settings', 'outlinepay_save_settings' );
+		unset(
+			$_POST['outlinepay_shown'],
+			$_POST['outlinepay_offered'],
+			$_POST['outlinepay_pg'],
+			$_POST['outlinepay_cancel_enabled'],
+			$_POST['outlinepay_cancel_statuses'],
+			$_POST['outlinepay_self_check_email']
+		);
+
+		$this->assertStringContainsString( 'outlinepay_result=settings_saved', $result );
+		$this->assertSame( 'Settings saved.', $this->notice_for( 'settings_saved' ) );
+		$this->assertSame( 'TS', Settings::pg_for_contract( 3 ) );
+		$this->assertTrue( Settings::shown( 'card' ) );
+		$this->assertTrue( Settings::shown( 'kakaopay' ) );
+		$this->assertFalse( Settings::shown( 'foreign_card_krw' ) );
+		$this->assertSame(
+			array(
+				'enabled'  => true,
+				'statuses' => array( 'processing', 'on-hold' ),
+			),
+			Settings::shopper_cancel()
+		);
+		$this->assertFalse( Self_Check::email_enabled() );
+	}
+
+	public function test_save_settings_needs_the_capability_and_a_good_nonce() {
+		$this->store_with_contracts();
+		$this->assertSame( 'wp_die', $this->post( 'save_settings', 'outlinepay_save_settings', false ) );
+		$this->assertSame( 'bad nonce', $this->post( 'save_settings', 'outlinepay_save_settings', true, false ) );
 	}
 
 	public function test_check_again_with_checks_still_failing_warns_with_the_count() {
@@ -1123,9 +1292,9 @@ class AdminPageTest extends TestCase {
 			}
 		);
 		$box = '/name="outlinepay_self_check_email" value="yes" checked/';
-		$this->assertMatchesRegularExpression( $box, $this->render_private( 'render_self_check' ), 'never saved: on' );
+		$this->assertMatchesRegularExpression( $box, $this->render_private( 'render_notifications' ), 'never saved: on' );
 		$this->options[ Self_Check::OPTION_EMAIL ] = 'no';
-		$this->assertDoesNotMatchRegularExpression( $box, $this->render_private( 'render_self_check' ) );
+		$this->assertDoesNotMatchRegularExpression( $box, $this->render_private( 'render_notifications' ) );
 	}
 
 	public function test_the_currency_warning_shows_on_the_connected_view() {

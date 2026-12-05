@@ -94,6 +94,22 @@ class PaymentsTabTest extends TestCase {
 		$gateway = new Gateway( 'card' );
 		$this->assertSame( 'OutlinePay (not connected)', $gateway->method_title );
 		$this->assertSame( 'Connect the store on the OutlinePay page to take payments.', $gateway->method_description );
+		$this->assertSame( 'no', $gateway->enabled );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_gateway_is_enabled_when_connected_and_shown_and_disabled_when_disconnected() {
+		define( 'WC_VERSION', '10.3.0' );
+		$connected = new Gateway( 'card' );
+		$this->assertSame( 'yes', $connected->enabled );
+
+		unset( $this->options['outlinepay_installation'], $this->options['outlinepay_credentials'] );
+		Credentials::reset_cache();
+		$disconnected = new Gateway( 'card' );
+		$this->assertSame( 'no', $disconnected->enabled );
 	}
 
 	/**

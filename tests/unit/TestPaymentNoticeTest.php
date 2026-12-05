@@ -89,4 +89,36 @@ class TestPaymentNoticeTest extends RefundTestCase {
 		$this->assertStringNotContainsString( 'no money', strtolower( Order_Display::test_payment_notice() ) );
 		$this->assertStringNotContainsString( 'not charged', strtolower( Order_Display::test_payment_notice() ) );
 	}
+
+	public function test_admin_order_screen_shows_the_amber_test_payment_banner_only_for_test_orders() {
+		$this->order->meta[ Order_Sync::META_MODE ] = 'test';
+		ob_start();
+		Order_Display::admin_test_mode( $this->order );
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'background:#fcf9e8', $html );
+		$this->assertStringContainsString( 'border-left:4px solid #dba617', $html );
+		$this->assertStringContainsString( '<strong>Test payment: Do not ship goods.</strong>', $html );
+		$this->assertStringContainsString( 'OutlinePay took this payment in test mode. It is not a real sale.', $html );
+
+		$this->order->meta[ Order_Sync::META_MODE ] = 'live';
+		ob_start();
+		Order_Display::admin_test_mode( $this->order );
+		$this->assertSame( '', ob_get_clean() );
+	}
+
+	public function test_admin_test_mode_hooks_above_order_number_and_receipt_is_not_hooked_separately() {
+		$hooks = array();
+		\Brain\Monkey\Functions\when( 'add_action' )->alias(
+			static function ( $hook, $callback, $priority = 10, $accepted_args = 1 ) use ( &$hooks ) {
+				$hooks[] = array( $hook, $callback[1], $priority, $accepted_args );
+			}
+		);
+		Order_Display::register();
+
+		$this->assertContains( array( 'woocommerce_admin_order_data_after_payment_info', 'admin_test_mode', 5, 1 ), $hooks );
+		$this->assertContains( array( 'woocommerce_admin_order_data_after_payment_info', 'admin_order_number', 10, 1 ), $hooks );
+		$this->assertNotContains( array( 'woocommerce_admin_order_data_after_order_details', 'admin_receipt', 10, 1 ), $hooks );
+		$this->assertNotContains( array( 'woocommerce_admin_order_data_after_order_details', 'admin_test_mode', 10, 1 ), $hooks );
+	}
 }
