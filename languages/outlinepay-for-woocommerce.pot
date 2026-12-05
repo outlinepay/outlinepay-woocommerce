@@ -230,7 +230,7 @@ msgid "Mode"
 msgstr ""
 
 #: includes/class-admin-page.php:828
-msgid "Test. Your payment provider reverses test payments. Do not ship goods."
+msgid "Test. Test payments are not real sales. Do not ship goods."
 msgstr ""
 
 #: includes/class-admin-page.php:828

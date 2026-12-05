@@ -274,9 +274,9 @@ msgid "Mode"
 msgstr "모드"
 
 #: includes/class-admin-page.php:828
-msgid "Test. Your payment provider reverses test payments. Do not ship goods."
+msgid "Test. Test payments are not real sales. Do not ship goods."
 msgstr ""
-"테스트. 테스트 결제는 결제대행사가 취소합니다. 상품을 발송하지 마십시오."
+"테스트. 테스트 결제는 실제 판매가 아닙니다. 상품을 발송하지 마십시오."
 
 #: includes/class-admin-page.php:828
 msgid "Live"

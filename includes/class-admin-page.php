@@ -898,7 +898,7 @@ final class Admin_Page {
 		echo '</h2>';
 		echo '<table class="widefat striped outlinepay-status-table" style="max-width:640px"><tbody>';
 		self::row( __( 'Status', 'outlinepay-for-woocommerce' ), isset( $labels[ $status ] ) ? $labels[ $status ] : $status );
-		self::row( __( 'Mode', 'outlinepay-for-woocommerce' ), Settings::is_test_mode() ? __( 'Test. Your payment provider reverses test payments. Do not ship goods.', 'outlinepay-for-woocommerce' ) : __( 'Live', 'outlinepay-for-woocommerce' ) );
+		self::row( __( 'Mode', 'outlinepay-for-woocommerce' ), Settings::is_test_mode() ? __( 'Test. Test payments are not real sales. Do not ship goods.', 'outlinepay-for-woocommerce' ) : __( 'Live', 'outlinepay-for-woocommerce' ) );
 		self::row( __( 'Payment provider', 'outlinepay-for-woocommerce' ), Brand::connected() ? Brand::user_name() : Settings::provider_name( isset( $installation['provider'] ) ? (string) $installation['provider'] : '' ) );
 		// The software's name, untranslated, as the plugin list shows it.
 		self::row( __( 'Plugin', 'outlinepay-for-woocommerce' ), 'OutlinePay for WooCommerce ' . OUTLINEPAY_VERSION );
