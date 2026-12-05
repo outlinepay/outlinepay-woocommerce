@@ -50,7 +50,7 @@ class Gateway extends \WC_Payment_Gateway {
 		$this->init_settings();
 
 		$this->title       = Settings::method_name( $method );
-		$this->description = '';
+		$this->description = self::method_description( $method );
 		$this->enabled     = Settings::is_connected() && Settings::shown( $method ) ? 'yes' : 'no';
 	}
 
@@ -102,13 +102,46 @@ class Gateway extends \WC_Payment_Gateway {
 	}
 
 	/**
-	 * No icon at checkout: the shopper picks a method, not OutlinePay. The
-	 * mark in $this->icon is for the Settings > Payments row only.
+	 * The method's own icon URL for checkout, or '' for an unknown method.
+	 *
+	 * @param string $method Method key.
+	 * @return string URL.
+	 */
+	public static function method_icon_url( $method ) {
+		if ( ! is_string( $method ) || ! in_array( $method, Settings::METHODS, true ) ) {
+			return '';
+		}
+		return plugins_url( 'assets/images/methods/' . $method . '.svg', OUTLINEPAY_PLUGIN_FILE );
+	}
+
+	/**
+	 * Calm one-line reassurance shown under the selected method at checkout.
+	 *
+	 * @param string $method Method key.
+	 * @return string
+	 */
+	public static function method_description( $method ) {
+		if ( 'virtual_account' === $method ) {
+			return __( 'You will get a deposit account number after you place your order.', 'outlinepay-for-woocommerce' );
+		}
+		return __( 'A secure payment window opens after you place your order.', 'outlinepay-for-woocommerce' );
+	}
+
+	/**
+	 * The method icon at checkout and on the order-pay page. The OutlinePay
+	 * mark in $this->icon stays for the Settings > Payments row only.
 	 *
 	 * @return string
 	 */
 	public function get_icon() {
-		return '';
+		if ( function_exists( 'is_admin' ) && is_admin() && ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() ) ) {
+			return '';
+		}
+		$url = self::method_icon_url( $this->outlinepay_method );
+		if ( '' === $url ) {
+			return '';
+		}
+		return '<img src="' . esc_url( $url ) . '" alt="" class="outlinepay-method-icon" width="24" height="24" aria-hidden="true" />';
 	}
 
 	/**

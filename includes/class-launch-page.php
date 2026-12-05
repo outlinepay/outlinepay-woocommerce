@@ -465,8 +465,8 @@ a{color:inherit}
 <div class="card">
 <h1>' . esc_html( $page['store'] ) . '</h1>
 ' . $details . '
-<form id="outlinepay-launch" method="post" action="' . esc_url( $launch['action'], array( 'https' ) ) . '"' . $charset . ' target="' . esc_attr( self::WINDOW_NAME ) . '" data-width="' . esc_attr( (string) $width ) . '" data-height="' . esc_attr( (string) $height ) . '">
-' . $inputs . '<button type="submit" id="outlinepay-pay" data-busy="' . esc_attr__( 'Finish the payment in the window', 'outlinepay-for-woocommerce' ) . '">' . esc_html__( 'Pay', 'outlinepay-for-woocommerce' ) . '</button>
+<form id="outlinepay-launch" method="post" action="' . esc_url( $launch['action'], array( 'https' ) ) . '"' . $charset . ' target="' . esc_attr( self::WINDOW_NAME ) . '" data-width="' . esc_attr( (string) $width ) . '" data-height="' . esc_attr( (string) $height ) . '" data-payment-id="' . esc_attr( $launch['payment_id'] ) . '">
+' . $inputs . '<button type="submit" id="outlinepay-pay" data-busy="' . esc_attr__( 'Finish the payment in the window', 'outlinepay-for-woocommerce' ) . '" data-opening="' . esc_attr__( 'Opening payment page...', 'outlinepay-for-woocommerce' ) . '">' . esc_html__( 'Pay', 'outlinepay-for-woocommerce' ) . '</button>
 </form>
 <p><a href="' . esc_url( $page['back_url'] ) . '">' . esc_html__( 'Back to the order', 'outlinepay-for-woocommerce' ) . '</a></p>
 <p>' . esc_html__( 'A payment window opens. Finish there and this page continues.', 'outlinepay-for-woocommerce' ) . '</p>
@@ -480,12 +480,27 @@ a{color:inherit}
 	var closed = document.getElementById("outlinepay-closed");
 	var label = button.textContent;
 	var timer = null;
+	var isMobile = window.matchMedia && window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
 	// The size the store asks for, no larger than the screen.
 	function fit(size, available) {
 		size = parseInt(size, 10);
 		return available > 0 ? Math.min(size, available) : size;
 	}
+	window.addEventListener("pageshow", function (event) {
+		if (event.persisted) {
+			button.disabled = false;
+			button.textContent = label;
+		}
+	});
 	form.addEventListener("submit", function () {
+		if (isMobile) {
+			form.target = "_self";
+			setTimeout(function () {
+				button.disabled = true;
+				button.textContent = button.getAttribute("data-opening");
+			}, 0);
+			return;
+		}
 		var display = window.screen || {};
 		var features = "width=" + fit(form.getAttribute("data-width"), display.availWidth) + ",height=" + fit(form.getAttribute("data-height"), display.availHeight);
 		var popup = window.open("", "' . self::WINDOW_NAME . '", features);
@@ -513,6 +528,27 @@ a{color:inherit}
 			}
 		}, 1000);
 	});
+	if (isMobile) {
+		var paymentId = form.getAttribute("data-payment-id") || "";
+		var storageKey = paymentId ? "outlinepay_launched_" + paymentId : "";
+		var alreadyLaunched = false;
+		if (storageKey) {
+			try {
+				alreadyLaunched = window.sessionStorage.getItem(storageKey) === "1";
+				if (!alreadyLaunched) {
+					window.sessionStorage.setItem(storageKey, "1");
+				}
+			} catch (e) {
+				alreadyLaunched = false;
+			}
+		}
+		if (!alreadyLaunched) {
+			form.target = "_self";
+			button.disabled = true;
+			button.textContent = button.getAttribute("data-opening");
+			form.submit();
+		}
+	}
 })();
 </script>
 </body>

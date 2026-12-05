@@ -650,6 +650,14 @@ msgstr ""
 msgid "Connect the store on the OutlinePay page to take payments."
 msgstr ""
 
+#: includes/class-gateway.php:123
+msgid "You will get a deposit account number after you place your order."
+msgstr ""
+
+#: includes/class-gateway.php:125
+msgid "A secure payment window opens after you place your order."
+msgstr ""
+
 #: includes/class-gateway.php:179
 msgid "Show this method at checkout when your provider has it enabled"
 msgstr ""
@@ -723,6 +731,10 @@ msgid "Finish the payment in the window"
 msgstr ""
 
 #: includes/class-launch-page.php:469
+msgid "Opening payment page..."
+msgstr ""
+
+#: includes/class-launch-page.php:469
 msgid "Pay"
 msgstr ""
 
@@ -793,6 +805,14 @@ msgstr ""
 #: includes/class-order-display.php:399
 #: includes/class-order-display.php:423
 msgid "Account number"
+msgstr ""
+
+#: includes/class-order-display.php:431
+msgid "Copy account number"
+msgstr ""
+
+#: includes/class-order-display.php:438
+msgid "Amount"
 msgstr ""
 
 #: includes/class-order-display.php:400

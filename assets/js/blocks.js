@@ -32,13 +32,32 @@
 		}
 
 		var title = data.title || method;
+		var description = data.description || '';
+		var icon = data.icon || '';
 
-		// The label is all the shopper needs. Nothing shows under it.
 		var Content = function () {
-			return null;
+			if ( ! description ) {
+				return null;
+			}
+			return element.createElement( 'p', { className: 'outlinepay-method-description' }, description );
 		};
 		var Label = function () {
-			return element.createElement( 'span', { className: 'outlinepay-label' }, title );
+			var children = [];
+			if ( icon ) {
+				children.push(
+					element.createElement( 'img', {
+						key: 'icon',
+						src: icon,
+						alt: '',
+						className: 'outlinepay-method-icon',
+						width: 24,
+						height: 24,
+						'aria-hidden': 'true',
+					} )
+				);
+			}
+			children.push( element.createElement( 'span', { key: 'title' }, title ) );
+			return element.createElement( 'span', { className: 'outlinepay-label' }, children );
 		};
 
 		registry.registerPaymentMethod( {

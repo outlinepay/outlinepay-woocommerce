@@ -210,7 +210,7 @@ class LaunchPageTest extends TestCase {
 	public function test_the_page_posts_every_field_to_a_named_window() {
 		$html = Launch_Page::render( $this->store_launch(), self::page() );
 
-		$this->assertStringContainsString( '<form id="outlinepay-launch" method="post" action="https://pay.example.test/pay/start" accept-charset="euc-kr" target="outlinepay_pay" data-width="900" data-height="650">', $html );
+		$this->assertStringContainsString( '<form id="outlinepay-launch" method="post" action="https://pay.example.test/pay/start" accept-charset="euc-kr" target="outlinepay_pay" data-width="900" data-height="650" data-payment-id="ppay_abc">', $html );
 		$this->assertStringContainsString( '<input type="hidden" name="ORDERNO" value="42">', $html );
 		$this->assertStringContainsString( '<input type="hidden" name="AMOUNT" value="25000">', $html );
 		$this->assertStringContainsString( '<input type="hidden" name="PRODUCTNAME" value="쿠키 상점 #42">', $html );
@@ -231,7 +231,7 @@ class LaunchPageTest extends TestCase {
 	public function test_a_larger_size_from_the_answer_is_kept_on_the_page() {
 		$html = Launch_Page::render( $this->store_launch( array( 'width' => 1200, 'height' => 800 ) ), self::page() );
 
-		$this->assertStringContainsString( 'data-width="1200" data-height="800">', $html );
+		$this->assertStringContainsString( 'data-width="1200" data-height="800" data-payment-id="ppay_abc">', $html );
 	}
 
 	public function test_the_script_caps_the_window_at_the_screen() {
@@ -276,6 +276,19 @@ class LaunchPageTest extends TestCase {
 		$this->assertStringContainsString( 'button.textContent = button.getAttribute("data-busy");', $html );
 		$this->assertStringContainsString( 'button.textContent = label;', $html, 'the label comes back when the window closes' );
 		$this->assertStringContainsString( 'button:disabled{opacity:.5;cursor:default}', $html );
+	}
+
+	public function test_mobile_auto_submit_and_session_storage_back_button_guard() {
+		$html = Launch_Page::render( $this->store_launch(), self::page() );
+
+		$this->assertStringContainsString( 'data-payment-id="ppay_abc"', $html );
+		$this->assertStringContainsString( 'data-opening="Opening payment page..."', $html );
+		$this->assertStringContainsString( 'window.matchMedia && window.matchMedia("(max-width: 767px), (pointer: coarse)").matches', $html );
+		$this->assertStringContainsString( 'window.sessionStorage.getItem(storageKey) === "1"', $html );
+		$this->assertStringContainsString( 'window.sessionStorage.setItem(storageKey, "1")', $html );
+		$this->assertStringContainsString( 'outlinepay_launched_', $html );
+		$this->assertStringContainsString( 'form.submit();', $html );
+		$this->assertStringContainsString( 'window.addEventListener("pageshow"', $html );
 	}
 
 	public function test_store_details_are_escaped() {

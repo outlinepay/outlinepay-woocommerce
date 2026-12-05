@@ -18,6 +18,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Order_Display {
 
+	const SCRIPT_COPY = 'outlinepay-shopper-copy';
+	const STYLE_FRONT = 'outlinepay-checkout';
+
 	/**
 	 * Hooks the display.
 	 *
@@ -27,6 +30,7 @@ final class Order_Display {
 		foreach ( Settings::gateway_ids() as $gateway_id ) {
 			add_action( 'woocommerce_thankyou_' . $gateway_id, array( self::class, 'thankyou' ) );
 		}
+		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_front_assets' ) );
 		add_action( 'woocommerce_view_order', array( self::class, 'view_order' ), 5 );
 		add_action( 'woocommerce_email_before_order_table', array( self::class, 'email_test_payment' ), 5, 3 );
 		add_action( 'woocommerce_email_before_order_table', array( self::class, 'email' ), 10, 3 );
@@ -131,6 +135,18 @@ final class Order_Display {
 	}
 
 	/**
+	 * Enqueues checkout and order-page styles on storefront pages that show
+	 * OutlinePay methods or virtual account deposit details.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_front_assets() {
+		if ( ( function_exists( 'is_checkout' ) && is_checkout() ) || ( function_exists( 'is_account_page' ) && is_account_page() ) ) {
+			wp_enqueue_style( self::STYLE_FRONT, plugins_url( 'assets/css/checkout.css', OUTLINEPAY_PLUGIN_FILE ), array(), OUTLINEPAY_VERSION );
+		}
+	}
+
+	/**
 	 * Deposit details, the approval number and the receipt on the My Account
 	 * order page.
 	 *
@@ -141,7 +157,7 @@ final class Order_Display {
 		$order   = wc_get_order( $order_id );
 		$account = self::account( $order );
 		if ( $account ) {
-			self::render_deposit( $account );
+			self::render_deposit( $account, $order );
 		}
 		self::render_approval_number( $order );
 		self::render_receipt( $order );
@@ -384,27 +400,46 @@ final class Order_Display {
 		}
 		$account = self::account( $order );
 		if ( $account ) {
-			self::render_deposit( $account );
+			self::render_deposit( $account, $order );
 		}
 		self::render_approval_number( $order );
 		self::render_receipt( $order );
 	}
 
 	/**
-	 * The deposit details block.
+	 * The deposit details card for shopper pages.
 	 *
-	 * @param array $account bank, account_number, deadline.
+	 * @param array          $account bank, account_number, deadline.
+	 * @param \WC_Order|null $order   Order, when available, to show the exact deposit amount.
 	 * @return void
 	 */
-	private static function render_deposit( array $account ) {
+	private static function render_deposit( array $account, $order = null ) {
+		wp_enqueue_style( self::STYLE_FRONT, plugins_url( 'assets/css/checkout.css', OUTLINEPAY_PLUGIN_FILE ), array(), OUTLINEPAY_VERSION );
+		wp_enqueue_script( self::SCRIPT_COPY, plugins_url( 'assets/js/shopper-copy.js', OUTLINEPAY_PLUGIN_FILE ), array(), OUTLINEPAY_VERSION, true );
+
+		$amount_html = '';
+		if ( $order instanceof \WC_Order && function_exists( 'wc_price' ) ) {
+			$amount_html = wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) );
+		}
+
 		echo '<section class="outlinepay-virtual-account">';
-		echo '<h2>' . esc_html__( 'Deposit details', 'outlinepay-for-woocommerce' ) . '</h2>';
-		echo '<p>' . esc_html__( 'Your order ships after the deposit arrives. Deposit the exact order total to this account.', 'outlinepay-for-woocommerce' ) . '</p>';
-		echo '<ul class="woocommerce-order-overview order_details">';
-		echo '<li>' . esc_html__( 'Bank', 'outlinepay-for-woocommerce' ) . ' <strong>' . esc_html( $account['bank'] ) . '</strong></li>';
-		echo '<li>' . esc_html__( 'Account number', 'outlinepay-for-woocommerce' ) . ' <strong>' . esc_html( $account['account_number'] ) . '</strong></li>';
-		echo '<li>' . esc_html__( 'Deposit by', 'outlinepay-for-woocommerce' ) . ' <strong>' . esc_html( self::deadline( $account['deadline'] ) ) . '</strong></li>';
-		echo '</ul>';
+		echo '<h2 class="outlinepay-va-title">' . esc_html__( 'Deposit details', 'outlinepay-for-woocommerce' ) . '</h2>';
+		echo '<p class="outlinepay-va-intro">' . esc_html__( 'Your order ships after the deposit arrives. Deposit the exact order total to this account.', 'outlinepay-for-woocommerce' ) . '</p>';
+		echo '<div class="outlinepay-va-account-box">';
+		echo '<div class="outlinepay-va-account-label">' . esc_html__( 'Account number', 'outlinepay-for-woocommerce' ) . '</div>';
+		echo '<div class="outlinepay-va-account-row">';
+		echo '<code id="outlinepay-va-account-number" class="outlinepay-va-account-number">' . esc_html( $account['account_number'] ) . '</code>';
+		echo '<button type="button" class="button outlinepay-va-copy-btn" data-outlinepay-copy data-target="outlinepay-va-account-number" data-status="outlinepay-va-copy-status" data-copied="' . esc_attr__( 'Copied', 'outlinepay-for-woocommerce' ) . '" data-manual="' . esc_attr__( 'Selected. Press Ctrl+C to copy.', 'outlinepay-for-woocommerce' ) . '">' . esc_html__( 'Copy account number', 'outlinepay-for-woocommerce' ) . '</button>';
+		echo '</div>';
+		echo '<span id="outlinepay-va-copy-status" class="outlinepay-va-copy-status" aria-live="polite"></span>';
+		echo '</div>';
+		echo '<dl class="outlinepay-va-details">';
+		echo '<div class="outlinepay-va-row"><dt>' . esc_html__( 'Bank', 'outlinepay-for-woocommerce' ) . '</dt><dd>' . esc_html( $account['bank'] ) . '</dd></div>';
+		if ( '' !== $amount_html ) {
+			echo '<div class="outlinepay-va-row"><dt>' . esc_html__( 'Amount', 'outlinepay-for-woocommerce' ) . '</dt><dd class="outlinepay-va-amount">' . wp_kses_post( $amount_html ) . '</dd></div>';
+		}
+		echo '<div class="outlinepay-va-row"><dt>' . esc_html__( 'Deposit by', 'outlinepay-for-woocommerce' ) . '</dt><dd class="outlinepay-va-deadline">' . esc_html( self::deadline( $account['deadline'] ) ) . '</dd></div>';
+		echo '</dl>';
 		echo '</section>';
 	}
 

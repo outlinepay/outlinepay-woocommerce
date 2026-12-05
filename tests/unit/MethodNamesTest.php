@@ -69,14 +69,19 @@ class MethodNamesTest extends TestCase {
 
 	public function test_gateway_and_blocks_titles_are_the_english_names() {
 		foreach ( self::ENGLISH as $method => $name ) {
+			$expected_description = 'virtual_account' === $method
+				? 'You will get a deposit account number after you place your order.'
+				: 'A secure payment window opens after you place your order.';
+
 			$gateway = new Gateway( $method );
 			$this->assertSame( $name, $gateway->title, $method );
 			$this->assertSame( 'OutlinePay: ' . $name, $gateway->method_title, $method );
-			$this->assertSame( '', $gateway->description, $method );
+			$this->assertSame( $expected_description, $gateway->description, $method );
 
 			$data = ( new Blocks_Method( $method ) )->get_payment_method_data();
 			$this->assertSame( $name, $data['title'], $method );
-			$this->assertArrayNotHasKey( 'description', $data, $method );
+			$this->assertSame( $expected_description, $data['description'], $method );
+			$this->assertSame( Gateway::method_icon_url( $method ), $data['icon'], $method );
 		}
 	}
 

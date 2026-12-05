@@ -96,6 +96,10 @@ class ReceiptTest extends RefundTestCase {
 
 	public function test_the_my_account_order_page_shows_the_deposit_details_and_the_receipt() {
 		\Brain\Monkey\Functions\when( 'wp_date' )->justReturn( '2026-10-20 09:00' );
+		\Brain\Monkey\Functions\when( 'wp_enqueue_style' )->justReturn( null );
+		\Brain\Monkey\Functions\when( 'wp_enqueue_script' )->justReturn( null );
+		\Brain\Monkey\Functions\when( 'wc_price' )->justReturn( '<span class="amount">25,000원</span>' );
+		\Brain\Monkey\Functions\when( 'wp_kses_post' )->returnArg();
 		$this->order->status                           = 'on-hold';
 		$this->order->meta[ Order_Sync::META_HOLD ]    = 'deposit';
 		$this->order->meta[ Order_Sync::META_VA ]      = array(
