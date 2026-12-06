@@ -129,11 +129,22 @@ final class Refunds {
 			// A request that got no answer is sent again under its first id, so
 			// OutlinePay answers the refund it already made instead of a second one.
 			$refund_id = self::unanswered_id( $order, $krw );
-			if ( null === $refund_id && self::take_answered( $order, $krw ) ) {
-				$order->save();
-				return self::error( __( 'This refund already went through and is on this order. Reload the page to see it.', 'outlinepay-for-woocommerce' ) );
-			}
 			if ( null === $refund_id ) {
+				$waiting_id = self::pending_id_for_amount( $order, $krw );
+				if ( null !== $waiting_id ) {
+					return self::error(
+						sprintf(
+							/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+							__( 'A refund of %1$s is already waiting on this order (refund %2$s). Wait until it is approved, declined or confirmed before refunding the same amount again.', 'outlinepay-for-woocommerce' ),
+							self::won( $krw ),
+							$waiting_id
+						)
+					);
+				}
+				if ( self::take_answered( $order, $krw ) ) {
+					$order->save();
+					return self::error( __( 'This refund already went through and is on this order. Reload the page to see it.', 'outlinepay-for-woocommerce' ) );
+				}
 				$refund_id = (string) $wc_refund->get_id();
 			}
 
@@ -382,7 +393,7 @@ final class Refunds {
 	 * @return string
 	 */
 	public static function held_sentence() {
-		return __( 'This refund needs your approval because it came from a server address this store has not used before. Nothing was refunded yet. Check your email for the approval link. Once approved, the refund appears on this order automatically.', 'outlinepay-for-woocommerce' );
+		return __( 'This refund needs your approval because it came from a server address this store has not used before. Nothing was refunded yet. We emailed an approval link to the merchant email on file with your payment provider. Once approved, the refund appears on this order automatically.', 'outlinepay-for-woocommerce' );
 	}
 
 	/**
@@ -394,7 +405,7 @@ final class Refunds {
 	 */
 	public static function held_note( $amount, $id ) {
 		/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
-		return sprintf( __( 'A refund of %1$s is waiting for your approval (refund %2$s). It came from a server address this store has not used before, so nothing was sent to the payment provider. Approve or decline it from the link in your email. Nobody deciding within 7 days declines it.', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id );
+		return sprintf( __( 'A refund of %1$s is waiting for your approval (refund %2$s). It came from a server address this store has not used before, so nothing was sent to the payment provider. We emailed an approval link to the merchant email on file with your payment provider. Open that email to approve or decline. If nobody decides within 7 days, it is declined.', 'outlinepay-for-woocommerce' ), self::won( $amount ), $id );
 	}
 
 	/**
@@ -761,6 +772,22 @@ final class Refunds {
 			}
 		}
 		return $clean;
+	}
+
+	/**
+	 * Refund id of a pending refund on this order for this amount, if any.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @param int       $krw   Amount.
+	 * @return string|null
+	 */
+	private static function pending_id_for_amount( $order, $krw ) {
+		foreach ( self::pending( $order ) as $id => $row ) {
+			if ( (int) $row['amount'] === $krw ) {
+				return (string) $id;
+			}
+		}
+		return null;
 	}
 
 	/**

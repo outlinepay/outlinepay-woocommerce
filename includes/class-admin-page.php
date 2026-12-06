@@ -1324,7 +1324,7 @@ final class Admin_Page {
 		// The statuses belong to the switch: admin.js greys them out while it is off.
 		echo '<p><label><input type="checkbox" id="outlinepay-cancel-enabled" name="outlinepay_cancel_enabled" value="yes"' . checked( $setting['enabled'], true, false ) . '> ' . esc_html__( 'Let shoppers cancel their own paid orders', 'outlinepay-for-woocommerce' ) . '</label></p>';
 		echo '<div id="outlinepay-cancel-statuses" data-outlinepay-cancel-statuses>';
-		echo '<p>' . esc_html__( 'Shoppers see Cancel in My Account when the order has one of these statuses and nothing was refunded yet. Cancelling refunds the full payment and cancels the order.', 'outlinepay-for-woocommerce' ) . '</p>';
+		echo '<p>' . esc_html__( 'Shoppers see Cancel in My Account when the order has one of these statuses and nothing was refunded yet. Cancelling refunds the full payment immediately without your approval and cancels the order. Leave this off unless you move orders out of the checked statuses before preparing them, or accept cancellations until orders are completed.', 'outlinepay-for-woocommerce' ) . '</p>';
 		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Order statuses shoppers can cancel', 'outlinepay-for-woocommerce' ) . '</legend>';
 		foreach ( Settings::CANCEL_STATUSES as $status ) {
 			echo '<label style="margin-right:16px"><input type="checkbox" name="outlinepay_cancel_statuses[]" value="' . esc_attr( $status ) . '"' . checked( in_array( $status, $setting['statuses'], true ), true, false ) . '> ' . esc_html( $labels[ $status ] ) . '</label>';

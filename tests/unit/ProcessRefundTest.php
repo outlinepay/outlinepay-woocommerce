@@ -1,8 +1,10 @@
 <?php
 namespace OutlinePay\WooCommerce\Tests;
 
+use Brain\Monkey\Functions;
 use OutlinePay\WooCommerce\Api_Error;
 use OutlinePay\WooCommerce\Gateway;
+use OutlinePay\WooCommerce\Order_Sync;
 use OutlinePay\WooCommerce\Refunds;
 use OutlinePay\WooCommerce\Settings;
 
@@ -134,11 +136,127 @@ class ProcessRefundTest extends RefundTestCase {
 		$result = Refunds::process( 42, 5000 );
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( Refunds::held_sentence(), $result->get_error_message() );
-		$this->assertStringContainsString( 'Check your email for the approval link.', $result->get_error_message() );
+		$this->assertStringContainsString( 'We emailed an approval link to the merchant email on file with your payment provider.', $result->get_error_message() );
 		$this->assertStringNotContainsString( 'confirming', $result->get_error_message() );
 		$this->assertSame( 5000, Refunds::pending( $this->order )['pref_one']['amount'], 'the approval mirrors onto the order later' );
 		$this->assertStringContainsString( 'A refund of 5,000 won is waiting for your approval (refund pref_one).', $this->notes() );
+		$this->assertStringContainsString( 'We emailed an approval link to the merchant email on file with your payment provider. Open that email to approve or decline. If nobody decides within 7 days, it is declined.', $this->notes() );
 		$this->assertStringNotContainsString( 'confirming a refund', $this->notes() );
+	}
+
+	public function test_a_held_refund_writes_its_note_in_the_site_locale_and_returns_the_error_in_the_request_locale() {
+		$locales = array( 'en_US' );
+		Functions\when( 'get_locale' )->justReturn( 'ko_KR' );
+		Functions\when( 'switch_to_locale' )->alias(
+			static function ( $locale ) use ( &$locales ) {
+				if ( end( $locales ) === $locale ) {
+					return false;
+				}
+				$locales[] = $locale;
+				return true;
+			}
+		);
+		Functions\when( 'restore_previous_locale' )->alias(
+			static function () use ( &$locales ) {
+				array_pop( $locales );
+				return end( $locales );
+			}
+		);
+		$korean = array(
+			'%s won' => '%s원',
+			'A refund of %1$s is waiting for your approval (refund %2$s). It came from a server address this store has not used before, so nothing was sent to the payment provider. We emailed an approval link to the merchant email on file with your payment provider. Open that email to approve or decline. If nobody decides within 7 days, it is declined.' => 'KO NOTE %1$s %2$s',
+			'This refund needs your approval because it came from a server address this store has not used before. Nothing was refunded yet. We emailed an approval link to the merchant email on file with your payment provider. Once approved, the refund appears on this order automatically.' => 'KO ERROR',
+		);
+		Functions\when( '__' )->alias(
+			static function ( $text ) use ( &$locales, $korean ) {
+				return 'ko_KR' === end( $locales ) && isset( $korean[ $text ] ) ? $korean[ $text ] : $text;
+			}
+		);
+
+		$this->wc_refund_row( 5000 );
+		$this->answers[] = self::json( 200, self::refund( array( 'amount' => 5000, 'status' => 'pending', 'awaiting_approval' => true ) ) );
+
+		$result = Refunds::process( 42, 5000 );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( array( 'KO NOTE 5,000원 pref_one' ), $this->order->notes );
+		$this->assertSame(
+			'This refund needs your approval because it came from a server address this store has not used before. Nothing was refunded yet. We emailed an approval link to the merchant email on file with your payment provider. Once approved, the refund appears on this order automatically.',
+			$result->get_error_message()
+		);
+		$this->assertSame( array( 'en_US' ), $locales, 'the request runs in English again' );
+	}
+
+	public function test_a_second_refund_of_the_same_amount_is_refused_while_a_store_refund_is_pending() {
+		Refunds::remember_pending( $this->order, 'pref_one', 5000, 'store' );
+		$this->wc_refund_row( 5000 );
+
+		$result = Refunds::process( 42, 5000 );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame(
+			'A refund of 5,000 won is already waiting on this order (refund pref_one). Wait until it is approved, declined or confirmed before refunding the same amount again.',
+			$result->get_error_message()
+		);
+		$this->assertSame( array(), $this->requests );
+	}
+
+	public function test_a_second_refund_of_the_same_amount_is_refused_while_a_shopper_cancel_is_pending() {
+		Refunds::remember_pending( $this->order, 'pref_shopper', 25000, 'shopper' );
+		$this->wc_refund_row( 25000 );
+
+		$result = Refunds::process( 42, 25000 );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame(
+			'A refund of 25,000 won is already waiting on this order (refund pref_shopper). Wait until it is approved, declined or confirmed before refunding the same amount again.',
+			$result->get_error_message()
+		);
+		$this->assertSame( array(), $this->requests );
+	}
+
+	public function test_a_refund_of_a_different_amount_is_allowed_while_another_refund_is_pending() {
+		Refunds::remember_pending( $this->order, 'pref_one', 5000, 'store' );
+		$row             = $this->wc_refund_row( 7000 );
+		$this->answers[] = self::json( 200, self::refund( array( 'id' => 'pref_two', 'amount' => 7000, 'refund_id' => (string) $row->get_id() ) ) );
+
+		$this->assertTrue( Refunds::process( 42, 7000 ) );
+		$this->assertCount( 1, $this->requests );
+		$this->assertSame( 'pref_two', $row->meta[ Refunds::META_REFUND_ID ] );
+	}
+
+	public function test_the_same_amount_is_allowed_again_after_the_pending_refund_resolves() {
+		Refunds::remember_pending( $this->order, 'pref_one', 5000, 'store' );
+		Order_Sync::apply(
+			$this->order,
+			self::payment(),
+			array(
+				self::refund(
+					array(
+						'id'           => 'pref_one',
+						'amount'       => 5000,
+						'status'       => 'failed',
+						'failure_code' => 'approval_declined',
+					)
+				),
+			)
+		);
+		$this->assertSame( array(), Refunds::pending( $this->order ) );
+
+		$row             = $this->wc_refund_row( 5000 );
+		$this->answers[] = self::json( 200, self::refund( array( 'id' => 'pref_two', 'amount' => 5000, 'refund_id' => (string) $row->get_id() ) ) );
+
+		$this->assertTrue( Refunds::process( 42, 5000 ) );
+		$this->assertCount( 1, $this->requests );
+		$this->assertSame( 'pref_two', $row->meta[ Refunds::META_REFUND_ID ] );
+	}
+
+	public function test_retrying_an_unanswered_request_still_reuses_its_first_id_even_with_pending_check() {
+		Refunds::remember_unanswered( $this->order, '777', 5000 );
+		$row             = $this->wc_refund_row( 5000 );
+		$this->answers[] = self::json( 200, self::refund( array( 'id' => 'pref_retry', 'amount' => 5000, 'refund_id' => '777' ) ) );
+
+		$this->assertTrue( Refunds::process( 42, 5000 ) );
+		$this->assertCount( 1, $this->requests );
+		$this->assertSame( '777', $this->requests[0]['body']['refund_id'] );
+		$this->assertSame( 'pref_retry', $row->meta[ Refunds::META_REFUND_ID ] );
 	}
 
 	public function test_a_retried_refund_that_was_declined_does_not_blame_the_provider() {

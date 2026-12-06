@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 9.9
 WC tested up to: 11.2
-Stable tag: 0.7.6
+Stable tag: 0.7.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -147,6 +147,12 @@ CookiePay is the payment provider that takes the payment. The shopper clicks Pay
 CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 
 == Changelog ==
+
+= 0.7.7 =
+* Held refund notes and messages now state that the approval link went to the merchant email on file with your payment provider.
+* Held shopper cancellations write their own order note telling the merchant that the shopper asked to cancel and not to ship until decided.
+* Refunding the same amount while a refund for that amount is already waiting on the order is refused until the first refund resolves.
+* The shopper cancellation setting now warns that cancelling refunds the full payment immediately without merchant approval.
 
 = 0.7.6 =
 * Held refunds now tell the merchant to check their email for the approval link and note declined holds accurately.

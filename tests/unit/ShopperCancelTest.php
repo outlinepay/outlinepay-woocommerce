@@ -292,7 +292,10 @@ class ShopperCancelTest extends RefundTestCase {
 		$this->assertSame( 'Your cancellation is being confirmed. We will email you.', $result['message'] );
 		$this->assertSame( 'processing', $this->order->status );
 		$this->assertSame( 'shopper', Refunds::pending( $this->order )['pref_one']['by'] );
-		$this->assertNotNull( $this->find_note( 'A refund of 25,000 won is waiting for your approval (refund pref_one).' ) );
+		$this->assertSame(
+			'The shopper asked to cancel this order. The refund of 25,000 won is waiting for your approval (refund pref_one). We emailed an approval link to the merchant email on file with your payment provider. Open that email to approve or decline. Do not ship the order until it is decided.',
+			$this->find_note( 'The shopper asked to cancel this order.' )
+		);
 		$this->assertNull( $this->find_note( 'Order cancelled by customer.' ), 'nothing is cancelled until it is approved' );
 	}
 

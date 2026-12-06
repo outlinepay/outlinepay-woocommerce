@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.5\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.7\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
-"POT-Creation-Date: 2026-12-04T06:44:35+00:00\n"
-"PO-Revision-Date: 2026-10-27 22:41-0400\n"
+"POT-Creation-Date: 2026-12-06T06:28:00+00:00\n"
+"PO-Revision-Date: 2026-12-06 01:28-0500\n"
 "Last-Translator: OutlinePay <dev@outlinepay.com>\n"
 "Language-Team: OutlinePay <dev@outlinepay.com>\n"
 "Language: ko_KR\n"
@@ -520,14 +520,18 @@ msgstr ""
 msgid "Let shoppers cancel their own paid orders"
 msgstr "구매자가 결제된 자신의 주문을 취소할 수 있도록 허용"
 
-#: includes/class-admin-page.php:1163
+#: includes/class-admin-page.php:1327
 msgid ""
 "Shoppers see Cancel in My Account when the order has one of these statuses "
-"and nothing was refunded yet. Cancelling refunds the full payment and "
-"cancels the order."
+"and nothing was refunded yet. Cancelling refunds the full payment "
+"immediately without your approval and cancels the order. Leave this off "
+"unless you move orders out of the checked statuses before preparing them, or "
+"accept cancellations until orders are completed."
 msgstr ""
 "주문이 아래 상태 중 하나이고 아직 환불된 금액이 없으면 구매자의 내 계정에 취"
-"소가 표시됩니다. 취소하면 결제 전액이 환불되고 주문이 취소됩니다."
+"소가 표시됩니다. 취소하면 별도 승인 없이 결제 전액이 즉시 환불되고 주문이 취"
+"소됩니다. 상품을 준비하기 전에 주문 상태를 선택한 상태에서 변경하지 않거나 주"
+"문 완료 전까지 취소를 허용할 것이 아니라면 이 설정을 꺼 두십시오."
 
 #: includes/class-admin-page.php:1164
 msgid "Order statuses shoppers can cancel"
@@ -1154,7 +1158,17 @@ msgstr "이 주문을 업데이트하는 중입니다. 잠시 후 다시 시도�
 msgid "The refund could not be started. Reload the order and try again."
 msgstr "환불을 시작하지 못했습니다. 주문을 새로고침한 뒤 다시 시도하십시오."
 
-#: includes/class-refunds.php:134
+#. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
+#: includes/class-refunds.php:138
+#, php-format
+msgid ""
+"A refund of %1$s is already waiting on this order (refund %2$s). Wait until "
+"it is approved, declined or confirmed before refunding the same amount again."
+msgstr ""
+"이 주문에는 이미 %1$s 환불이 대기 중입니다(환불 %2$s). 같은 금액을 다시 환불"
+"하기 전에 해당 환불이 승인, 거절 또는 확인될 때까지 기다려 주십시오."
+
+#: includes/class-refunds.php:146
 msgid ""
 "This refund already went through and is on this order. Reload the page to "
 "see it."
@@ -1343,23 +1357,31 @@ msgstr ""
 "결제대행사가 이 환불을 거절했습니다. 환불된 금액은 없습니다. 결제대행사 관리 "
 "화면에서 환불하십시오."
 
-#: includes/class-refunds.php:377
+#: includes/class-refunds.php:396
 msgid ""
 "This refund needs your approval because it came from a server address this "
-"store has not used before. Nothing was refunded yet. Check your email for "
-"the approval link. Once approved, the refund appears on this order "
-"automatically."
-msgstr "이 환불은 이 스토어가 사용한 적 없는 서버 주소에서 요청되어 승인이 필요합니다. 아직 환불된 금액은 없습니다. 이메일에서 승인 링크를 확인해 주십시오. 승인되면 환불이 이 주문에 자동으로 표시됩니다."
+"store has not used before. Nothing was refunded yet. We emailed an approval "
+"link to the merchant email on file with your payment provider. Once "
+"approved, the refund appears on this order automatically."
+msgstr ""
+"이 환불은 이 스토어가 사용한 적 없는 서버 주소에서 요청되어 승인이 필요합니"
+"다. 아직 환불된 금액은 없습니다. 결제대행사에 등록된 가맹점 이메일로 승인 링"
+"크를 보냈습니다. 승인되면 환불이 이 주문에 자동으로 표시됩니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:389
+#: includes/class-refunds.php:408
 #, php-format
 msgid ""
 "A refund of %1$s is waiting for your approval (refund %2$s). It came from a "
 "server address this store has not used before, so nothing was sent to the "
-"payment provider. Approve or decline it from the link in your email. Nobody "
-"deciding within 7 days declines it."
-msgstr "%1$s 환불이 승인을 기다리고 있습니다(환불 %2$s). 이 스토어가 사용한 적 없는 서버 주소에서 요청되어 결제대행사에는 아무것도 전송되지 않았습니다. 이메일의 링크에서 승인하거나 거절해 주십시오. 7일 안에 아무도 결정하지 않으면 거절됩니다."
+"payment provider. We emailed an approval link to the merchant email on file "
+"with your payment provider. Open that email to approve or decline. If nobody "
+"decides within 7 days, it is declined."
+msgstr ""
+"%1$s 환불이 승인을 기다리고 있습니다(환불 %2$s). 이 스토어가 사용한 적 없는 "
+"서버 주소에서 요청되어 결제대행사에는 아무것도 전송되지 않았습니다. 결제대행"
+"사에 등록된 가맹점 이메일로 승인 링크를 보냈습니다. 해당 이메일을 열어 승인하"
+"거나 거절해 주십시오. 7일 안에 아무도 결정하지 않으면 거절됩니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
 #: includes/class-refunds.php:401
@@ -1782,6 +1804,20 @@ msgstr "주문 취소를 확인하고 있습니다. 확인되면 이메일로 �
 #, php-format
 msgid "The refund is being confirmed with the payment provider (refund %s)."
 msgstr "결제대행사와 환불을 확인하고 있습니다 (환불 %s)."
+
+#. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
+#: includes/class-shopper-cancel.php:351
+#, php-format
+msgid ""
+"The shopper asked to cancel this order. The refund of %1$s is waiting for "
+"your approval (refund %2$s). We emailed an approval link to the merchant "
+"email on file with your payment provider. Open that email to approve or "
+"decline. Do not ship the order until it is decided."
+msgstr ""
+"구매자가 이 주문의 취소를 요청했습니다. %1$s 환불이 승인을 기다리고 있습니다"
+"(환불 %2$s). 결제대행사에 등록된 가맹점 이메일로 승인 링크를 보냈습니다. 해당 "
+"이메일을 열어 승인하거나 거절해 주십시오. 결정되기 전까지 주문을 발송하지 마"
+"십시오."
 
 #: includes/class-shopper-cancel.php:353
 msgid ""

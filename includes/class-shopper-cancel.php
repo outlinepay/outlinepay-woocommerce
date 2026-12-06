@@ -316,7 +316,7 @@ final class Shopper_Cancel {
 					if ( ! empty( $refund['awaiting_approval'] ) ) {
 						// Held for the merchant's approval. The shopper hears the same
 						// calm notice. The merchant's note says what to do.
-						Notes::write( $order, fn () => Order_Sync::note( Refunds::held_note( $refund['amount'], $refund['id'] ), $refund ) );
+						Notes::write( $order, fn () => Order_Sync::note( self::held_note( $refund['amount'], $refund['id'] ), $refund ) );
 						$order->save();
 						return self::result( 'notice', __( 'Your cancellation is being confirmed. We will email you.', 'outlinepay-for-woocommerce' ) );
 					}
@@ -337,6 +337,18 @@ final class Shopper_Cancel {
 		} finally {
 			Order_Lock::release( $order_id );
 		}
+	}
+
+	/**
+	 * Order note for a shopper cancel held for the merchant's approval.
+	 *
+	 * @param int    $amount Whole KRW.
+	 * @param string $id     OutlinePay refund id.
+	 * @return string
+	 */
+	public static function held_note( $amount, $id ) {
+		/* translators: 1: amount such as 5,000 won, 2: OutlinePay refund id. */
+		return sprintf( __( 'The shopper asked to cancel this order. The refund of %1$s is waiting for your approval (refund %2$s). We emailed an approval link to the merchant email on file with your payment provider. Open that email to approve or decline. Do not ship the order until it is decided.', 'outlinepay-for-woocommerce' ), Refunds::won( $amount ), $id );
 	}
 
 	/**
