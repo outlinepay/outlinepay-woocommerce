@@ -281,6 +281,14 @@ final class Shopper_Cancel {
 			$context['status']    = $refund['status'];
 			Logger::info( 'Shopper cancel answered', $context );
 
+			// Read again after the API call: a callback may have recorded this refund
+			// while create_refund() was in flight.
+			Order_Sync::forget_cached_order( $order_id );
+			$fresh = wc_get_order( $order_id );
+			if ( $fresh instanceof \WC_Order ) {
+				$order = $fresh;
+			}
+
 			switch ( $refund['status'] ) {
 				case 'succeeded':
 					if ( in_array( $refund['id'], Refunds::done_ids( $order ), true ) ) {
@@ -322,6 +330,12 @@ final class Shopper_Cancel {
 					return self::result( 'error', $refused );
 
 				default:
+					if ( in_array( $refund['id'], Refunds::done_ids( $order ), true ) ) {
+						if ( $order->has_status( 'cancelled' ) ) {
+							return self::result( 'success', __( 'Your order is cancelled. The full payment goes back to your card or account.', 'outlinepay-for-woocommerce' ) );
+						}
+						return self::result( 'error', $refused );
+					}
 					if ( isset( Refunds::pending( $order )[ $refund['id'] ] ) ) {
 						return self::result( 'notice', __( 'Your cancellation is being confirmed. We will email you.', 'outlinepay-for-woocommerce' ) );
 					}

@@ -13,3 +13,4 @@ require dirname( __DIR__ ) . '/includes/autoload.php';
 require __DIR__ . '/fakes/class-wc-order.php';
 require __DIR__ . '/fakes/ArrayLockStore.php';
 require __DIR__ . '/fakes/AbstractPaymentMethodType.php';
+require __DIR__ . '/fakes/OrderCache.php';

@@ -733,6 +733,7 @@ final class Order_Sync {
 	 * @return void
 	 */
 	public static function forget_cached_order( $order_id ) {
+		$order_id = (int) $order_id;
 		if ( function_exists( 'wc_get_container' ) && class_exists( '\Automattic\WooCommerce\Caches\OrderCache' ) ) {
 			try {
 				$cache = wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class );

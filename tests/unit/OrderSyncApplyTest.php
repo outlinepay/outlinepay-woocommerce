@@ -292,4 +292,54 @@ class OrderSyncApplyTest extends TestCase {
 		$this->order->payment_method = 'bacs';
 		$this->assertFalse( \OutlinePay\WooCommerce\Order_Display::is_test_payment( $this->order ) );
 	}
+
+	public function test_forget_cached_order_removes_int_id_from_hpos_order_cache_and_flushes_wp_cache() {
+		$cache     = new \Automattic\WooCommerce\Caches\OrderCache();
+		$container = new class( $cache ) {
+			private $cache;
+			public function __construct( $cache ) {
+				$this->cache = $cache;
+			}
+			public function get( $id ) {
+				if ( \Automattic\WooCommerce\Caches\OrderCache::class === $id ) {
+					return $this->cache;
+				}
+				return null;
+			}
+		};
+		$flushed   = 0;
+		Functions\when( 'wc_get_container' )->justReturn( $container );
+		Functions\when( 'wp_cache_flush_runtime' )->alias(
+			static function () use ( &$flushed ) {
+				++$flushed;
+				return true;
+			}
+		);
+
+		Order_Sync::forget_cached_order( '42' );
+
+		$this->assertSame( array( 42 ), $cache->removed, 'casts order id to int for OrderCache::remove' );
+		$this->assertSame( 1, $flushed );
+	}
+
+	public function test_forget_cached_order_swallows_container_exception_and_still_flushes_wp_cache() {
+		$container = new class() {
+			public function get( $id ) {
+				unset( $id );
+				throw new \RuntimeException( 'container unavailable' );
+			}
+		};
+		$flushed   = 0;
+		Functions\when( 'wc_get_container' )->justReturn( $container );
+		Functions\when( 'wp_cache_flush_runtime' )->alias(
+			static function () use ( &$flushed ) {
+				++$flushed;
+				return true;
+			}
+		);
+
+		Order_Sync::forget_cached_order( '42' );
+
+		$this->assertSame( 1, $flushed );
+	}
 }
