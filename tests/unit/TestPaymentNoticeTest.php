@@ -41,12 +41,29 @@ class TestPaymentNoticeTest extends RefundTestCase {
 		$this->assertStringContainsString( 'class="woocommerce-info outlinepay-test-payment"', $html );
 	}
 
-	public function test_a_test_order_shows_the_notice_in_customer_emails() {
+	public function test_a_test_order_shows_the_notice_in_customer_and_admin_emails() {
 		$this->order->meta[ Order_Sync::META_MODE ] = 'test';
 
 		$this->assertStringContainsString( '<strong>' . self::NOTICE_HTML . '</strong>', $this->email() );
 		$this->assertSame( self::NOTICE . "\n\n", $this->email( false, true ), 'plain text keeps the apostrophe' );
-		$this->assertSame( '', $this->email( true ), 'not in the email to the store' );
+
+		$admin_html = $this->email( true, false );
+		$this->assertStringContainsString( '<strong>Test payment: Do not ship goods.</strong>', $admin_html );
+		$this->assertStringContainsString( 'OutlinePay took this payment in test mode. It is not a real sale.', $admin_html );
+
+		$admin_plain = $this->email( true, true );
+		$this->assertSame( "Test payment: Do not ship goods. OutlinePay took this payment in test mode. It is not a real sale.\n\n", $admin_plain );
+	}
+
+	public function test_a_test_order_shows_the_notice_on_view_order_page() {
+		$this->order->meta[ Order_Sync::META_MODE ] = 'test';
+
+		ob_start();
+		Order_Display::view_order( 42 );
+		$html = ob_get_clean();
+
+		$this->assertSame( 1, substr_count( $html, self::NOTICE_HTML ) );
+		$this->assertStringContainsString( 'class="woocommerce-info outlinepay-test-payment"', $html );
 	}
 
 	public function test_a_live_order_or_one_never_completed_shows_nothing() {

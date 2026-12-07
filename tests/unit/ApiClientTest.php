@@ -128,6 +128,69 @@ class ApiClientTest extends TestCase {
 		}
 	}
 
+	public function test_error_details_array_maps_single_and_multiple_entries() {
+		$client = $this->client(
+			array(
+				self::json(
+					400,
+					array(
+						'error' => array(
+							'code'    => 'invalid_request',
+							'details' => array(
+								array(
+									'param'   => 'pg',
+									'message' => 'pg is not enabled for this contract',
+								),
+							),
+						),
+					)
+				),
+				self::json(
+					400,
+					array(
+						'error' => array(
+							'code'    => 'invalid_request',
+							'details' => array(
+								array(
+									'param'   => 'amount',
+									'message' => 'amount must be positive',
+								),
+								array(
+									'param'   => 'pg',
+									'message' => 'pg is not enabled for this contract',
+								),
+							),
+						),
+					)
+				),
+			)
+		);
+
+		try {
+			$client->create_payment( array() );
+			$this->fail( 'expected Api_Error' );
+		} catch ( Api_Error $error ) {
+			$this->assertSame( 'invalid_request', $error->get_error_code() );
+			$this->assertSame( 'pg', $error->get_param() );
+			$this->assertSame( 'pg is not enabled for this contract', $error->getMessage() );
+			$this->assertTrue( $error->has_param( 'pg' ) );
+			$this->assertFalse( $error->has_param( 'amount' ) );
+			$this->assertCount( 1, $error->get_details() );
+		}
+
+		try {
+			$client->create_payment( array() );
+			$this->fail( 'expected Api_Error' );
+		} catch ( Api_Error $error ) {
+			$this->assertSame( 'amount', $error->get_param() );
+			$this->assertSame( 'amount must be positive', $error->getMessage() );
+			$this->assertTrue( $error->has_param( 'amount' ) );
+			$this->assertTrue( $error->has_param( 'pg' ) );
+			$this->assertFalse( $error->has_param( 'currency' ) );
+			$this->assertCount( 2, $error->get_details() );
+		}
+	}
+
 	public function test_a_401_announces_the_rejected_token() {
 		Actions\expectDone( 'outlinepay_token_rejected' )->once();
 		$client = $this->client( array( self::json( 401, array( 'error' => array( 'code' => 'authentication_error' ) ) ) ) );

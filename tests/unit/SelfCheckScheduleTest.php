@@ -91,6 +91,21 @@ class SelfCheckScheduleTest extends TestCase {
 		$this->assertContains( Scheduler::HOOK_SELF_CHECK, Scheduler::hooks() );
 	}
 
+	public function test_unschedule_all_passes_null_args_so_actions_with_args_are_removed() {
+		$calls = array();
+		Functions\when( 'as_unschedule_all_actions' )->alias(
+			static function ( $hook, $args, $group ) use ( &$calls ) {
+				$calls[] = array( $hook, $args, $group );
+			}
+		);
+		Scheduler::unschedule_all();
+		$this->assertCount( count( Scheduler::hooks() ), $calls );
+		foreach ( $calls as $call ) {
+			$this->assertNull( $call[1], 'null matches actions with any arguments' );
+			$this->assertSame( Scheduler::GROUP, $call[2] );
+		}
+	}
+
 	public function test_register_hooks_the_daily_run() {
 		Scheduler::register();
 		$this->assertNotFalse( has_action( Scheduler::HOOK_SELF_CHECK, array( 'OutlinePay\WooCommerce\Self_Check', 'run_daily' ) ) );

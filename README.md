@@ -16,10 +16,21 @@ OutlinePay is operated by Arandu Payments LLC.
 | Path | What it holds |
 | --- | --- |
 | `outlinepay-for-woocommerce.php` | Plugin header, constants, compatibility declarations |
+| `includes/autoload.php` | PSR-4-style class loader for `includes/` |
 | `includes/class-plugin.php` | Hook wiring |
+| `includes/class-settings.php` | Plugin options, installation summary, cached methods and contracts |
+| `includes/class-credentials.php` | Encrypted storage for the store token and signing secret |
+| `includes/class-site-identity.php` | Staging-copy detection and store-move handling |
+| `includes/class-amount.php` | Whole-won amount conversion |
 | `includes/class-api-client.php` | HTTP client for the OutlinePay plugin API |
+| `includes/class-api-error.php` | Structured API error with HTTP status, code, and `error.details[]` |
+| `includes/class-signature.php` | HMAC signature verification for incoming callbacks |
 | `includes/class-gateway.php` | One gateway class, one instance per method (`outlinepay_<method>`) |
+| `includes/class-launch-page.php` | Standalone form-post launch page (`?wc-api=outlinepay_launch`) |
+| `includes/class-order-lock.php`, `includes/class-options-lock-store.php` | Per-order lock to prevent concurrent callback races |
 | `includes/class-order-sync.php` | The one place a payment becomes an order change |
+| `includes/class-notes.php` | Order notes written in the store's language |
+| `includes/class-logger.php` | Redacted WooCommerce logger wrapper |
 | `includes/class-refunds.php` | Refund button, and refunds made elsewhere added to the order |
 | `includes/class-shopper-cancel.php` | Optional Cancel for shoppers in My Account, and no native cancel on paid orders |
 | `includes/class-order-display.php` | Deposit details, card approval number, card receipt link, test payment line, and the provider order number with Copy on the admin order screen |
@@ -32,11 +43,14 @@ OutlinePay is operated by Arandu Payments LLC.
 | `includes/class-site-health.php` | Site Health test "OutlinePay connection" |
 | `includes/class-abilities.php` | Abilities API (WordPress 6.9+): `outlinepay/run-self-check`, `outlinepay/get-connection-status` |
 | `includes/class-unpaid-guard.php` | Expires open attempts before WooCommerce cancels an unpaid order |
+| `includes/class-switch-guard.php` | Expires open OutlinePay attempts when a shopper switches to another gateway |
 | `includes/class-setup.php` | The one-time setup gate: checkout waits for the first run where checks A to I all pass |
 | `includes/class-brand.php` | The payment provider's name, logo and accent from the stored installation record, OutlinePay before connect |
 | `includes/class-admin-page.php` | WooCommerce > OutlinePay: the setup screen with Fix all, then the connected view with the Self-check section |
 | `assets/js/admin.js` | Copy buttons for the diagnostic code and the payment gateway switch, no build step |
+| `assets/js/shopper-copy.js` | Copy button for virtual account numbers on shopper order pages, no build step |
 | `assets/css/admin.css` | Styles for the payment method cards on the OutlinePay page, no build step |
+| `assets/css/checkout.css` | Styles for checkout method icons and virtual account deposit cards, no build step |
 | `includes/class-blocks-method.php`, `assets/js/blocks.js` | Checkout block integration, no build step |
 
 ## Self-check offline codes
@@ -79,10 +93,10 @@ Point a development store at another API base in `wp-config.php`:
 define( 'OUTLINEPAY_API_BASE', 'http://localhost:3000/plugin/v1' );
 ```
 
-Translations: edit `languages/outlinepay-for-woocommerce-ko_KR.po`, then run
+Translations: update `languages/outlinepay-for-woocommerce.pot` and `languages/outlinepay-for-woocommerce-ko_KR.po`, then run
 
 ```sh
-msgfmt -o languages/outlinepay-for-woocommerce-ko_KR.mo languages/outlinepay-for-woocommerce-ko_KR.po
+msgfmt --check -o languages/outlinepay-for-woocommerce-ko_KR.mo languages/outlinepay-for-woocommerce-ko_KR.po
 ```
 
 ## Building a release zip

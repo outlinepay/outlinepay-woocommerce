@@ -51,7 +51,11 @@ class Gateway extends \WC_Payment_Gateway {
 
 		$this->title       = Settings::method_name( $method );
 		$this->description = self::method_description( $method );
-		$this->enabled     = Settings::is_connected() && Settings::shown( $method ) ? 'yes' : 'no';
+		if ( Settings::collapse_payments_tab() && 'card' === $method ) {
+			$this->enabled = Settings::is_connected() && Setup::is_done() && Settings::any_method_shown() ? 'yes' : 'no';
+		} else {
+			$this->enabled = Settings::is_connected() && Settings::shown( $method ) ? 'yes' : 'no';
+		}
 	}
 
 	/**
@@ -67,7 +71,7 @@ class Gateway extends \WC_Payment_Gateway {
 		$description = __( 'Get paid through your preferred local payment providers.', 'outlinepay-for-woocommerce' );
 		if ( Brand::connected() ) {
 			/* translators: %s: payment provider name, such as CookiePay. */
-			$description .= ' ' . sprintf( __( 'Connected to %s.', 'outlinepay-for-woocommerce' ), esc_html( Brand::user_name() ) );
+			$description .= ' ' . sprintf( __( 'Connected to %s.', 'outlinepay-for-woocommerce' ), Brand::user_name() );
 		}
 		if ( ! Settings::collapse_payments_tab() ) {
 			$this->method_title = sprintf(
@@ -182,11 +186,30 @@ class Gateway extends \WC_Payment_Gateway {
 	 * @return bool
 	 */
 	public function can_refund_order( $order ) {
-		if ( ! $order || ! $this->supports( 'refunds' ) || ! $order->get_date_paid() ) {
+		if ( ! $order || ! Settings::is_connected() || ! $this->supports( 'refunds' ) || ! $order->get_date_paid() ) {
 			return false;
 		}
 		return Api_Client::valid_payment_id( $order->get_meta( Order_Sync::META_PAYMENT_ID ) )
 			&& '' === (string) $order->get_meta( Order_Sync::META_SETTLED );
+	}
+
+	/**
+	 * Whether the store is connected to OutlinePay. WooCommerce's Payments
+	 * settings read this method to distinguish connected from disconnected gateways.
+	 *
+	 * @return bool
+	 */
+	public function is_account_connected() {
+		return Settings::is_connected();
+	}
+
+	/**
+	 * Whether the store still needs setup before taking payments.
+	 *
+	 * @return bool
+	 */
+	public function needs_setup() {
+		return ! Settings::is_connected() || ! Setup::is_done();
 	}
 
 	/**
@@ -243,6 +266,9 @@ class Gateway extends \WC_Payment_Gateway {
 		if ( ! Settings::is_connected() || ! Setup::is_done() ) {
 			return false;
 		}
+		if ( ! Settings::shown( $this->outlinepay_method ) ) {
+			return false;
+		}
 		if ( ! Settings::provider_takes( get_woocommerce_currency() ) ) {
 			return false;
 		}
@@ -275,6 +301,7 @@ class Gateway extends \WC_Payment_Gateway {
 		}
 
 		$product_name = self::product_name( Launch_Page::store_name(), (string) $order->get_order_number() );
+		$buyer        = self::buyer( $order );
 		$fields       = array(
 			'order_id'       => $order->get_id(),
 			'order_number'   => (string) $order->get_order_number(),
@@ -282,10 +309,12 @@ class Gateway extends \WC_Payment_Gateway {
 			'currency'       => strtoupper( (string) $order->get_currency() ),
 			'payment_method' => $this->outlinepay_method,
 			'return_url'     => self::return_url( $order ),
-			'buyer'          => self::buyer( $order ),
 			// Some providers serve their desktop page to a phone unless asked for the phone one.
 			'device'         => wp_is_mobile() ? 'mobile' : 'desktop',
 		);
+		if ( ! empty( $buyer ) ) {
+			$fields['buyer'] = $buyer;
+		}
 		if ( '' !== $product_name ) {
 			$fields['product_name'] = $product_name;
 		}
@@ -492,7 +521,7 @@ class Gateway extends \WC_Payment_Gateway {
 			)
 		);
 
-		if ( 'invalid_request' === $code && 'pg' === $error->get_param() ) {
+		if ( 'invalid_request' === $code && $error->has_param( 'pg' ) ) {
 			// The provider changed the contract's payment gateways since the last refresh.
 			$code = 'payment_method_not_enabled';
 		}
@@ -551,6 +580,9 @@ class Gateway extends \WC_Payment_Gateway {
 		}
 		if ( 'processor_error' === $error->get_error_code() ) {
 			return 'provider_error';
+		}
+		if ( 'invalid_request' === $error->get_error_code() && $error->has_param( 'pg' ) ) {
+			return 'method_not_enabled';
 		}
 		return sanitize_key( $error->get_error_code() );
 	}

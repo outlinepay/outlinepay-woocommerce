@@ -129,7 +129,7 @@ final class Scheduler {
 			return;
 		}
 		foreach ( self::hooks() as $hook ) {
-			as_unschedule_all_actions( $hook, array(), self::GROUP );
+			as_unschedule_all_actions( $hook, null, self::GROUP );
 		}
 	}
 

@@ -18,6 +18,7 @@ class ApprovalNumberTest extends RefundTestCase {
 		Functions\when( 'wp_enqueue_script' )->justReturn( null );
 		Functions\when( 'plugins_url' )->justReturn( 'https://shop.example/wp-content/plugins/outlinepay/assets/js/admin.js' );
 		Functions\when( 'get_user_locale' )->justReturn( 'en_US' );
+		Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
 	}
 
 	public function test_a_paid_payment_with_an_approval_number_stores_it() {

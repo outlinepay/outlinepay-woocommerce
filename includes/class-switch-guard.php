@@ -127,7 +127,13 @@ final class Switch_Guard {
 		} catch ( Api_Error $error ) {
 			// OutlinePay did not answer in time. The checkout goes ahead. A late
 			// OutlinePay payment then lands as a double-payment note for a refund.
+			if ( Launch_Page::forget( $order ) ) {
+				$order->save();
+			}
 			return null;
+		}
+		if ( Launch_Page::forget( $order ) ) {
+			$order->save();
 		}
 		if ( null === $settled ) {
 			return null;
@@ -253,7 +259,13 @@ final class Switch_Guard {
 		try {
 			$settled = self::find_settled( $order->get_id(), ( new Api_Client() )->with_timeout( Api_Client::SHORT_TIMEOUT ) );
 		} catch ( Api_Error $error ) {
+			if ( Launch_Page::forget( $order ) ) {
+				$order->save();
+			}
 			return;
+		}
+		if ( Launch_Page::forget( $order ) ) {
+			$order->save();
 		}
 		if ( null !== $settled ) {
 			Order_Sync::apply( $order, $settled );

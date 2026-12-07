@@ -5,6 +5,7 @@ use Brain\Monkey\Functions;
 use OutlinePay\WooCommerce\Credentials;
 use OutlinePay\WooCommerce\Gateway;
 use OutlinePay\WooCommerce\Settings;
+use OutlinePay\WooCommerce\Setup;
 
 /**
  * One OutlinePay row on WooCommerce > Settings > Payments from WooCommerce 9.9.
@@ -36,11 +37,18 @@ class PaymentsTabTest extends TestCase {
 				),
 				Credentials::key()
 			),
+			Setup::OPTION_DONE        => 1790000000,
 		);
 		$options = &$this->options;
 		Functions\when( 'get_option' )->alias(
 			static function ( $name, $fallback = false ) use ( &$options ) {
 				return array_key_exists( $name, $options ) ? $options[ $name ] : $fallback;
+			}
+		);
+		Functions\when( 'update_option' )->alias(
+			static function ( $name, $value ) use ( &$options ) {
+				$options[ $name ] = $value;
+				return true;
 			}
 		);
 	}
@@ -105,11 +113,84 @@ class PaymentsTabTest extends TestCase {
 		define( 'WC_VERSION', '10.3.0' );
 		$connected = new Gateway( 'card' );
 		$this->assertSame( 'yes', $connected->enabled );
+		$this->assertTrue( $connected->is_account_connected() );
+		$this->assertFalse( $connected->needs_setup() );
+
+		unset( $this->options[ Setup::OPTION_DONE ] );
+		$needs_setup = new Gateway( 'card' );
+		$this->assertSame( 'no', $needs_setup->enabled );
+		$this->assertTrue( $needs_setup->is_account_connected() );
+		$this->assertTrue( $needs_setup->needs_setup() );
 
 		unset( $this->options['outlinepay_installation'], $this->options['outlinepay_credentials'] );
 		Credentials::reset_cache();
 		$disconnected = new Gateway( 'card' );
 		$this->assertSame( 'no', $disconnected->enabled );
+		$this->assertFalse( $disconnected->is_account_connected() );
+		$this->assertTrue( $disconnected->needs_setup() );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_collapsed_row_uses_any_method_shown_and_card_checkout_stays_hidden() {
+		define( 'WC_VERSION', '10.3.0' );
+		Functions\when( 'get_woocommerce_currency' )->justReturn( 'KRW' );
+		$this->options[ Settings::OPTION_METHODS ] = array(
+			'fetched_at' => time(),
+			'methods'    => array(
+				array( 'method' => 'kakaopay', 'label_ko' => '카카오페이' ),
+				array( 'method' => 'virtual_account', 'label_ko' => '가상계좌' ),
+			),
+		);
+		$this->options['woocommerce_outlinepay_card_settings'] = array( 'enabled' => 'no' );
+
+		$this->assertTrue( Settings::any_method_shown() );
+		$card = new Gateway( 'card' );
+		$this->assertSame( 'yes', $card->enabled, 'collapsed OutlinePay row stays active while another method is shown' );
+		$this->assertFalse( $card->is_available(), 'hidden card method does not leak into checkout' );
+
+		$this->options['woocommerce_outlinepay_kakaopay_settings']        = array( 'enabled' => 'no' );
+		$this->options['woocommerce_outlinepay_virtual_account_settings'] = array( 'enabled' => 'no' );
+		$this->assertFalse( Settings::any_method_shown() );
+		$all_hidden = new Gateway( 'card' );
+		$this->assertSame( 'no', $all_hidden->enabled );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_collapsed_payments_toggle_switches_all_methods_without_reentrancy() {
+		define( 'WC_VERSION', '10.3.0' );
+
+		Settings::sync_collapsed_toggle( array( 'enabled' => 'yes' ), array( 'enabled' => 'no' ) );
+		foreach ( Settings::METHODS as $method ) {
+			if ( 'card' === $method ) {
+				continue;
+			}
+			$this->assertFalse( Settings::shown( $method ), $method . ' hidden when Payments toggle turns off' );
+		}
+
+		Settings::sync_collapsed_toggle( array( 'enabled' => 'no' ), array( 'enabled' => 'yes' ) );
+		foreach ( Settings::METHODS as $method ) {
+			if ( 'card' === $method ) {
+				continue;
+			}
+			$this->assertTrue( Settings::shown( $method ), $method . ' shown when Payments toggle turns on' );
+		}
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_admin_title_does_not_double_escape_brand_name() {
+		define( 'WC_VERSION', '10.3.0' );
+		$this->options['outlinepay_installation']['brand'] = array( 'name' => 'A & B Pay' );
+		$gateway = new Gateway( 'card' );
+		$this->assertStringContainsString( 'Connected to A & B Pay.', $gateway->method_description );
 	}
 
 	/**

@@ -154,7 +154,10 @@ final class Order_Display {
 	 * @return void
 	 */
 	public static function view_order( $order_id ) {
-		$order   = wc_get_order( $order_id );
+		$order = wc_get_order( $order_id );
+		if ( self::is_test_payment( $order ) ) {
+			echo '<p class="woocommerce-info outlinepay-test-payment">' . esc_html( self::test_payment_notice() ) . '</p>';
+		}
 		$account = self::account( $order );
 		if ( $account ) {
 			self::render_deposit( $account, $order );
@@ -183,7 +186,7 @@ final class Order_Display {
 		}
 		if ( $plain_text ) {
 			// A blank line first: WooCommerce's totals rows end right above.
-			echo "\n" . esc_html( __( 'Approval number:', 'outlinepay-for-woocommerce' ) . ' ' . $number ) . "\n\n";
+			echo "\n" . wp_strip_all_tags( __( 'Approval number:', 'outlinepay-for-woocommerce' ) . ' ' . $number ) . "\n\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text email, tags stripped.
 			return;
 		}
 		echo '<p class="outlinepay-approval-number">' . esc_html__( 'Approval number:', 'outlinepay-for-woocommerce' ) . ' <strong>' . esc_html( $number ) . '</strong></p>';
@@ -207,7 +210,7 @@ final class Order_Display {
 			return;
 		}
 		if ( $plain_text ) {
-			echo esc_html__( 'View card receipt', 'outlinepay-for-woocommerce' ) . ': ' . esc_url_raw( $url ) . "\n\n";
+			echo wp_strip_all_tags( __( 'View card receipt', 'outlinepay-for-woocommerce' ) ) . ': ' . esc_url_raw( $url ) . "\n\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text email, tags stripped.
 			return;
 		}
 		echo '<p>' . self::receipt_link( $order ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url and esc_html in receipt_link().
@@ -277,11 +280,20 @@ final class Order_Display {
 	 * @return bool
 	 */
 	public static function is_test_payment( $order ) {
-		// The mode is written when OutlinePay completes the order. The gateway
-		// check keeps an order that later moved to another method from showing it.
-		return $order instanceof \WC_Order
-			&& null !== Settings::method_for_gateway( $order->get_payment_method() )
-			&& 'test' === $order->get_meta( Order_Sync::META_MODE );
+		// The mode is written when OutlinePay completes the order (META_MODE)
+		// or issues a virtual account (META_VA['mode']). The gateway check
+		// keeps an order that later moved to another method from showing it.
+		if ( ! $order instanceof \WC_Order || null === Settings::method_for_gateway( $order->get_payment_method() ) ) {
+			return false;
+		}
+		if ( 'test' === $order->get_meta( Order_Sync::META_MODE ) ) {
+			return true;
+		}
+		if ( 'deposit' === $order->get_meta( Order_Sync::META_HOLD ) ) {
+			$va = $order->get_meta( Order_Sync::META_VA );
+			return is_array( $va ) && isset( $va['mode'] ) && 'test' === $va['mode'];
+		}
+		return false;
 	}
 
 	/**
@@ -368,7 +380,7 @@ final class Order_Display {
 	}
 
 	/**
-	 * The test payment notice in customer emails.
+	 * The test payment notice in customer and admin emails.
 	 *
 	 * @param \WC_Order $order         Order.
 	 * @param bool      $sent_to_admin Whether the email goes to the admin.
@@ -376,7 +388,17 @@ final class Order_Display {
 	 * @return void
 	 */
 	public static function email_test_payment( $order, $sent_to_admin = false, $plain_text = false ) {
-		if ( $sent_to_admin || ! self::is_test_payment( $order ) ) {
+		if ( ! self::is_test_payment( $order ) ) {
+			return;
+		}
+		if ( $sent_to_admin ) {
+			$title = __( 'Test payment: Do not ship goods.', 'outlinepay-for-woocommerce' );
+			$body  = __( 'OutlinePay took this payment in test mode. It is not a real sale.', 'outlinepay-for-woocommerce' );
+			if ( $plain_text ) {
+				echo wp_strip_all_tags( $title . ' ' . $body ) . "\n\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text email, tags stripped.
+				return;
+			}
+			echo '<p class="outlinepay-test-payment"><strong>' . esc_html( $title ) . '</strong><br>' . esc_html( $body ) . '</p>';
 			return;
 		}
 		if ( $plain_text ) {
@@ -465,9 +487,9 @@ final class Order_Display {
 			__( 'Deposit by', 'outlinepay-for-woocommerce' ) => self::deadline( $account['deadline'] ),
 		);
 		if ( $plain_text ) {
-			echo esc_html( __( 'Deposit details', 'outlinepay-for-woocommerce' ) ) . "\n";
+			echo wp_strip_all_tags( __( 'Deposit details', 'outlinepay-for-woocommerce' ) ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text email, tags stripped.
 			foreach ( $rows as $label => $value ) {
-				echo esc_html( $label . ': ' . $value ) . "\n";
+				echo wp_strip_all_tags( $label . ': ' . $value ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text email, tags stripped.
 			}
 			echo "\n";
 			return;

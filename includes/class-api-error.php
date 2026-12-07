@@ -36,6 +36,13 @@ class Api_Error extends \Exception {
 	private $param;
 
 	/**
+	 * Normalized detail entries from error.details[], if any.
+	 *
+	 * @var array
+	 */
+	private $details;
+
+	/**
 	 * Payment carried by a 409 refusal, if any.
 	 *
 	 * @var array|null
@@ -50,8 +57,16 @@ class Api_Error extends \Exception {
 	 * @param string      $message     Server message (never logged).
 	 * @param string|null $param       Named parameter.
 	 * @param array|null  $payment     Payment from a refusal.
+	 * @param array       $details     Normalized detail entries from error.details[].
 	 */
-	public function __construct( $http_status, $error_code, $message = '', $param = null, $payment = null ) {
+	public function __construct( $http_status, $error_code, $message = '', $param = null, $payment = null, array $details = array() ) {
+		$this->details = $details;
+		if ( '' === (string) $message && isset( $details[0]['message'] ) && is_string( $details[0]['message'] ) ) {
+			$message = $details[0]['message'];
+		}
+		if ( null === $param && isset( $details[0]['param'] ) && is_string( $details[0]['param'] ) ) {
+			$param = $details[0]['param'];
+		}
 		parent::__construct( (string) $message );
 		$this->http_status = (int) $http_status;
 		$this->error_code  = (string) $error_code;
@@ -84,6 +99,36 @@ class Api_Error extends \Exception {
 	 */
 	public function get_param() {
 		return $this->param;
+	}
+
+	/**
+	 * Normalized detail entries from error.details[].
+	 *
+	 * @return array
+	 */
+	public function get_details() {
+		return $this->details;
+	}
+
+	/**
+	 * True when any detail entry (or the direct param) names $name.
+	 *
+	 * @param string $name Parameter name.
+	 * @return bool
+	 */
+	public function has_param( $name ) {
+		if ( ! is_string( $name ) || '' === $name ) {
+			return false;
+		}
+		if ( $this->param === $name ) {
+			return true;
+		}
+		foreach ( $this->details as $entry ) {
+			if ( isset( $entry['param'] ) && $entry['param'] === $name ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

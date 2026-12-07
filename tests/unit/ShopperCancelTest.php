@@ -205,9 +205,38 @@ class ShopperCancelTest extends RefundTestCase {
 		$this->assertStringNotContainsString( '<form', $html );
 	}
 
-	public function test_a_pending_refund_also_shows_why_cancel_is_gone() {
+	public function test_a_pending_shopper_cancel_shows_pending_status_and_store_pending_refund_shows_unavailable() {
 		Refunds::remember_pending( $this->order, 'pref_one', 25000, 'shopper' );
+		$this->assertTrue( Shopper_Cancel::is_pending( $this->order, self::USER ) );
+		$this->assertFalse( Shopper_Cancel::blocked_by_refund( $this->order, self::USER ) );
+
+		ob_start();
+		Shopper_Cancel::render_form( 42 );
+		$html = ob_get_clean();
+		$this->assertStringContainsString( 'outlinepay-cancel-pending', $html );
+		$this->assertStringContainsString( 'Your cancellation is being confirmed. We will email you.', $html );
+
+		// Unanswered shopper cancel also shows pending.
+		$this->order->meta[ Refunds::META_PENDING ] = array();
+		Refunds::remember_unanswered( $this->order, Refunds::SHOPPER_PREFIX . '42', 25000 );
+		$this->assertTrue( Shopper_Cancel::is_pending( $this->order, self::USER ) );
+
+		// A store-initiated pending refund is still unavailable (not pending shopper cancel).
+		$this->order->meta[ Refunds::META_UNANSWERED ] = array();
+		Refunds::remember_pending( $this->order, 'pref_two', 10000, 'store' );
+		$this->assertFalse( Shopper_Cancel::is_pending( $this->order, self::USER ) );
 		$this->assertTrue( Shopper_Cancel::blocked_by_refund( $this->order, self::USER ) );
+	}
+
+	public function test_rate_limited_429_does_not_mark_cancel_as_unanswered() {
+		$this->answers[] = self::json( 429, array( 'error' => array( 'code' => 'rate_limited' ) ) );
+
+		$result = $this->cancel();
+
+		$this->assertSame( 'error', $result['type'] );
+		$this->assertSame( 'This order is being updated. Try again in a moment.', $result['message'] );
+		$this->assertArrayNotHasKey( Refunds::META_UNANSWERED, $this->order->meta );
+		$this->assertTrue( Shopper_Cancel::can_cancel( $this->order, self::USER ) );
 	}
 
 	/**
@@ -217,14 +246,19 @@ class ShopperCancelTest extends RefundTestCase {
 		$change( $this );
 		$this->order->refunds[] = new \WC_Order_Refund( 1, '1000' );
 		$blocked                = Shopper_Cancel::blocked_by_refund( $this->order, self::USER );
+		$pending                = Shopper_Cancel::is_pending( $this->order, self::USER );
 		ob_start();
 		Shopper_Cancel::render_form( 42 );
 		$html = ob_get_clean();
-		// Only the refund rules leave the line showing: every other rule hides it too.
-		$this->assertSame( in_array( $this->dataName(), array( 'already refunded', 'refund pending' ), true ), $blocked, (string) $this->dataName() );
-		$this->assertSame( $blocked, '' !== $html );
+		// Only the refund rules leave a message showing: every other rule hides it too.
+		$this->assertSame( 'already refunded' === $this->dataName(), $blocked, (string) $this->dataName() );
+		$this->assertSame( 'refund pending' === $this->dataName(), $pending, (string) $this->dataName() );
+		$this->assertSame( $blocked || $pending, '' !== $html );
 		if ( $blocked ) {
 			$this->assertStringContainsString( 'Cancellation is not available', $html );
+		}
+		if ( $pending ) {
+			$this->assertStringContainsString( 'Your cancellation is being confirmed', $html );
 		}
 	}
 

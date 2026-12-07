@@ -249,4 +249,15 @@ class SwitchGuardTest extends TestCase {
 		$this->assertTrue( Switch_Guard::switched_away( $order, 'bacs' ), 'the pay page posted bacs' );
 		$this->assertFalse( Switch_Guard::switched_away( $order, 'outlinepay_kakaopay' ) );
 	}
+
+	public function test_block_reason_forgets_stored_launch_form_on_switch() {
+		$order                                  = new \WC_Order( 42 );
+		$order->payment_method                  = 'bacs';
+		$order->meta[ Order_Sync::META_LAUNCH ] = array( 'payment_id' => 'ppay_a' );
+		Functions\when( 'get_option' )->justReturn( '' );
+
+		$this->assertNull( Switch_Guard::block_reason( $order ) );
+		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $order->meta );
+		$this->assertSame( 1, $order->saves );
+	}
 }

@@ -267,7 +267,36 @@ class AdminPageTest extends TestCase {
 		Admin_Page::finish_connect( self::answer() );
 		Plugin::activate();
 
-		$this->assertArrayNotHasKey( Plugin::TRANSIENT_ACTIVATED, $this->transients );
+		ob_start();
+		Admin_Page::activation_notice();
+		$this->assertSame( '', ob_get_clean() );
+	}
+
+	public function test_revoked_store_does_not_show_connect_activation_notice() {
+		Admin_Page::finish_connect( self::answer() );
+		$this->options[ Settings::OPTION_INSTALLATION ]['status'] = 'revoked';
+
+		ob_start();
+		Admin_Page::activation_notice();
+		$this->assertSame( '', ob_get_clean() );
+	}
+
+	public function test_finish_connect_clears_stale_per_installation_options() {
+		$this->options[ Setup::OPTION_DONE ]              = 'yes';
+		$this->options[ Self_Check::OPTION_LAST ]         = array( 'code' => 'chk_old' );
+		$this->options[ Self_Check::OPTION_DAILY ]        = array( 'ok' => true );
+		$this->options[ Self_Check::OPTION_EMAILED_AT ]   = 12345;
+		$this->options[ Scheduler::OPTION_CURSOR ]        = array( 't' => 100 );
+		$this->options[ Scheduler::OPTION_FAILURES ]      = array( 42 => 2 );
+
+		Admin_Page::finish_connect( self::answer() );
+
+		$this->assertArrayNotHasKey( Setup::OPTION_DONE, $this->options );
+		$this->assertArrayNotHasKey( Self_Check::OPTION_LAST, $this->options );
+		$this->assertArrayNotHasKey( Self_Check::OPTION_DAILY, $this->options );
+		$this->assertArrayNotHasKey( Self_Check::OPTION_EMAILED_AT, $this->options );
+		$this->assertArrayNotHasKey( Scheduler::OPTION_CURSOR, $this->options );
+		$this->assertArrayNotHasKey( Scheduler::OPTION_FAILURES, $this->options );
 	}
 
 	public function test_failed_checks_show_their_fix_and_the_email_line_names_the_address() {
@@ -1008,7 +1037,7 @@ class AdminPageTest extends TestCase {
 		$result = $this->post( 'self_check', 'outlinepay_self_check' );
 
 		$this->assertStringContainsString( 'outlinepay_result=self_check_done', $result );
-		$this->assertSame( 'Setup is complete and your payment methods show at checkout. 2 recommended checks need attention.', $this->notice_for( 'self_check_done' ) );
+		$this->assertSame( 'The check finished. 2 recommended checks need attention.', $this->notice_for( 'self_check_done' ) );
 	}
 
 	public function test_a_failing_blocking_check_keeps_the_usual_summary() {
@@ -1435,7 +1464,7 @@ class AdminPageTest extends TestCase {
 
 	public function test_the_methods_section_shows_korean_pg_names_on_a_korean_site() {
 		$this->store_with_contracts();
-		Functions\when( 'get_locale' )->justReturn( 'ko_KR' );
+		Functions\when( 'get_user_locale' )->justReturn( 'ko_KR' );
 		Functions\when( 'wp_nonce_field' )->justReturn( '' );
 		Functions\when( 'submit_button' )->justReturn( '' );
 		Functions\when( 'checked' )->justReturn( '' );

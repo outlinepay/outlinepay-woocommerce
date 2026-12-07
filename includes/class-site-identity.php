@@ -54,12 +54,15 @@ final class Site_Identity {
 	}
 
 	/**
-	 * This site's address now.
+	 * This site's address now. Reads the raw home option so front-end
+	 * multilingual filters (such as WPML or Polylang adding /en/ or /ko/)
+	 * do not make the store look like a staging copy.
 	 *
 	 * @return string
 	 */
 	public static function current() {
-		return (string) home_url( '/' );
+		$home = (string) get_option( 'home', '' );
+		return '' !== $home ? $home : (string) home_url( '/' );
 	}
 
 	/**
@@ -129,7 +132,12 @@ final class Site_Identity {
 		self::remember_current();
 		$client = $client ? $client : new Api_Client();
 		try {
-			$client->update_installation( array( 'callback_url' => Settings::callback_url() ) );
+			$client->update_installation(
+				array(
+					'site_url'     => self::current(),
+					'callback_url' => Settings::callback_url(),
+				)
+			);
 			Logger::info( 'Store moved, callback address updated' );
 			return true;
 		} catch ( Api_Error $error ) {

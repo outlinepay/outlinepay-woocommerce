@@ -15,12 +15,6 @@ defined( 'ABSPATH' ) || exit;
 final class Plugin {
 
 	/**
-	 * Set on activation of a store that is not connected. The next admin page
-	 * shows the activation notice once (see Admin_Page::activation_notice).
-	 */
-	const TRANSIENT_ACTIVATED = 'outlinepay_activated';
-
-	/**
 	 * Hooks everything once WooCommerce has loaded.
 	 *
 	 * @return void
@@ -36,6 +30,8 @@ final class Plugin {
 		add_filter( 'woocommerce_payment_gateways', array( self::class, 'add_gateways' ) );
 		add_action( 'woocommerce_blocks_payment_method_type_registration', array( self::class, 'register_blocks' ) );
 		add_action( 'outlinepay_token_rejected', array( Settings::class, 'mark_revoked' ) );
+		add_action( 'add_option_woocommerce_outlinepay_card_settings', array( Settings::class, 'sync_collapsed_toggle' ), 10, 2 );
+		add_action( 'update_option_woocommerce_outlinepay_card_settings', array( Settings::class, 'sync_collapsed_toggle' ), 10, 2 );
 		add_filter( 'wc_get_price_decimals', array( Settings::class, 'price_decimals' ) );
 		// Before any gateway is asked: a store connected before 0.5.0 keeps its checkout.
 		Setup::upgrade();
@@ -103,16 +99,14 @@ final class Plugin {
 
 	/**
 	 * Activation: nothing is sent anywhere. The merchant connects from the
-	 * admin page, and a store that is not connected gets a notice pointing there.
+	 * admin page.
 	 *
 	 * @return void
 	 */
 	public static function activate() {
 		if ( Settings::is_connected() ) {
 			Scheduler::schedule_recurring();
-			return;
 		}
-		set_transient( self::TRANSIENT_ACTIVATED, 1, Scheduler::DAY );
 	}
 
 	/**

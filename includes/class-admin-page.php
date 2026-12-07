@@ -185,6 +185,13 @@ final class Admin_Page {
 	 * @return void
 	 */
 	public static function finish_connect( array $installation ) {
+		// Drop per-installation state from any earlier connection.
+		delete_option( Setup::OPTION_DONE );
+		delete_option( Self_Check::OPTION_LAST );
+		delete_option( Self_Check::OPTION_DAILY );
+		delete_option( Self_Check::OPTION_EMAILED_AT );
+		delete_option( Scheduler::OPTION_CURSOR );
+		delete_option( Scheduler::OPTION_FAILURES );
 		// The version goes first: a request that lands while the connection is
 		// being saved must not mistake this fresh connect for an upgrade
 		// (see Setup::upgrade).
@@ -263,7 +270,7 @@ final class Admin_Page {
 	 * @return void
 	 */
 	public static function activation_notice() {
-		if ( ! current_user_can( self::CAPABILITY ) || Settings::is_connected() || Credentials::unreadable() || Site_Identity::is_copy() ) {
+		if ( ! current_user_can( self::CAPABILITY ) || ! empty( Settings::installation() ) || Credentials::present() || Credentials::unreadable() || Site_Identity::is_copy() ) {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only decides which page is showing.
@@ -676,10 +683,17 @@ final class Admin_Page {
 			}
 			return;
 		}
+		$updates = array();
 		if ( isset( $installation['callback_url'] ) && is_string( $installation['callback_url'] ) && Settings::callback_url() !== $installation['callback_url'] ) {
+			$updates['callback_url'] = Settings::callback_url();
+		}
+		if ( isset( $installation['site_url'] ) && is_string( $installation['site_url'] ) && rtrim( Site_Identity::current(), '/' ) !== rtrim( $installation['site_url'], '/' ) ) {
+			$updates['site_url'] = Site_Identity::current();
+		}
+		if ( ! empty( $updates ) ) {
 			// The store moved, or a move could not be reported earlier.
 			try {
-				$client->update_installation( array( 'callback_url' => Settings::callback_url() ) );
+				$client->update_installation( $updates );
 			} catch ( Api_Error $error ) {
 				// Logged by the client. Retried on the next page load.
 				unset( $error );
@@ -792,9 +806,14 @@ final class Admin_Page {
 	 */
 	private static function check_done_message() {
 		$advisory = self::advisory_failed_now();
-		return $advisory > 0
-			? self::advisory_message( $advisory )
-			: __( 'The check finished. The results are below.', 'outlinepay-for-woocommerce' );
+		if ( $advisory > 0 ) {
+			return sprintf(
+				/* translators: %d: number of recommended checks that fail. */
+				_n( 'The check finished. %d recommended check needs attention.', 'The check finished. %d recommended checks need attention.', $advisory, 'outlinepay-for-woocommerce' ),
+				$advisory
+			);
+		}
+		return __( 'The check finished. The results are below.', 'outlinepay-for-woocommerce' );
 	}
 
 	/**
@@ -959,9 +978,6 @@ final class Admin_Page {
 			array(
 				'self_check_done',
 				'self_check_rate_limited',
-				'fix_all_done',
-				'fix_all_partial',
-				'fix_all_failed',
 				'jobs_ran',
 				'jobs_ran_methods_failed',
 				'currency_set',

@@ -84,6 +84,13 @@ final class Settings {
 	private static $price_decimals = array();
 
 	/**
+	 * Re-entrancy guard while set_shown() writes a gateway's enabled option.
+	 *
+	 * @var bool
+	 */
+	private static $syncing_shown = false;
+
+	/**
 	 * The installation summary, or an empty array.
 	 *
 	 * @return array
@@ -282,8 +289,17 @@ final class Settings {
 	}
 
 	/**
-	 * The name of a contract in the site language: the server's Korean name on
-	 * a Korean site, its English name elsewhere, the number when it sent none.
+	 * The current user's locale when WordPress has one, else the site locale.
+	 *
+	 * @return string
+	 */
+	private static function admin_locale() {
+		return (string) ( function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale() );
+	}
+
+	/**
+	 * The name of a contract in the current locale: the server's Korean name on
+	 * a Korean locale, its English name elsewhere, the number when it sent none.
 	 *
 	 * @param array $contract One entry of contracts().
 	 * @return string
@@ -291,7 +307,7 @@ final class Settings {
 	public static function contract_name( array $contract ) {
 		$ko = isset( $contract['label_ko'] ) ? (string) $contract['label_ko'] : '';
 		$en = isset( $contract['label'] ) ? (string) $contract['label'] : '';
-		if ( 0 === strpos( (string) get_locale(), 'ko' ) && '' !== $ko ) {
+		if ( 0 === strpos( self::admin_locale(), 'ko' ) && '' !== $ko ) {
 			return $ko;
 		}
 		if ( '' !== $en ) {
@@ -301,7 +317,7 @@ final class Settings {
 	}
 
 	/**
-	 * The one-line description of a contract in the site language, picked
+	 * The one-line description of a contract in the current locale, picked
 	 * like contract_name(). Empty when the server sent none.
 	 *
 	 * @param array $contract One entry of contracts().
@@ -310,15 +326,15 @@ final class Settings {
 	public static function contract_description( array $contract ) {
 		$ko = isset( $contract['description_ko'] ) ? (string) $contract['description_ko'] : '';
 		$en = isset( $contract['description'] ) ? (string) $contract['description'] : '';
-		if ( 0 === strpos( (string) get_locale(), 'ko' ) && '' !== $ko ) {
+		if ( 0 === strpos( self::admin_locale(), 'ko' ) && '' !== $ko ) {
 			return $ko;
 		}
 		return '' !== $en ? $en : $ko;
 	}
 
 	/**
-	 * The name of a payment gateway (PG) in the site language: the server's
-	 * Korean name on a Korean site, its English name elsewhere, then the raw
+	 * The name of a payment gateway (PG) in the current locale: the server's
+	 * Korean name on a Korean locale, its English name elsewhere, then the raw
 	 * PG code, or Default when empty.
 	 *
 	 * @param array $pg One entry of a contract's pgs list.
@@ -328,7 +344,7 @@ final class Settings {
 		$ko   = isset( $pg['pg_name_ko'] ) ? (string) $pg['pg_name_ko'] : '';
 		$en   = isset( $pg['pg_name'] ) ? (string) $pg['pg_name'] : '';
 		$code = isset( $pg['pg'] ) ? (string) $pg['pg'] : '';
-		if ( 0 === strpos( (string) get_locale(), 'ko' ) && '' !== $ko ) {
+		if ( 0 === strpos( self::admin_locale(), 'ko' ) && '' !== $ko ) {
 			return $ko;
 		}
 		if ( '' !== $en ) {
@@ -697,6 +713,30 @@ final class Settings {
 	}
 
 	/**
+	 * True when at least one method the server has enabled is shown at checkout.
+	 * When no server method list is cached yet, checks all known methods.
+	 *
+	 * @return bool
+	 */
+	public static function any_method_shown() {
+		$methods = self::methods();
+		if ( ! empty( $methods ) ) {
+			foreach ( $methods as $row ) {
+				if ( self::method_enabled_by_server( $row['method'] ) && self::shown( $row['method'] ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		foreach ( self::METHODS as $method ) {
+			if ( self::shown( $method ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Shows or hides a method at checkout by writing the gateway's enabled setting.
 	 *
 	 * @param string $method Method key.
@@ -710,7 +750,39 @@ final class Settings {
 			$settings = array();
 		}
 		$settings['enabled'] = $shown ? 'yes' : 'no';
-		update_option( $option, $settings );
+		$previous            = self::$syncing_shown;
+		self::$syncing_shown = true;
+		try {
+			update_option( $option, $settings );
+		} finally {
+			self::$syncing_shown = $previous;
+		}
+	}
+
+	/**
+	 * When WooCommerce's collapsed Settings > Payments row toggles the card
+	 * gateway on or off, applies that toggle to every OutlinePay method so the
+	 * single OutlinePay switch controls the whole plugin.
+	 *
+	 * @param mixed $old_value Previous option value (or option name on add_option).
+	 * @param mixed $new_value New option value.
+	 * @return void
+	 */
+	public static function sync_collapsed_toggle( $old_value, $new_value ) {
+		unset( $old_value );
+		if ( self::$syncing_shown || ! self::collapse_payments_tab() || ! is_array( $new_value ) || ! isset( $new_value['enabled'] ) ) {
+			return;
+		}
+		if ( ! in_array( $new_value['enabled'], array( 'yes', 'no' ), true ) ) {
+			return;
+		}
+		$shown = 'yes' === $new_value['enabled'];
+		foreach ( self::METHODS as $method ) {
+			if ( 'card' === $method ) {
+				continue;
+			}
+			self::set_shown( $method, $shown );
+		}
 	}
 
 	/**

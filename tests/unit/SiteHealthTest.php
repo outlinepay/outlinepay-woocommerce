@@ -41,7 +41,14 @@ class SiteHealthTest extends TestCase {
 	}
 
 	private static function stored( $age, array $checks ) {
-		return Self_Check::offline( $checks, 'daily', self::NOW - $age );
+		return Self_Check::from_server(
+			array(
+				'id'     => 'chk_test1',
+				'checks' => $checks,
+			),
+			'daily',
+			self::NOW - $age
+		);
 	}
 
 	public function test_not_connected_is_critical() {
@@ -73,6 +80,19 @@ class SiteHealthTest extends TestCase {
 		$old = Site_Health::evaluate( self::local(), self::stored( 26 * 3600 + 1, self::local() ), self::NOW );
 		$this->assertSame( 'recommended', $old['status'] );
 		$this->assertSame( 'stale', $old['reason'] );
+
+		// An offline result is stale even when ran_at is recent.
+		$offline = Self_Check::offline( self::local(), 'daily', self::NOW - 60 );
+		$this->assertSame( 'stale', Site_Health::evaluate( self::local(), $offline, self::NOW )['reason'] );
+
+		// A merged online result with stale answered_at and fresh ran_at is stale.
+		$merged = Self_Check::merge( self::stored( 26 * 3600 + 10, self::local() ), self::local(), 'hourly', self::NOW - 60 );
+		$this->assertSame( 'stale', Site_Health::evaluate( self::local(), $merged, self::NOW )['reason'] );
+
+		// A legacy online result without answered_at falls back to ran_at.
+		$legacy = self::stored( 60, self::local() );
+		unset( $legacy['answered_at'] );
+		$this->assertSame( 'good', Site_Health::evaluate( self::local(), $legacy, self::NOW )['status'] );
 	}
 
 	public function test_a_server_check_failed_in_the_last_run_is_recommended() {

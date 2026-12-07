@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.7\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.9\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
-"POT-Creation-Date: 2026-12-06T06:28:00+00:00\n"
+"POT-Creation-Date: 2026-12-07T04:00:00+00:00\n"
 "PO-Revision-Date: 2026-12-06 01:28-0500\n"
 "Last-Translator: OutlinePay <dev@outlinepay.com>\n"
 "Language-Team: OutlinePay <dev@outlinepay.com>\n"
@@ -36,8 +36,8 @@ msgstr ""
 
 #. Author of the plugin
 #: outlinepay-for-woocommerce.php includes/class-abilities.php:58
-#: includes/class-admin-page.php:94 includes/class-admin-page.php:95
-#: includes/class-admin-page.php:785 includes/class-gateway.php:87
+#: includes/class-admin-page.php:117 includes/class-admin-page.php:118
+#: includes/class-admin-page.php:877 includes/class-gateway.php:91
 #: includes/class-self-check.php:1048
 msgid "OutlinePay"
 msgstr "OutlinePay"
@@ -75,49 +75,49 @@ msgstr ""
 "저장된 OutlinePay 연결 정보(상태, 모드, 결제대행사, 설치 ID, 연결 시작일)와 "
 "마지막 자체 점검 요약을 돌려줍니다. 네트워크 요청은 하지 않습니다."
 
-#: includes/class-admin-page.php:124
+#: includes/class-admin-page.php:147
 msgid "Settings"
 msgstr "설정"
 
-#: includes/class-admin-page.php:250
+#: includes/class-admin-page.php:280
 msgid "OutlinePay is active. Paste your connect code to start taking payments."
 msgstr ""
 "OutlinePay가 활성화되었습니다. 결제를 받으려면 연결 코드를 붙여 넣으십시오."
 
-#: includes/class-admin-page.php:277
+#: includes/class-admin-page.php:281
 msgid "Connect OutlinePay"
 msgstr "OutlinePay 연결"
 
-#: includes/class-admin-page.php:270 includes/class-gateway.php:193
-#: includes/class-site-health.php:193
+#: includes/class-admin-page.php:300 includes/class-gateway.php:249
+#: includes/class-site-health.php:194
 msgid "Open the OutlinePay page"
 msgstr "OutlinePay 페이지 열기"
 
-#: includes/class-admin-page.php:280
+#: includes/class-admin-page.php:310
 msgid "This looks like a copy of your store."
 msgstr "이 사이트는 스토어의 사본으로 보입니다."
 
 #. translators: 1: address the store was connected at, 2: this site's address.
-#: includes/class-admin-page.php:284
+#: includes/class-admin-page.php:314
 #, php-format
 msgid "It was connected at %1$s. This site is %2$s."
 msgstr "연결된 주소는 %1$s입니다. 이 사이트의 주소는 %2$s입니다."
 
-#: includes/class-admin-page.php:289
+#: includes/class-admin-page.php:319
 msgid "OutlinePay is off here, so this copy cannot take real payments."
 msgstr "이 사본에서 실제 결제를 받지 않도록 OutlinePay를 껐습니다."
 
-#: includes/class-admin-page.php:305
+#: includes/class-admin-page.php:335
 msgid "Confirm the move"
 msgstr "이전 확인"
 
 #. translators: %s: this site's address.
-#: includes/class-admin-page.php:309
+#: includes/class-admin-page.php:339
 #, php-format
 msgid "Only confirm if %s is now your real store."
-msgstr "%s가 이제 실제 스토어일 때만 확인하십시오."
+msgstr "%s 주소가 이제 실제 스토어일 때만 확인하십시오."
 
-#: includes/class-admin-page.php:313
+#: includes/class-admin-page.php:343
 msgid ""
 "Payments turn back on at this address. OutlinePay sends payment updates to "
 "this address from now on."
@@ -125,19 +125,19 @@ msgstr ""
 "이 주소에서 결제가 다시 켜집니다. 앞으로 OutlinePay는 결제 소식을 이 주소로 "
 "보냅니다."
 
-#: includes/class-admin-page.php:318
+#: includes/class-admin-page.php:348
 msgid "Yes, my store moved here"
 msgstr "네, 스토어를 이 주소로 옮겼습니다"
 
-#: includes/class-admin-page.php:319
+#: includes/class-admin-page.php:349
 msgid "Cancel"
 msgstr "취소"
 
-#: includes/class-admin-page.php:324 includes/class-admin-page.php:329
+#: includes/class-admin-page.php:354 includes/class-admin-page.php:359
 msgid "Connect this copy separately"
 msgstr "이 사본을 따로 연결"
 
-#: includes/class-admin-page.php:325
+#: includes/class-admin-page.php:355
 msgid ""
 "This removes the copied connection from this site only. Your live store "
 "keeps working. You can then connect this site with its own connect code."
@@ -145,15 +145,15 @@ msgstr ""
 "복사된 연결 정보를 이 사이트에서만 지웁니다. 실제 스토어는 그대로 작동합니"
 "다. 그런 다음 이 사이트를 별도 연결 코드로 연결할 수 있습니다."
 
-#: includes/class-admin-page.php:332 includes/class-admin-page.php:334
+#: includes/class-admin-page.php:362 includes/class-admin-page.php:364
 msgid "I moved my store to this address"
 msgstr "스토어를 이 주소로 옮겼습니다"
 
-#: includes/class-admin-page.php:333
+#: includes/class-admin-page.php:363
 msgid "Choose this if this site is now your real store."
 msgstr "이 사이트가 이제 실제 스토어라면 선택하십시오."
 
-#: includes/class-admin-page.php:550
+#: includes/class-admin-page.php:630
 msgid ""
 "The saved connection can no longer be read. This happens when the site "
 "security keys change. Disconnect, then connect again with a new code."
@@ -161,7 +161,7 @@ msgstr ""
 "저장된 연결 정보를 더 이상 읽을 수 없습니다. 사이트 보안 키가 바뀌면 이런 일"
 "이 생깁니다. 연결을 해제한 뒤 새 코드로 다시 연결하십시오."
 
-#: includes/class-admin-page.php:583
+#: includes/class-admin-page.php:662
 msgid ""
 "OutlinePay no longer accepts this store's connection. Payments are off. Ask "
 "your payment provider for a new connect code, then disconnect and connect "
@@ -170,42 +170,49 @@ msgstr ""
 "OutlinePay가 이 스토어의 연결을 더 이상 받지 않습니다. 결제가 꺼졌습니다. 결"
 "제대행사에 새 연결 코드를 요청한 뒤 연결을 해제하고 다시 연결하십시오."
 
-#: includes/class-admin-page.php:644
+#: includes/class-admin-page.php:731
 msgid "Set up OutlinePay"
 msgstr "OutlinePay 설정"
 
-#: includes/class-admin-page.php:645
+#: includes/class-admin-page.php:732
 msgid ""
 "Payment methods show at checkout when every check needed to take payments "
 "passes."
 msgstr ""
 "결제를 받는 데 필요한 점검을 모두 통과하면 결제 화면에 결제수단이 표시됩니다."
 
-#: includes/class-admin-page.php:654
+#: includes/class-admin-page.php:741
 msgid "Fix all"
 msgstr "모두 해결"
 
-#: includes/class-admin-page.php:659
+#: includes/class-admin-page.php:746
 msgid "Check again"
 msgstr "다시 점검"
 
 #. translators: %d: number of setup checks that have not passed.
-#: includes/class-admin-page.php:696
+#: includes/class-admin-page.php:783
 #, php-format
 msgid "%d check still needs you. Follow the step in its row."
 msgid_plural "%d checks still need you. Follow the step in each row."
 msgstr[0] "확인이 필요한 점검이 %d개 남았습니다. 각 행의 안내를 따르십시오."
 
-#: includes/class-admin-page.php:711
+#: includes/class-admin-page.php:798
 msgid "Setup is complete. Your payment methods now show at checkout."
 msgstr "설정을 마쳤습니다. 이제 결제 화면에 결제수단이 표시됩니다."
 
-#: includes/class-admin-page.php:724
+#. translators: %d: number of recommended checks that fail.
+#: includes/class-admin-page.php:812
+#, php-format
+msgid "The check finished. %d recommended check needs attention."
+msgid_plural "The check finished. %d recommended checks need attention."
+msgstr[0] "점검을 마쳤습니다. 확인이 필요한 권장 점검이 %d개 있습니다."
+
+#: includes/class-admin-page.php:816
 msgid "The check finished. The results are below."
 msgstr "점검을 마쳤습니다. 결과는 아래에 있습니다."
 
 #. translators: %d: number of recommended checks that fail.
-#: includes/class-admin-page.php:750
+#: includes/class-admin-page.php:842
 #, php-format
 msgid ""
 "Setup is complete and your payment methods show at checkout. %d recommended "
@@ -217,11 +224,11 @@ msgstr[0] ""
 "설정을 마쳤으며 결제 화면에 결제수단이 표시됩니다. 확인이 필요한 권장 점검이 "
 "%d개 있습니다."
 
-#: includes/class-admin-page.php:761
+#: includes/class-admin-page.php:853
 msgid "Connect your store"
 msgstr "스토어 연결"
 
-#: includes/class-admin-page.php:762
+#: includes/class-admin-page.php:854
 msgid ""
 "Your payment provider gives you a connect code. Paste it here to start "
 "taking payments."
@@ -229,7 +236,7 @@ msgstr ""
 "결제대행사에서 연결 코드를 받습니다. 여기에 붙여 넣으면 결제를 받을 수 있습니"
 "다."
 
-#: includes/class-admin-page.php:763
+#: includes/class-admin-page.php:855
 msgid ""
 "Connecting sends this store's address, its callback address and its software "
 "versions to OutlinePay."
@@ -237,84 +244,123 @@ msgstr ""
 "연결하면 이 스토어의 주소, 콜백 주소, 소프트웨어 버전이 OutlinePay로 전송됩니"
 "다."
 
-#: includes/class-admin-page.php:767
+#: includes/class-admin-page.php:859
 msgid "Connect code"
 msgstr "연결 코드"
 
-#: includes/class-admin-page.php:771
+#: includes/class-admin-page.php:863
 msgid "Connect"
 msgstr "연결"
 
-#: includes/class-admin-page.php:817
+#: includes/class-admin-page.php:909
 msgid "Connected"
 msgstr "연결됨"
 
-#: includes/class-admin-page.php:818
+#: includes/class-admin-page.php:910
 msgid "Disconnected by OutlinePay"
 msgstr "OutlinePay에서 연결 해제됨"
 
-#: includes/class-admin-page.php:819
+#: includes/class-admin-page.php:911
 msgid "Pending"
 msgstr "대기 중"
 
-#: includes/class-admin-page.php:821
+#: includes/class-admin-page.php:913
 msgid "Connection"
 msgstr "연결"
 
-#: includes/class-admin-page.php:823
+#: includes/class-admin-page.php:915
 msgid "Test mode"
 msgstr "테스트 모드"
 
-#: includes/class-admin-page.php:827
+#: includes/class-admin-page.php:919
 msgid "Status"
 msgstr "상태"
 
-#: includes/class-admin-page.php:828
-msgid "Mode"
-msgstr "모드"
-
-#: includes/class-admin-page.php:828
-msgid "Test. Test payments are not real sales. Do not ship goods."
-msgstr ""
-"테스트. 테스트 결제는 실제 판매가 아닙니다. 상품을 발송하지 마십시오."
-
-#: includes/class-admin-page.php:828
+#: includes/class-admin-page.php:920
 msgid "Live"
 msgstr "라이브"
 
-#: includes/class-admin-page.php:829
+#: includes/class-admin-page.php:920
+msgid "Mode"
+msgstr "모드"
+
+#: includes/class-admin-page.php:920
+msgid "Test. Test payments are not real sales. Do not ship goods."
+msgstr "테스트. 테스트 결제는 실제 판매가 아닙니다. 상품을 발송하지 마십시오."
+
+#: includes/class-admin-page.php:921
 msgid "Payment provider"
 msgstr "결제대행사"
 
-#: includes/class-admin-page.php:831
+#: includes/class-admin-page.php:923
 msgid "Plugin"
 msgstr "플러그인"
 
-#: includes/class-admin-page.php:832
+#: includes/class-admin-page.php:924
 msgid "Installation"
 msgstr "설치 ID"
 
-#: includes/class-admin-page.php:833
-msgid "Refunds"
-msgstr "환불"
-
-#: includes/class-admin-page.php:833
-msgid "On"
-msgstr "켜짐"
-
-#: includes/class-admin-page.php:833
+#: includes/class-admin-page.php:925
 msgid "Off"
 msgstr "꺼짐"
 
-#: includes/class-admin-page.php:835
+#: includes/class-admin-page.php:925
+msgid "On"
+msgstr "켜짐"
+
+#: includes/class-admin-page.php:925
+msgid "Refunds"
+msgstr "환불"
+
+#: includes/class-admin-page.php:927
 msgid "Connected since"
 msgstr "연결 시각"
 
-#: includes/class-admin-page.php:849
+#: includes/class-admin-page.php:946
+msgid "Save changes"
+msgstr "변경 사항 저장"
+
+#: includes/class-admin-page.php:947 includes/class-admin-page.php:1453
+msgid "Changes apply after you save."
+msgstr "저장 후 적용됩니다."
+
+#: includes/class-admin-page.php:957
+msgid "Notifications"
+msgstr "알림"
+
+#. translators: %s: the site admin email address.
+#: includes/class-admin-page.php:962
+#, php-format
+msgid "Email me when a daily check fails (to the site admin address, %s)"
+msgstr "일일 점검이 실패하면 이메일로 알림 받기 (사이트 관리자 주소 %s)"
+
+#: includes/class-admin-page.php:1005 includes/class-admin-page.php:1044
+msgid "No check has run yet."
+msgstr "아직 실행한 점검이 없습니다."
+
+#: includes/class-admin-page.php:1008
+msgid "All checks passed"
+msgstr "모든 점검 통과"
+
+#. translators: %d: number of checks that failed.
+#: includes/class-admin-page.php:1012
+#, php-format
+msgid "%d check needs attention"
+msgid_plural "%d checks need attention"
+msgstr[0] "확인이 필요한 점검 항목 %d건"
+
+#. translators: %s: date and time of the last check.
+#: includes/class-admin-page.php:1019 includes/class-admin-page.php:1100
+#: includes/class-admin-page.php:1122
+#, php-format
+msgid "Last run %s."
+msgstr "마지막 실행: %s"
+
+#: includes/class-admin-page.php:1026 includes/class-admin-page.php:1034
 msgid "Self-check"
 msgstr "자체 점검"
 
-#: includes/class-admin-page.php:850
+#: includes/class-admin-page.php:1037
 msgid ""
 "Checks the connection between this store, OutlinePay and your payment "
 "provider. No shopper or order details are checked or sent."
@@ -322,180 +368,143 @@ msgstr ""
 "이 스토어와 OutlinePay, 결제대행사 사이의 연결을 점검합니다. 구매자 정보와 주"
 "문 정보는 점검하거나 보내지 않습니다."
 
-#: includes/class-admin-page.php:857
-msgid "No check has run yet."
-msgstr "아직 실행한 점검이 없습니다."
-
-#: includes/class-admin-page.php:896
-msgid "Save changes"
-msgstr "변경 사항 저장"
-
-#: includes/class-admin-page.php:907
-msgid "Notifications"
-msgstr "알림"
-
-#. translators: %s: the site admin email address.
-#: includes/class-admin-page.php:912
-#, php-format
-msgid "Email me when a daily check fails (to the site admin address, %s)"
-msgstr "일일 점검이 실패하면 이메일로 알림 받기 (사이트 관리자 주소 %s)"
-
-#: includes/class-admin-page.php:960
-msgid "All checks passed"
-msgstr "모든 점검 통과"
-
-#. translators: %d: number of checks that failed.
-#: includes/class-admin-page.php:964
-#, php-format
-msgid "%d check needs attention"
-msgid_plural "%d checks need attention"
-msgstr[0] "확인이 필요한 점검 항목 %d건"
-
-#: includes/class-admin-page.php:999
+#: includes/class-admin-page.php:1050
 msgid "Run check"
 msgstr "점검 실행"
 
-#: includes/class-admin-page.php:1299
-msgid "Save"
-msgstr "저장"
-
-#: includes/class-admin-page.php:890
+#: includes/class-admin-page.php:1067
 msgid "A check ran less than a minute ago."
 msgstr "1분 이내에 이미 점검을 실행했습니다."
 
-#: includes/class-admin-page.php:906
+#: includes/class-admin-page.php:1083
 msgid "Still stuck?"
-msgstr "아직 해결되지 않았나요?"
+msgstr "아직 해결되지 않았습니까?"
 
 #. translators: %s: payment provider name, such as CookiePay.
-#: includes/class-admin-page.php:909
+#: includes/class-admin-page.php:1086
 #, php-format
 msgid "Contact %s support."
-msgstr "%s 고객지원에 문의하세요."
+msgstr "%s 고객지원에 문의하십시오."
 
-#: includes/class-admin-page.php:910
+#: includes/class-admin-page.php:1087
 msgid "Contact your payment provider."
-msgstr "결제대행사에 문의하세요."
+msgstr "결제대행사에 문의하십시오."
 
-#: includes/class-admin-page.php:916
+#: includes/class-admin-page.php:1093
 msgid "Give them this code:"
-msgstr "문의할 때 이 코드를 알려 주세요:"
+msgstr "문의할 때 이 코드를 알려 주십시오:"
 
-#: includes/class-admin-page.php:918 includes/class-admin-page.php:939
-#: includes/class-admin-page.php:1030 includes/class-order-display.php:312
+#: includes/class-admin-page.php:1095 includes/class-admin-page.php:1116
+#: includes/class-admin-page.php:1207 includes/class-order-display.php:339
+#: includes/class-order-display.php:454
 msgid "Copied"
 msgstr "복사했습니다"
 
-#: includes/class-admin-page.php:918 includes/class-admin-page.php:939
-#: includes/class-admin-page.php:1030 includes/class-order-display.php:312
-msgid "Selected. Press Ctrl+C to copy."
-msgstr "선택했습니다. Ctrl+C를 눌러 복사하세요."
-
-#: includes/class-admin-page.php:918 includes/class-admin-page.php:939
-#: includes/class-order-display.php:312
+#: includes/class-admin-page.php:1095 includes/class-admin-page.php:1116
+#: includes/class-order-display.php:339
 msgid "Copy"
 msgstr "복사"
 
-#. translators: %s: date and time of the last check.
-#: includes/class-admin-page.php:923 includes/class-admin-page.php:945
-#, php-format
-msgid "Last run %s."
-msgstr "마지막 실행: %s"
+#: includes/class-admin-page.php:1095 includes/class-admin-page.php:1116
+#: includes/class-admin-page.php:1207 includes/class-order-display.php:339
+#: includes/class-order-display.php:454
+msgid "Selected. Press Ctrl+C to copy."
+msgstr "선택했습니다. Ctrl+C를 눌러 복사하십시오."
 
-#: includes/class-admin-page.php:937
+#: includes/class-admin-page.php:1114
 msgid "Diagnostic code"
 msgstr "진단 코드"
 
-#: includes/class-admin-page.php:941
+#: includes/class-admin-page.php:1118
 msgid "Send this code to your payment provider if you need help."
-msgstr "도움이 필요하면 이 코드를 결제대행사에 보내 주세요."
+msgstr "도움이 필요하면 이 코드를 결제대행사에 보내 주십시오."
 
 #. translators: %s: date and time of the last check.
-#: includes/class-admin-page.php:945
+#: includes/class-admin-page.php:1122
 #, php-format
 msgid "Last run %s (daily check)."
 msgstr "마지막 실행: %s (일일 점검)"
 
-#: includes/class-admin-page.php:950
+#: includes/class-admin-page.php:1127
 msgid "OutlinePay was not reached, so this code was made on this site."
 msgstr "OutlinePay에 연결되지 않아 이 사이트에서 코드를 만들었습니다."
 
-#: includes/class-admin-page.php:968
+#: includes/class-admin-page.php:1145
 msgid "Needed to take payments"
 msgstr "결제를 받는 데 필요한 점검"
 
-#: includes/class-admin-page.php:969
+#: includes/class-admin-page.php:1146
 msgid "Keeps things running smoothly"
 msgstr "원활한 운영을 위한 권장 점검"
 
-#: includes/class-admin-page.php:990
+#: includes/class-admin-page.php:1167
 msgid "Result"
 msgstr "결과"
 
-#: includes/class-admin-page.php:991
+#: includes/class-admin-page.php:1168
 msgid "Check"
 msgstr "점검 항목"
 
-#: includes/class-admin-page.php:992
+#: includes/class-admin-page.php:1169
 msgid "Who acts next"
 msgstr "조치할 곳"
 
-#: includes/class-admin-page.php:998
+#: includes/class-admin-page.php:1175
 msgid "Pass"
 msgstr "통과"
 
-#: includes/class-admin-page.php:999
+#: includes/class-admin-page.php:1176
 msgid "Fail"
 msgstr "실패"
 
-#: includes/class-admin-page.php:1030
+#: includes/class-admin-page.php:1207
 msgid "Copy code"
 msgstr "코드 복사"
 
 #. translators: %s: currency code such as KRW.
-#: includes/class-admin-page.php:1039
+#: includes/class-admin-page.php:1216
 #, php-format
 msgid "Fix all sets the store currency to %s."
 msgstr "모두 해결을 누르면 스토어 통화를 %s로 설정합니다."
 
-#: includes/class-admin-page.php:1052
+#: includes/class-admin-page.php:1229
 msgid "Use this address"
 msgstr "이 주소 사용"
 
-#: includes/class-admin-page.php:1058
+#: includes/class-admin-page.php:1235
 msgid "Run now"
 msgstr "지금 실행"
 
 #. translators: 1: store currency code such as USD, 2: payment provider name, 3: currency codes the provider takes, such as KRW.
-#: includes/class-admin-page.php:1077
+#: includes/class-admin-page.php:1254
 #, php-format
 msgid "Your store currency is %1$s. %2$s takes payments in %3$s only."
 msgstr "스토어 통화가 %1$s입니다. %2$s에서는 %3$s 결제만 받습니다."
 
-#: includes/class-admin-page.php:1093
+#: includes/class-admin-page.php:1270
 msgid "Prices keep their numbers. Check your product prices after switching."
 msgstr ""
 "가격 숫자는 그대로 유지됩니다. 통화를 바꾼 뒤 상품 가격을 확인하십시오."
 
 #. translators: %s: currency code such as KRW.
-#: includes/class-admin-page.php:1106
+#: includes/class-admin-page.php:1283
 #, php-format
 msgid "Set store currency to %s"
 msgstr "스토어 통화를 %s로 설정"
 
-#: includes/class-admin-page.php:1148
+#: includes/class-admin-page.php:1326
 msgid "Processing"
 msgstr "처리 중"
 
-#: includes/class-admin-page.php:1149
+#: includes/class-admin-page.php:1327
 msgid "On hold"
 msgstr "보류 중"
 
-#: includes/class-admin-page.php:1151
+#: includes/class-admin-page.php:1329
 msgid "Refunds and cancellations"
 msgstr "환불 및 주문 취소"
 
-#: includes/class-admin-page.php:1153
+#: includes/class-admin-page.php:1331
 msgid ""
 "Refund card, international card, bank transfer, KakaoPay and Naver Pay "
 "payments from the order screen with the Refund button. You can refund all of "
@@ -506,7 +515,7 @@ msgstr ""
 "버튼으로 환불합니다. 결제 금액의 전부 또는 일부를 환불할 수 있습니다. 결제수"
 "단별 부분 환불 가능 여부는 결제대행사가 결정합니다."
 
-#: includes/class-admin-page.php:1155
+#: includes/class-admin-page.php:1333
 msgid ""
 "Your payment provider has not turned on refunds for this store. Refund "
 "payments in your payment provider's dashboard. Shoppers cannot cancel paid "
@@ -516,11 +525,11 @@ msgstr ""
 "화면에서 환불하십시오. 환불 기능이 켜지기 전에는 구매자가 결제된 주문을 취소"
 "할 수 없습니다."
 
-#: includes/class-admin-page.php:1161
+#: includes/class-admin-page.php:1341
 msgid "Let shoppers cancel their own paid orders"
 msgstr "구매자가 결제된 자신의 주문을 취소할 수 있도록 허용"
 
-#: includes/class-admin-page.php:1327
+#: includes/class-admin-page.php:1343
 msgid ""
 "Shoppers see Cancel in My Account when the order has one of these statuses "
 "and nothing was refunded yet. Cancelling refunds the full payment "
@@ -533,23 +542,27 @@ msgstr ""
 "소됩니다. 상품을 준비하기 전에 주문 상태를 선택한 상태에서 변경하거나 주문 완"
 "료 전까지 취소를 허용하는 경우가 아니라면 이 설정을 꺼 두십시오."
 
-#: includes/class-admin-page.php:1164
+#: includes/class-admin-page.php:1344
 msgid "Order statuses shoppers can cancel"
 msgstr "구매자가 취소할 수 있는 주문 상태"
 
-#: includes/class-admin-page.php:1181
+#: includes/class-admin-page.php:1351
+msgid "Save"
+msgstr "저장"
+
+#: includes/class-admin-page.php:1364
 msgid "Payment methods"
 msgstr "결제수단"
 
-#: includes/class-admin-page.php:1183
+#: includes/class-admin-page.php:1366
 msgid ""
 "Your payment provider has no methods enabled for this store yet. Reload this "
 "page later."
 msgstr ""
 "결제대행사가 이 스토어에 아직 결제수단을 활성화하지 않았습니다. 나중에 이 페"
-"이지를 새로 고치십시오."
+"이지를 새로고침하십시오."
 
-#: includes/class-admin-page.php:1191
+#: includes/class-admin-page.php:1374
 msgid ""
 "These are the methods your payment provider has enabled for your store. You "
 "can hide any of them. To add a method, ask your payment provider."
@@ -557,19 +570,19 @@ msgstr ""
 "결제대행사가 이 스토어에 활성화한 결제수단입니다. 원하는 수단을 숨길 수 있습"
 "니다. 수단을 추가하려면 결제대행사에 요청하십시오."
 
-#: includes/class-admin-page.php:1195
+#: includes/class-admin-page.php:1380
 msgid "Method"
 msgstr "결제수단"
 
-#: includes/class-admin-page.php:1195 includes/class-gateway.php:177
+#: includes/class-admin-page.php:1380 includes/class-gateway.php:233
 msgid "Show at checkout"
 msgstr "결제 화면에 표시"
 
-#: includes/class-admin-page.php:1202 includes/class-admin-page.php:1261
+#: includes/class-admin-page.php:1388 includes/class-admin-page.php:1452
 msgid "Save methods"
 msgstr "결제수단 저장"
 
-#: includes/class-admin-page.php:1218
+#: includes/class-admin-page.php:1406
 msgid ""
 "These are the methods your payment provider has enabled for your store, "
 "grouped by contract. Tick the methods to show at checkout. Each contract "
@@ -577,31 +590,27 @@ msgid ""
 "pick the one that takes the payments. Switching the gateway hides the other "
 "gateway's methods at checkout. Your ticks are kept."
 msgstr ""
-"결제 대행사가 이 상점에 열어 둔 결제수단을 계약별로 보여줍니다. 결제 페이지"
-"에 표시할 결제수단을 체크하십시오. 각 계약은 하나의 PG를 통해 결제를 처리합니"
+"결제대행사가 이 스토어에 열어 둔 결제수단을 계약별로 보여줍니다. 결제 화면에 "
+"표시할 결제수단을 체크하십시오. 각 계약은 하나의 PG를 통해 결제를 처리합니"
 "다. PG가 둘 이상이면 결제를 처리할 PG를 선택하십시오. PG를 바꾸면 다른 PG의 "
-"결제수단은 결제 페이지에서 숨겨지며, 체크 상태는 유지됩니다."
+"결제수단은 결제 화면에서 숨겨지며, 체크 상태는 유지됩니다."
 
 #. translators: %d: the contract's number at the payment provider.
-#: includes/class-admin-page.php:1228
+#: includes/class-admin-page.php:1418
 #, php-format
 msgid "Contract %d"
 msgstr "계약 %d"
 
-#: includes/class-admin-page.php:1235 includes/class-admin-page.php:1236
-#: includes/class-admin-page.php:1246
+#: includes/class-admin-page.php:1425 includes/class-admin-page.php:1426
+#: includes/class-admin-page.php:1436
 msgid "Payment gateway"
 msgstr "PG"
 
-#: includes/class-admin-page.php:1262
-msgid "Changes apply after you save."
-msgstr "저장 후 적용됩니다."
-
-#: includes/class-admin-page.php:1307 includes/class-admin-page.php:1312
+#: includes/class-admin-page.php:1500 includes/class-admin-page.php:1505
 msgid "Disconnect"
 msgstr "연결 해제"
 
-#: includes/class-admin-page.php:1308
+#: includes/class-admin-page.php:1501
 msgid ""
 "Disconnecting turns off OutlinePay payments in this store. Reconnecting "
 "needs a new connect code from your payment provider."
@@ -609,35 +618,35 @@ msgstr ""
 "연결을 해제하면 이 스토어의 OutlinePay 결제가 꺼집니다. 다시 연결하려면 결제"
 "대행사의 새 연결 코드가 필요합니다."
 
-#: includes/class-admin-page.php:1309
+#: includes/class-admin-page.php:1502
 msgid "Disconnect this store from OutlinePay?"
 msgstr "이 스토어를 OutlinePay에서 연결 해제하시겠습니까?"
 
-#: includes/class-admin-page.php:1337
-msgid "Your store is connected. Finish setup below."
-msgstr "스토어가 연결되었습니다. 아래에서 설정을 마치십시오."
-
-#: includes/class-admin-page.php:1337
+#: includes/class-admin-page.php:1531
 msgid "Your store is connected."
 msgstr "스토어가 연결되었습니다."
 
-#: includes/class-admin-page.php:1475
+#: includes/class-admin-page.php:1531
+msgid "Your store is connected. Finish setup below."
+msgstr "스토어가 연결되었습니다. 아래에서 설정을 마치십시오."
+
+#: includes/class-admin-page.php:1532
 msgid "Your store is disconnected."
 msgstr "스토어 연결이 해제되었습니다."
 
-#: includes/class-admin-page.php:1476
+#: includes/class-admin-page.php:1533
 msgid "Settings saved."
 msgstr "설정을 저장했습니다."
 
-#: includes/class-admin-page.php:1477
+#: includes/class-admin-page.php:1534
 msgid "Payment methods saved."
 msgstr "결제수단을 저장했습니다."
 
-#: includes/class-admin-page.php:1340
+#: includes/class-admin-page.php:1535
 msgid "Enter the connect code from your payment provider."
 msgstr "결제대행사에서 받은 연결 코드를 입력하십시오."
 
-#: includes/class-admin-page.php:1341
+#: includes/class-admin-page.php:1536
 msgid ""
 "This connect code is not valid. It may have expired or already been used. "
 "Ask your payment provider for a new code."
@@ -645,7 +654,7 @@ msgstr ""
 "유효하지 않은 연결 코드입니다. 만료되었거나 이미 사용되었을 수 있습니다. 결제"
 "대행사에 새 코드를 요청하십시오."
 
-#: includes/class-admin-page.php:1342
+#: includes/class-admin-page.php:1537
 msgid ""
 "OutlinePay could not accept this store's address. The store must be "
 "reachable over HTTPS from the internet."
@@ -653,11 +662,11 @@ msgstr ""
 "OutlinePay가 이 스토어의 주소를 받을 수 없습니다. 스토어는 인터넷에서 HTTPS"
 "로 접속할 수 있어야 합니다."
 
-#: includes/class-admin-page.php:1343
+#: includes/class-admin-page.php:1538
 msgid "Too many connect attempts. Wait a minute and try again."
 msgstr "연결 시도가 너무 많습니다. 1분 뒤 다시 시도하십시오."
 
-#: includes/class-admin-page.php:1344
+#: includes/class-admin-page.php:1539
 msgid ""
 "OutlinePay could not be reached. Check that this server can make outgoing "
 "HTTPS requests, then try again."
@@ -665,26 +674,26 @@ msgstr ""
 "OutlinePay에 접속할 수 없습니다. 이 서버가 외부로 HTTPS 요청을 보낼 수 있는"
 "지 확인한 뒤 다시 시도하십시오."
 
-#: includes/class-admin-page.php:1345
+#: includes/class-admin-page.php:1540
 msgid "The store could not be connected. Try again in a moment."
 msgstr "스토어를 연결하지 못했습니다. 잠시 후 다시 시도하십시오."
 
-#: includes/class-admin-page.php:1346
+#: includes/class-admin-page.php:1541
 msgid ""
 "The copied connection is removed from this site. Your live store keeps "
 "working."
 msgstr ""
 "복사된 연결 정보를 이 사이트에서 지웠습니다. 실제 스토어는 그대로 작동합니다."
 
-#: includes/class-admin-page.php:1347
+#: includes/class-admin-page.php:1542
 msgid "This site no longer looks like a copy. Nothing changed."
 msgstr "이 사이트는 더 이상 사본으로 보이지 않습니다. 바뀐 것은 없습니다."
 
-#: includes/class-admin-page.php:1348
+#: includes/class-admin-page.php:1543
 msgid "This address is saved as your store. Payments are back on."
 msgstr "이 주소를 스토어 주소로 저장했습니다. 결제가 다시 켜졌습니다."
 
-#: includes/class-admin-page.php:1349
+#: includes/class-admin-page.php:1544
 msgid ""
 "This address is saved as your store and payments are back on. OutlinePay "
 "could not be told the new address yet. Open this page again later to retry."
@@ -692,19 +701,19 @@ msgstr ""
 "이 주소를 스토어 주소로 저장했고 결제가 다시 켜졌습니다. 아직 OutlinePay에 "
 "새 주소를 알리지 못했습니다. 나중에 이 페이지를 다시 열면 다시 시도합니다."
 
-#: includes/class-admin-page.php:1351
+#: includes/class-admin-page.php:1546
 msgid "Email setting saved."
 msgstr "이메일 설정을 저장했습니다."
 
-#: includes/class-admin-page.php:1352
+#: includes/class-admin-page.php:1547
 msgid "Cancellation setting saved."
 msgstr "주문 취소 설정을 저장했습니다."
 
-#: includes/class-admin-page.php:1353
+#: includes/class-admin-page.php:1548
 msgid "The payment check and the method refresh ran now."
 msgstr "결제 확인과 결제수단 목록 갱신을 지금 실행했습니다."
 
-#: includes/class-admin-page.php:1354
+#: includes/class-admin-page.php:1549
 msgid ""
 "The payment check ran now. The method list could not be refreshed. Try again "
 "in a few minutes."
@@ -712,12 +721,12 @@ msgstr ""
 "결제 확인을 지금 실행했습니다. 결제수단 목록은 갱신하지 못했습니다. 몇 분 뒤"
 "에 다시 시도하십시오."
 
-#: includes/class-admin-page.php:1355
+#: includes/class-admin-page.php:1550
 msgid "The store is not connected. Nothing ran."
 msgstr "스토어가 연결되어 있지 않습니다. 아무것도 실행하지 않았습니다."
 
 #. translators: %s: currency code such as KRW.
-#: includes/class-admin-page.php:1357
+#: includes/class-admin-page.php:1552
 #, php-format
 msgid ""
 "Store currency set to %s. Prices kept their numbers. Check your product "
@@ -726,78 +735,84 @@ msgstr ""
 "스토어 통화를 %s로 설정했습니다. 가격 숫자는 그대로 유지되었습니다. 상품 가격"
 "을 확인하십시오."
 
-#: includes/class-admin-page.php:1358 includes/class-admin-page.php:1359
+#: includes/class-admin-page.php:1553 includes/class-admin-page.php:1554
 msgid "The store is not connected. Nothing changed."
 msgstr "스토어가 연결되어 있지 않습니다. 바뀐 것은 없습니다."
 
-#: includes/class-admin-page.php:1398
+#: includes/class-admin-page.php:1593
 msgid "You do not have permission to change OutlinePay settings."
 msgstr "OutlinePay 설정을 변경할 권한이 없습니다."
 
-#: includes/class-gateway.php:67
+#: includes/class-gateway.php:71
 msgid "Get paid through your preferred local payment providers."
 msgstr "원하는 현지 결제대행사를 통해 결제를 받습니다."
 
 #. translators: %s: payment provider name, such as CookiePay.
-#: includes/class-gateway.php:70
+#: includes/class-gateway.php:74
 #, php-format
 msgid "Connected to %s."
 msgstr "%s에 연결되었습니다."
 
 #. translators: %s: payment method name, such as Credit or debit card.
-#: includes/class-gateway.php:75
+#: includes/class-gateway.php:79
 #, php-format
 msgid "OutlinePay: %s"
 msgstr "OutlinePay: %s"
 
-#: includes/class-gateway.php:91
+#: includes/class-gateway.php:95
 msgid "OutlinePay (not connected)"
 msgstr "OutlinePay (연결되지 않음)"
 
-#: includes/class-gateway.php:92
+#: includes/class-gateway.php:96
 msgid "Connect the store on the OutlinePay page to take payments."
 msgstr "결제를 받으려면 OutlinePay 페이지에서 스토어를 연결하십시오."
 
-#: includes/class-gateway.php:123
+#: includes/class-gateway.php:129
 msgid "You will get a deposit account number after you place your order."
 msgstr "주문을 완료하면 입금할 가상계좌 번호가 발급됩니다."
 
-#: includes/class-gateway.php:125
+#: includes/class-gateway.php:131
 msgid "A secure payment window opens after you place your order."
 msgstr "주문을 완료하면 안전한 결제 창이 열립니다."
 
-#: includes/class-gateway.php:179
+#: includes/class-gateway.php:235
 msgid "Show this method at checkout when your provider has it enabled"
 msgstr "결제대행사가 활성화한 경우 이 결제수단을 결제 화면에 표시"
 
-#: includes/class-gateway.php:228 includes/class-refunds.php:106
+#: includes/class-gateway.php:287 includes/class-refunds.php:106
+#: includes/class-refunds.php:128
 msgid "This order could not be found."
 msgstr "주문을 찾을 수 없습니다."
 
-#: includes/class-gateway.php:232 includes/class-gateway.php:465
+#: includes/class-gateway.php:291 includes/class-gateway.php:558
 msgid "This payment method is not available right now. Choose another method."
 msgstr "지금은 이 결제수단을 사용할 수 없습니다. 다른 결제수단을 선택하십시오."
 
 #. translators: %s: currency codes, such as KRW.
-#: includes/class-gateway.php:236
+#: includes/class-gateway.php:295
 #, php-format
 msgid "This payment method takes %s only."
 msgstr "이 결제수단은 %s 결제만 받습니다."
 
-#: includes/class-gateway.php:241
+#: includes/class-gateway.php:300
 msgid "The order total must be a whole number of won. Contact the store."
 msgstr "주문 금액은 원 단위 정수여야 합니다. 스토어에 문의하십시오."
 
-#: includes/class-gateway.php:275 includes/class-gateway.php:291
-#: includes/class-gateway.php:300 includes/class-gateway.php:469
+#: includes/class-gateway.php:337 includes/class-gateway.php:355
+#: includes/class-gateway.php:362 includes/class-gateway.php:562
 msgid "The payment could not be started. Try again in a moment."
 msgstr "결제를 시작하지 못했습니다. 잠시 후 다시 시도하십시오."
 
-#: includes/class-gateway.php:450
+#: includes/class-gateway.php:368 includes/class-refunds.php:121
+#: includes/class-shopper-cancel.php:275 includes/class-shopper-cancel.php:299
+msgid "This order is being updated. Try again in a moment."
+msgstr "이 주문을 업데이트하는 중입니다. 잠시 후 다시 시도하십시오."
+
+#: includes/class-gateway.php:385 includes/class-gateway.php:543
 msgid "This order cannot be paid right now. Contact the store."
 msgstr "지금은 이 주문을 결제할 수 없습니다. 스토어에 문의하십시오."
 
-#: includes/class-gateway.php:457 includes/class-switch-guard.php:138
+#: includes/class-gateway.php:550 includes/class-switch-guard.php:161
 msgid ""
 "A payment for this order is being reviewed. The store will contact you. Do "
 "not pay again."
@@ -805,87 +820,88 @@ msgstr ""
 "이 주문의 결제를 확인하고 있습니다. 스토어에서 연락드립니다. 다시 결제하지 마"
 "십시오."
 
-#: includes/class-gateway.php:460
+#: includes/class-gateway.php:553
 msgid ""
 "A payment for this order is already being opened. Wait a moment and try "
 "again."
 msgstr "이 주문의 결제가 이미 열리고 있습니다. 잠시 후 다시 시도하십시오."
 
-#: includes/class-launch-page.php:365 includes/class-return-handler.php:262
+#: includes/class-launch-page.php:414 includes/class-return-handler.php:262
 msgid "This payment link is not valid."
 msgstr "유효하지 않은 결제 링크입니다."
 
-#: includes/class-launch-page.php:366 includes/class-launch-page.php:444
+#: includes/class-launch-page.php:415 includes/class-launch-page.php:493
 #: includes/class-return-handler.php:130 includes/class-return-handler.php:263
 msgid "Payment"
 msgstr "결제"
 
-#: includes/class-launch-page.php:429
+#: includes/class-launch-page.php:478
 msgid "Order"
 msgstr "주문"
 
-#: includes/class-launch-page.php:430
+#: includes/class-launch-page.php:479
 msgid "Total"
 msgstr "결제 금액"
 
-#: includes/class-launch-page.php:432
+#: includes/class-launch-page.php:481
 msgid "Payment method"
 msgstr "결제수단"
 
-#: includes/class-launch-page.php:469
+#: includes/class-launch-page.php:518
 msgid "Finish the payment in the window"
 msgstr "결제 창에서 결제를 마치십시오"
 
-#: includes/class-launch-page.php:469
+#: includes/class-launch-page.php:518
 msgid "Opening payment page..."
 msgstr "결제 페이지를 여는 중입니다..."
 
-#: includes/class-launch-page.php:469
+#: includes/class-launch-page.php:518
 msgid "Pay"
 msgstr "결제하기"
 
-#: includes/class-launch-page.php:471 includes/class-launch-page.php:473
+#: includes/class-launch-page.php:520 includes/class-launch-page.php:522
 msgid "Back to the order"
 msgstr "주문으로 돌아가기"
 
-#: includes/class-launch-page.php:472
+#: includes/class-launch-page.php:521
 msgid "A payment window opens. Finish there and this page continues."
 msgstr "결제 창이 열립니다. 결제 창에서 결제를 마치면 다음 단계로 이어집니다."
 
-#: includes/class-launch-page.php:473
+#: includes/class-launch-page.php:522
 msgid "The payment window was closed. Pay again or go back."
 msgstr "결제 창이 닫혔습니다. 다시 결제하거나 이전 단계로 돌아가십시오."
 
-#: includes/class-order-display.php:117 includes/class-order-display.php:195
+#: includes/class-order-display.php:120 includes/class-order-display.php:213
 msgid "View card receipt"
 msgstr "카드 전표 보기"
 
-#: includes/class-order-display.php:171 includes/class-order-display.php:174
-#: includes/class-order-display.php:210 includes/class-order-display.php:320
+#: includes/class-order-display.php:189 includes/class-order-display.php:192
+#: includes/class-order-display.php:228 includes/class-order-display.php:348
+#: includes/class-order-display.php:350
 msgid "Approval number:"
 msgstr "승인번호:"
 
 #. translators: %s: payment provider name, such as CookiePay.
-#: includes/class-order-display.php:310
+#: includes/class-order-display.php:337
 #, php-format
 msgid "%s order number:"
 msgstr "%s 주문번호:"
 
 #. translators: %s: payment provider name, such as CookiePay.
-#: includes/class-order-display.php:316
+#: includes/class-order-display.php:343
 #, php-format
 msgid "To find this payment in the %s admin, search by this order number."
 msgstr "%s 관리자 페이지에서 이 결제를 찾으려면 이 주문번호로 검색하십시오."
 
-#: includes/class-order-display.php:340
-msgid "Test payment: Do not ship goods."
-msgstr "테스트 결제: 상품을 발송하지 마십시오."
-
-#: includes/class-order-display.php:340
+#: includes/class-order-display.php:368 includes/class-order-display.php:396
 msgid "OutlinePay took this payment in test mode. It is not a real sale."
 msgstr "OutlinePay가 테스트 모드로 받은 결제입니다. 실제 판매가 아닙니다."
 
-#: includes/class-order-display.php:345
+#: includes/class-order-display.php:368 includes/class-order-display.php:395
+msgid "Test payment: Do not ship goods."
+msgstr "테스트 결제: 상품을 발송하지 마십시오."
+
+#: includes/class-order-display.php:379
 msgid ""
 "Test payment. This order was paid through the payment provider's test system "
 "and is not a real sale."
@@ -893,12 +909,12 @@ msgstr ""
 "테스트 결제입니다. 이 주문은 결제대행사의 테스트 시스템으로 결제되었으며 실"
 "제 판매가 아닙니다."
 
-#: includes/class-order-display.php:395 includes/class-order-display.php:427
-#: includes/class-order-display.php:434
+#: includes/class-order-display.php:448 includes/class-order-display.php:490
+#: includes/class-order-display.php:497
 msgid "Deposit details"
 msgstr "입금 정보"
 
-#: includes/class-order-display.php:396
+#: includes/class-order-display.php:449
 msgid ""
 "Your order ships after the deposit arrives. Deposit the exact order total to "
 "this account."
@@ -906,23 +922,23 @@ msgstr ""
 "입금이 확인되면 주문이 발송됩니다. 아래 계좌로 주문 금액을 정확히 입금하십시"
 "오."
 
-#: includes/class-order-display.php:398 includes/class-order-display.php:422
-msgid "Bank"
-msgstr "은행"
-
-#: includes/class-order-display.php:399 includes/class-order-display.php:423
+#: includes/class-order-display.php:451 includes/class-order-display.php:486
 msgid "Account number"
 msgstr "계좌번호"
 
-#: includes/class-order-display.php:431
+#: includes/class-order-display.php:454
 msgid "Copy account number"
 msgstr "계좌번호 복사"
 
-#: includes/class-order-display.php:438
+#: includes/class-order-display.php:459 includes/class-order-display.php:485
+msgid "Bank"
+msgstr "은행"
+
+#: includes/class-order-display.php:461
 msgid "Amount"
 msgstr "입금 금액"
 
-#: includes/class-order-display.php:400 includes/class-order-display.php:424
+#: includes/class-order-display.php:463 includes/class-order-display.php:487
 msgid "Deposit by"
 msgstr "입금 기한"
 
@@ -975,7 +991,7 @@ msgid ""
 "number of won. Check the product prices."
 msgstr ""
 "%s(으)로 OutlinePay 결제를 시작하지 못했습니다. 주문 금액이 원 단위 정수가 아"
-"닙니다. 상품 가격을 확인하세요."
+"닙니다. 상품 가격을 확인하십시오."
 
 #. translators: 1: payment method name, 2: OutlinePay error code.
 #: includes/class-order-sync.php:204
@@ -1037,13 +1053,13 @@ msgstr ""
 "리 화면을 이용하십시오."
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:563
+#: includes/class-order-sync.php:569
 #, php-format
 msgid "OutlinePay payment %s is paid."
 msgstr "OutlinePay 결제 %s가 완료되었습니다."
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:575
+#: includes/class-order-sync.php:581
 #, php-format
 msgid ""
 "OutlinePay payment %s was made for this order number from another copy of "
@@ -1054,7 +1070,7 @@ msgstr ""
 "문 번호로 결제되었습니다. 이 주문의 결제가 아닙니다. 발송 전에 확인하십시오."
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:599
+#: includes/class-order-sync.php:605
 #, php-format
 msgid ""
 "OutlinePay payment %s reports paid, but the amount or currency does not "
@@ -1063,24 +1079,24 @@ msgstr ""
 "OutlinePay 결제 %s가 완료로 보고되었지만 금액이나 통화가 이 주문과 다릅니다. "
 "발송 전에 확인하십시오."
 
-#: includes/class-order-sync.php:622
+#: includes/class-order-sync.php:629
 msgid "OutlinePay issued a virtual account. Waiting for the deposit."
 msgstr "OutlinePay가 가상계좌를 발급했습니다. 입금을 기다립니다."
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:638
+#: includes/class-order-sync.php:645
 #, php-format
 msgid "OutlinePay payment %s expired before the deposit arrived."
 msgstr "OutlinePay 결제 %s가 입금 전에 만료되었습니다."
 
 #. translators: 1: OutlinePay payment id, 2: status such as failed or expired.
-#: includes/class-order-sync.php:653
+#: includes/class-order-sync.php:660
 #, php-format
 msgid "OutlinePay payment %1$s is %2$s. The order is waiting for payment."
 msgstr "OutlinePay 결제 %1$s의 상태는 %2$s입니다. 주문은 결제를 기다립니다."
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:670
+#: includes/class-order-sync.php:677
 #, php-format
 msgid ""
 "OutlinePay payment %s needs review: it was paid for a different amount than "
@@ -1090,7 +1106,7 @@ msgstr ""
 "다. OutlinePay에 알림이 갔습니다. 해결될 때까지 발송하지 마십시오."
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:685
+#: includes/class-order-sync.php:692
 #, php-format
 msgid ""
 "OutlinePay payment %s is probably the shopper's real payment for this order. "
@@ -1102,7 +1118,7 @@ msgstr ""
 "확인하십시오. 주문은 보류 상태로 유지됩니다."
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:696
+#: includes/class-order-sync.php:703
 #, php-format
 msgid ""
 "OutlinePay payment %s was paid after this order was already paid. The "
@@ -1114,7 +1130,7 @@ msgstr ""
 "리 화면에서 환불하십시오."
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:723
+#: includes/class-order-sync.php:730
 #, php-format
 msgid ""
 "The shopper chose another payment method for this order, but then paid "
@@ -1123,14 +1139,14 @@ msgstr ""
 "구매자가 이 주문에 다른 결제수단을 선택한 뒤 OutlinePay 결제 %s를 완료했습니"
 "다. 결제수단을 OutlinePay로 되돌렸습니다."
 
-#: includes/class-plugin.php:101
+#: includes/class-plugin.php:97
 msgid ""
 "OutlinePay for WooCommerce needs WooCommerce to be installed and active."
 msgstr ""
 "OutlinePay for WooCommerce를 사용하려면 WooCommerce를 설치하고 활성화해야 합"
 "니다."
 
-#: includes/class-refunds.php:109 includes/class-refunds.php:345
+#: includes/class-refunds.php:109 includes/class-refunds.php:372
 msgid ""
 "This store is not connected to OutlinePay. Refund this payment in your "
 "payment provider's dashboard."
@@ -1142,7 +1158,7 @@ msgstr ""
 msgid "Refund a whole number of won, more than zero."
 msgstr "0보다 큰 원 단위 정수로 환불하십시오."
 
-#: includes/class-refunds.php:117
+#: includes/class-refunds.php:117 includes/class-refunds.php:133
 msgid ""
 "This order has no OutlinePay payment that can be refunded here. Refund it in "
 "your payment provider's dashboard."
@@ -1150,16 +1166,12 @@ msgstr ""
 "이 주문에는 여기에서 환불할 수 있는 OutlinePay 결제가 없습니다. 결제대행사 관"
 "리 화면에서 환불하십시오."
 
-#: includes/class-refunds.php:120 includes/class-shopper-cancel.php:248
-msgid "This order is being updated. Try again in a moment."
-msgstr "이 주문을 업데이트하는 중입니다. 잠시 후 다시 시도하십시오."
-
-#: includes/class-refunds.php:127
+#: includes/class-refunds.php:138
 msgid "The refund could not be started. Reload the order and try again."
 msgstr "환불을 시작하지 못했습니다. 주문을 새로고침한 뒤 다시 시도하십시오."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:138
+#: includes/class-refunds.php:149
 #, php-format
 msgid ""
 "A refund of %1$s is already waiting on this order (refund %2$s). Wait until "
@@ -1168,14 +1180,14 @@ msgstr ""
 "이 주문에는 이미 %1$s 환불이 대기 중입니다(환불 %2$s). 같은 금액을 다시 환불"
 "하기 전에 해당 환불이 승인, 거절 또는 확인될 때까지 기다려 주십시오."
 
-#: includes/class-refunds.php:146
+#: includes/class-refunds.php:157
 msgid ""
 "This refund already went through and is on this order. Reload the page to "
 "see it."
 msgstr ""
 "이 환불은 이미 처리되어 이 주문에 있습니다. 페이지를 새로고침하면 보입니다."
 
-#: includes/class-refunds.php:151
+#: includes/class-refunds.php:173
 msgid ""
 "OutlinePay answered, but the answer could not be read. Check the order notes "
 "in a few minutes before you try again."
@@ -1183,18 +1195,18 @@ msgstr ""
 "OutlinePay가 응답했지만 응답을 읽지 못했습니다. 다시 시도하기 전에 몇 분 뒤 "
 "주문 메모를 확인하십시오."
 
-#: includes/class-refunds.php:167
+#: includes/class-refunds.php:189
 msgid "This refund is already on this order. Reload the order to see it."
 msgstr "이 환불은 이미 이 주문에 있습니다. 주문을 새로고침하면 보입니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:180
+#: includes/class-refunds.php:202
 #, php-format
 msgid "Refunded %1$s through OutlinePay (refund %2$s)."
 msgstr "OutlinePay로 %1$s을 환불했습니다 (환불 %2$s)."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:195
+#: includes/class-refunds.php:221
 #, php-format
 msgid ""
 "The payment provider refused a refund of %1$s (refund %2$s). Nothing was "
@@ -1203,7 +1215,7 @@ msgstr ""
 "결제대행사가 %1$s 환불을 거절했습니다 (환불 %2$s). 환불된 금액은 없습니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:218
+#: includes/class-refunds.php:245
 #, php-format
 msgid ""
 "OutlinePay is confirming a refund of %1$s with the payment provider (refund "
@@ -1212,7 +1224,7 @@ msgstr ""
 "OutlinePay가 결제대행사와 %1$s 환불을 확인하고 있습니다 (환불 %2$s). 확인되"
 "면 이 주문에 추가됩니다."
 
-#: includes/class-refunds.php:223
+#: includes/class-refunds.php:250
 msgid ""
 "OutlinePay is confirming this refund with the payment provider. It will "
 "appear on this order automatically once confirmed."
@@ -1221,13 +1233,13 @@ msgstr ""
 "동으로 표시됩니다."
 
 #. translators: 1: amount such as 5,000 won, 2: why OutlinePay refused, one sentence.
-#: includes/class-refunds.php:283
+#: includes/class-refunds.php:310
 #, php-format
 msgid "Refund of %1$s was refused: %2$s"
 msgstr "%1$s 환불이 거절되었습니다: %2$s"
 
 #. translators: %s: amount such as 5,000 won.
-#: includes/class-refunds.php:308
+#: includes/class-refunds.php:335
 #, php-format
 msgid ""
 "OutlinePay did not answer a refund of %s. It may or may not have gone "
@@ -1242,7 +1254,7 @@ msgstr ""
 "이 주문을 새로고침하십시오. 같은 금액을 다시 환불해도 안전합니다. OutlinePay"
 "는 두 번 환불하지 않습니다."
 
-#: includes/class-refunds.php:322
+#: includes/class-refunds.php:349
 msgid ""
 "OutlinePay did not answer. The refund may or may not have gone through. Wait "
 "a minute and check the order notes. To try again, refund the same amount."
@@ -1251,7 +1263,7 @@ msgstr ""
 "니다. 잠시 기다린 뒤 주문 메모를 확인하십시오. 다시 시도하려면 같은 금액을 환"
 "불하십시오."
 
-#: includes/class-refunds.php:326
+#: includes/class-refunds.php:353
 msgid ""
 "Refunds are paused for this store right now. Try again later, or refund in "
 "your payment provider's dashboard."
@@ -1259,7 +1271,7 @@ msgstr ""
 "지금은 이 스토어의 환불이 일시 중지되어 있습니다. 나중에 다시 시도하거나 결제"
 "대행사 관리 화면에서 환불하십시오."
 
-#: includes/class-refunds.php:328
+#: includes/class-refunds.php:355
 msgid ""
 "OutlinePay cannot refund this payment. Refund it in your payment provider's "
 "dashboard."
@@ -1267,7 +1279,7 @@ msgstr ""
 "OutlinePay는 이 결제를 환불할 수 없습니다. 결제대행사 관리 화면에서 환불하십"
 "시오."
 
-#: includes/class-refunds.php:330
+#: includes/class-refunds.php:357
 msgid ""
 "This payment method cannot be refunded from WooCommerce. Refund it in your "
 "payment provider's dashboard."
@@ -1275,25 +1287,25 @@ msgstr ""
 "이 결제수단은 WooCommerce에서 환불할 수 없습니다. 결제대행사 관리 화면에서 환"
 "불하십시오."
 
-#: includes/class-refunds.php:332
+#: includes/class-refunds.php:359
 msgid ""
 "This payment can only be refunded in full. Refund the full amount instead."
 msgstr "이 결제는 전액만 환불할 수 있습니다. 대신 전액을 환불하십시오."
 
-#: includes/class-refunds.php:334
+#: includes/class-refunds.php:361
 msgid "This is more than what is left to refund."
 msgstr "환불할 수 있는 남은 금액보다 많습니다."
 
-#: includes/class-refunds.php:336
+#: includes/class-refunds.php:363
 msgid ""
 "Today's refund limit for this store is reached. Ask your payment provider."
 msgstr "이 스토어의 오늘 환불 한도에 도달했습니다. 결제대행사에 문의하십시오."
 
-#: includes/class-refunds.php:338
+#: includes/class-refunds.php:365
 msgid "A shopper cancel must refund everything that is left on the payment."
 msgstr "구매자 주문 취소는 결제에 남은 금액 전부를 환불해야 합니다."
 
-#: includes/class-refunds.php:340
+#: includes/class-refunds.php:367
 msgid ""
 "OutlinePay already has a different refund with this refund's number. Reload "
 "the order and check its refunds before you try again."
@@ -1301,7 +1313,7 @@ msgstr ""
 "OutlinePay에 이 환불 번호로 된 다른 환불이 이미 있습니다. 다시 시도하기 전에 "
 "주문을 새로고침하고 환불 내역을 확인하십시오."
 
-#: includes/class-refunds.php:342
+#: includes/class-refunds.php:369
 msgid ""
 "Your payment provider has not turned on refunds for this store. Refund it in "
 "your payment provider's dashboard."
@@ -1309,18 +1321,18 @@ msgstr ""
 "결제대행사가 이 스토어의 환불 기능을 켜지 않았습니다. 결제대행사 관리 화면에"
 "서 환불하십시오."
 
-#: includes/class-refunds.php:347
+#: includes/class-refunds.php:374
 msgid ""
 "OutlinePay does not know this payment. Refund it in your payment provider's "
 "dashboard."
 msgstr ""
 "OutlinePay에 이 결제 기록이 없습니다. 결제대행사 관리 화면에서 환불하십시오."
 
-#: includes/class-refunds.php:349
+#: includes/class-refunds.php:376
 msgid "OutlinePay could not accept this refund. Refund a whole number of won."
 msgstr "OutlinePay가 이 환불을 받을 수 없습니다. 원 단위 정수로 환불하십시오."
 
-#: includes/class-refunds.php:351
+#: includes/class-refunds.php:378
 msgid ""
 "OutlinePay did not accept this refund. Nothing was refunded. Refund it in "
 "your payment provider's dashboard."
@@ -1328,7 +1340,7 @@ msgstr ""
 "OutlinePay가 이 환불을 받지 않았습니다. 환불된 금액은 없습니다. 결제대행사 관"
 "리 화면에서 환불하십시오."
 
-#: includes/class-refunds.php:363
+#: includes/class-refunds.php:390
 msgid ""
 "The payment provider did not accept this amount. Nothing was refunded. If "
 "this was a partial refund, try the full amount instead."
@@ -1336,7 +1348,7 @@ msgstr ""
 "결제대행사가 이 금액을 받지 않았습니다. 환불된 금액은 없습니다. 부분 환불이었"
 "다면 대신 전액으로 시도하십시오."
 
-#: includes/class-refunds.php:366
+#: includes/class-refunds.php:393
 msgid ""
 "The payment provider says this payment was already cancelled. This refund "
 "was not made. If the shopper has the money back, record it on this order "
@@ -1345,11 +1357,11 @@ msgstr ""
 "결제대행사는 이 결제가 이미 취소되었다고 합니다. 이 환불은 이루어지지 않았습"
 "니다. 구매자가 돈을 돌려받았다면 수동 환불 버튼으로 이 주문에 기록하십시오."
 
-#: includes/class-refunds.php:369
+#: includes/class-refunds.php:396
 msgid "This held refund was declined. Nothing was refunded."
 msgstr "보류된 이 환불이 거절되었습니다. 환불된 금액은 없습니다."
 
-#: includes/class-refunds.php:371
+#: includes/class-refunds.php:398
 msgid ""
 "The payment provider refused this refund. Nothing was refunded. Refund it in "
 "your payment provider's dashboard."
@@ -1357,7 +1369,7 @@ msgstr ""
 "결제대행사가 이 환불을 거절했습니다. 환불된 금액은 없습니다. 결제대행사 관리 "
 "화면에서 환불하십시오."
 
-#: includes/class-refunds.php:396
+#: includes/class-refunds.php:407
 msgid ""
 "This refund needs your approval because it came from a server address this "
 "store has not used before. Nothing was refunded yet. We emailed an approval "
@@ -1369,7 +1381,7 @@ msgstr ""
 "크를 보냈습니다. 승인되면 환불이 이 주문에 자동으로 표시됩니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:408
+#: includes/class-refunds.php:419
 #, php-format
 msgid ""
 "A refund of %1$s is waiting for your approval (refund %2$s). It came from a "
@@ -1384,14 +1396,14 @@ msgstr ""
 "거나 거절해 주십시오. 7일 안에 아무도 결정하지 않으면 거절됩니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:401
+#: includes/class-refunds.php:431
 #, php-format
 msgid ""
 "The held refund of %1$s was declined (refund %2$s). Nothing was refunded."
 msgstr "보류된 %1$s 환불이 거절되었습니다(환불 %2$s). 환불된 금액은 없습니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:415
+#: includes/class-refunds.php:445
 #, php-format
 msgid ""
 "The payment provider says this payment was already cancelled. The refund of "
@@ -1401,7 +1413,7 @@ msgstr ""
 "습니다 (환불 %2$s)."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:459
+#: includes/class-refunds.php:489
 #, php-format
 msgid ""
 "The payment provider did not complete the refund of %1$s (refund %2$s). "
@@ -1411,7 +1423,7 @@ msgstr ""
 "니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay payment id.
-#: includes/class-refunds.php:481
+#: includes/class-refunds.php:511
 #, php-format
 msgid ""
 "OutlinePay cancelled the duplicate payment %2$s automatically. %1$s went "
@@ -1421,7 +1433,7 @@ msgstr ""
 "었습니다. 이 주문의 결제는 그대로입니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay payment id.
-#: includes/class-refunds.php:483
+#: includes/class-refunds.php:513
 #, php-format
 msgid ""
 "%1$s of OutlinePay payment %2$s was refunded. That payment did not pay this "
@@ -1431,7 +1443,7 @@ msgstr ""
 "니므로 이 주문에는 환불이 추가되지 않습니다."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:548
+#: includes/class-refunds.php:578
 #, php-format
 msgid ""
 "OutlinePay confirmed a refund of %1$s (refund %2$s), but WooCommerce could "
@@ -1443,36 +1455,36 @@ msgstr ""
 "확인하십시오."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id, 3: reason.
-#: includes/class-refunds.php:577
+#: includes/class-refunds.php:607
 #, php-format
 msgid "OutlinePay confirmed a refund of %1$s (refund %2$s): %3$s."
 msgstr "OutlinePay가 %1$s 환불을 확인했습니다 (환불 %2$s): %3$s."
 
-#: includes/class-refunds.php:986 includes/class-shopper-cancel.php:288
+#: includes/class-refunds.php:1032 includes/class-shopper-cancel.php:333
 msgid "Cancelled by the shopper"
 msgstr "구매자 취소"
 
-#: includes/class-refunds.php:990
+#: includes/class-refunds.php:1036
 msgid "Refunded in the payment provider's dashboard"
 msgstr "결제대행사 관리 화면에서 환불"
 
-#: includes/class-refunds.php:992
+#: includes/class-refunds.php:1038
 msgid "Duplicate payment cancelled automatically"
 msgstr "중복 결제 자동 취소"
 
-#: includes/class-refunds.php:994
+#: includes/class-refunds.php:1040
 msgid "Refund confirmed by the payment provider"
 msgstr "결제대행사가 확인한 환불"
 
 #. translators: %s: amount in Korean won, such as 5,000.
-#: includes/class-refunds.php:1017
+#: includes/class-refunds.php:1063
 #, php-format
 msgid "%s won"
 msgstr "%s원"
 
 #: includes/class-return-handler.php:134
 msgid "Continue to the store"
-msgstr "상점으로 이동"
+msgstr "스토어로 이동"
 
 #: includes/class-return-handler.php:179
 msgid "Your payment was not completed. Try again or choose another method."
@@ -1517,7 +1529,7 @@ msgid "You"
 msgstr "스토어 운영자"
 
 #: includes/class-self-check.php:1046 includes/class-self-check.php:1053
-#: includes/class-self-check.php:1119 includes/class-settings.php:622
+#: includes/class-self-check.php:1119 includes/class-settings.php:638
 msgid "Your payment provider"
 msgstr "결제대행사"
 
@@ -1535,7 +1547,7 @@ msgid ""
 "connect again with a new code from your payment provider."
 msgstr ""
 "저장된 연결 정보가 없거나 더 이상 읽을 수 없습니다. 연결을 해제한 뒤 결제대행"
-"사에서 받은 새 코드로 다시 연결하세요."
+"사에서 받은 새 코드로 다시 연결하십시오."
 
 #: includes/class-self-check.php:1074
 msgid "The store is connected."
@@ -1545,14 +1557,14 @@ msgstr "스토어가 연결되어 있습니다."
 msgid ""
 "This connection was turned off. Ask your payment provider for a new connect "
 "code."
-msgstr "이 연결이 해제되었습니다. 결제대행사에 새 연결 코드를 요청하세요."
+msgstr "이 연결이 해제되었습니다. 결제대행사에 새 연결 코드를 요청하십시오."
 
 #: includes/class-self-check.php:1078
 msgid ""
 "The store is not connected. Connect it with a code from your payment "
 "provider."
 msgstr ""
-"스토어가 연결되어 있지 않습니다. 결제대행사에서 받은 코드로 연결하세요."
+"스토어가 연결되어 있지 않습니다. 결제대행사에서 받은 코드로 연결하십시오."
 
 #. translators: %s: milliseconds, such as 120.
 #: includes/class-self-check.php:1083
@@ -1566,7 +1578,7 @@ msgid ""
 "outgoing HTTPS requests."
 msgstr ""
 "이 사이트에서 OutlinePay에 연결할 수 없습니다. 서버가 외부로 HTTPS 요청을 보"
-"낼 수 있는지 확인하세요."
+"낼 수 있는지 확인하십시오."
 
 #: includes/class-self-check.php:1091
 msgid ""
@@ -1574,11 +1586,11 @@ msgid ""
 "new connect code."
 msgstr ""
 "OutlinePay가 이 스토어의 연결을 거부했습니다. 결제대행사에 새 연결 코드를 요"
-"청하세요."
+"청하십시오."
 
 #: includes/class-self-check.php:1093
 msgid "OutlinePay could not answer the check. Try again in a few minutes."
-msgstr "OutlinePay가 점검에 응답하지 못했습니다. 몇 분 뒤에 다시 시도하세요."
+msgstr "OutlinePay가 점검에 응답하지 못했습니다. 몇 분 뒤에 다시 시도하십시오."
 
 #: includes/class-self-check.php:1096
 msgid "Background payment checks are scheduled."
@@ -1590,7 +1602,7 @@ msgid ""
 "Scheduled Actions and look for failed outlinepay actions."
 msgstr ""
 "백그라운드 결제 확인 작업이 없거나 지연되고 있습니다. WooCommerce > 상태 > 예"
-"약된 작업에서 실패한 outlinepay 작업을 확인하세요."
+"약된 작업에서 실패한 outlinepay 작업을 확인하십시오."
 
 #: includes/class-self-check.php:1100
 msgid "Scheduled tasks are running."
@@ -1602,7 +1614,7 @@ msgid ""
 "your host to run wp-cron.php from a server cron job."
 msgstr ""
 "WP-Cron이 꺼져 있고 지난 2시간 동안 실행된 예약 작업이 없습니다. 호스팅 업체"
-"에 서버 크론으로 wp-cron.php를 실행해 달라고 요청하세요."
+"에 서버 크론으로 wp-cron.php를 실행해 달라고 요청하십시오."
 
 #: includes/class-self-check.php:1104
 msgid ""
@@ -1616,7 +1628,7 @@ msgid ""
 "the OutlinePay page, or ask your payment provider to enable one."
 msgstr ""
 "결제 화면에 표시되는 OutlinePay 결제수단이 없습니다. OutlinePay 페이지의 결제"
-"수단에서 하나 이상 켜거나, 결제대행사에 결제수단 활성화를 요청하세요."
+"수단에서 하나 이상 켜거나, 결제대행사에 결제수단 활성화를 요청하십시오."
 
 #: includes/class-self-check.php:1108
 msgid "The payment method list was not refreshed in the last 2 hours."
@@ -1641,8 +1653,7 @@ msgstr "이 사이트는 스토어를 연결한 주소에 있습니다."
 #: includes/class-self-check.php:1125
 msgid "This site looks like a copy of your store. OutlinePay is off here."
 msgstr ""
-"이 사이트는 스토어의 복사본으로 보입니다. 여기서는 OutlinePay가 꺼져 있습니"
-"다."
+"이 사이트는 스토어의 사본으로 보입니다. 여기서는 OutlinePay가 꺼져 있습니다."
 
 #: includes/class-self-check.php:1128
 msgid "PHP, WordPress and WooCommerce meet this plugin's requirements."
@@ -1668,7 +1679,7 @@ msgid ""
 msgstr ""
 "OutlinePay가 이 스토어의 결제 알림 주소에 연결하지 못했습니다. 사이트가 접속 "
 "가능한지, 방화벽이나 보안 플러그인이 /wp-json/outlinepay/v1/callback을 막고 "
-"있지 않은지 확인하세요."
+"있지 않은지 확인하십시오."
 
 #: includes/class-self-check.php:1133
 msgid ""
@@ -1721,72 +1732,78 @@ msgstr "통과했습니다."
 msgid "Failed."
 msgstr "실패했습니다."
 
-#: includes/class-settings.php:340
+#: includes/class-settings.php:356
 msgid "Default"
 msgstr "기본"
 
-#: includes/class-settings.php:487
+#: includes/class-settings.php:503
 msgid "Credit or debit card"
 msgstr "신용카드"
 
-#: includes/class-settings.php:489
+#: includes/class-settings.php:505
 msgid "International card (KRW)"
 msgstr "해외카드 (원화 결제)"
 
-#: includes/class-settings.php:491
+#: includes/class-settings.php:507
 msgid "Bank transfer"
 msgstr "실시간 계좌이체"
 
-#: includes/class-settings.php:493
+#: includes/class-settings.php:509
 msgid "Virtual account"
 msgstr "가상계좌"
 
-#: includes/class-settings.php:495
+#: includes/class-settings.php:511
 msgid "KakaoPay"
 msgstr "카카오페이"
 
-#: includes/class-settings.php:497
+#: includes/class-settings.php:513
 msgid "Naver Pay"
 msgstr "네이버페이"
 
-#: includes/class-settings.php:499
+#: includes/class-settings.php:515
 msgid "Mobile carrier billing"
 msgstr "휴대폰 결제"
 
-#: includes/class-settings.php:513
+#: includes/class-settings.php:529
 msgid "CookiePay"
 msgstr "쿠키페이"
 
-#: includes/class-shopper-cancel.php:190
+#: includes/class-shopper-cancel.php:213 includes/class-shopper-cancel.php:370
+#: includes/class-shopper-cancel.php:378 includes/class-shopper-cancel.php:392
+msgid "Your cancellation is being confirmed. We will email you."
+msgstr "주문 취소를 확인하고 있습니다. 확인되면 이메일로 알려 드립니다."
+
+#: includes/class-shopper-cancel.php:217
 msgid "Cancellation is not available for this order. Contact the store."
 msgstr "이 주문은 취소할 수 없습니다. 스토어에 문의하십시오."
 
-#: includes/class-shopper-cancel.php:196
+#: includes/class-shopper-cancel.php:223
 msgid "Cancel this order? The full payment goes back to your card or account."
 msgstr ""
 "이 주문을 취소하시겠습니까? 결제 금액 전액이 카드 또는 계좌로 환불됩니다."
 
-#: includes/class-shopper-cancel.php:240
+#: includes/class-shopper-cancel.php:267
 msgid "This order cannot be cancelled online. Contact the store."
 msgstr "이 주문은 온라인으로 취소할 수 없습니다. 스토어에 문의하십시오."
 
-#: includes/class-shopper-cancel.php:242
+#: includes/class-shopper-cancel.php:269
 msgid "This page has expired. Reload it and try again."
 msgstr "이 페이지가 만료되었습니다. 새로고침한 뒤 다시 시도하십시오."
 
-#. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:292
-#, php-format
-msgid "%1$s refunded through OutlinePay (refund %2$s)."
-msgstr "OutlinePay로 %1$s이 환불되었습니다 (환불 %2$s)."
-
-#: includes/class-shopper-cancel.php:297
+#: includes/class-shopper-cancel.php:326 includes/class-shopper-cancel.php:342
+#: includes/class-shopper-cancel.php:365
 msgid ""
 "Your order is cancelled. The full payment goes back to your card or account."
 msgstr "주문이 취소되었습니다. 결제 금액 전액이 카드 또는 계좌로 환불됩니다."
 
+#. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
+#: includes/class-shopper-cancel.php:337
+#, php-format
+msgid "%1$s refunded through OutlinePay (refund %2$s)."
+msgstr "OutlinePay로 %1$s이 환불되었습니다 (환불 %2$s)."
+
 #. translators: %s: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:307
+#: includes/class-shopper-cancel.php:355
 #, php-format
 msgid ""
 "The shopper tried to cancel this order, but the payment provider refused the "
@@ -1795,18 +1812,14 @@ msgstr ""
 "구매자가 이 주문을 취소하려 했지만 결제대행사가 환불을 거절했습니다 (환불 "
 "%s). 환불된 금액은 없습니다. 주문은 그대로입니다."
 
-#: includes/class-shopper-cancel.php:321 includes/class-shopper-cancel.php:335
-msgid "Your cancellation is being confirmed. We will email you."
-msgstr "주문 취소를 확인하고 있습니다. 확인되면 이메일로 알려 드립니다."
-
 #. translators: %s: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:328
+#: includes/class-shopper-cancel.php:385
 #, php-format
 msgid "The refund is being confirmed with the payment provider (refund %s)."
 msgstr "결제대행사와 환불을 확인하고 있습니다 (환불 %s)."
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:351
+#: includes/class-shopper-cancel.php:408
 #, php-format
 msgid ""
 "The shopper asked to cancel this order. The refund of %1$s is waiting for "
@@ -1815,11 +1828,11 @@ msgid ""
 "decline. Do not ship the order until it is decided."
 msgstr ""
 "구매자가 이 주문의 취소를 요청했습니다. %1$s 환불이 승인을 기다리고 있습니다"
-"(환불 %2$s). 결제대행사에 등록된 가맹점 이메일로 승인 링크를 보냈습니다. 해당 "
-"이메일을 열어 승인하거나 거절해 주십시오. 결정되기 전까지 주문을 발송하지 마"
-"십시오."
+"(환불 %2$s). 결제대행사에 등록된 가맹점 이메일로 승인 링크를 보냈습니다. 해"
+"당 이메일을 열어 승인하거나 거절해 주십시오. 결정되기 전까지 주문을 발송하지 "
+"마십시오."
 
-#: includes/class-shopper-cancel.php:353
+#: includes/class-shopper-cancel.php:422
 msgid ""
 "The shopper asked to cancel, but OutlinePay's answer was lost. If the refund "
 "went through, this order will be cancelled automatically. Do not ship it "
@@ -1828,7 +1841,7 @@ msgstr ""
 "구매자가 주문 취소를 요청했지만 OutlinePay의 응답이 전달되지 않았습니다. 환불"
 "이 처리되었다면 이 주문은 자동으로 취소됩니다. 그때까지 발송하지 마십시오."
 
-#: includes/class-shopper-cancel.php:355
+#: includes/class-shopper-cancel.php:424
 msgid "We could not confirm your cancellation yet. We will email you."
 msgstr "아직 주문 취소를 확인하지 못했습니다. 확인되면 이메일로 알려 드립니다."
 
@@ -1836,22 +1849,22 @@ msgstr "아직 주문 취소를 확인하지 못했습니다. 확인되면 이�
 msgid "OutlinePay connection"
 msgstr "OutlinePay 연결"
 
-#: includes/class-site-health.php:150
+#: includes/class-site-health.php:151
 msgid "OutlinePay is connected and its last check passed"
 msgstr "OutlinePay가 연결되어 있고 마지막 점검을 통과했습니다"
 
-#: includes/class-site-health.php:151
+#: includes/class-site-health.php:152
 msgid ""
 "The store is connected to OutlinePay and the last self-check found no "
 "problems."
 msgstr ""
 "스토어가 OutlinePay에 연결되어 있고 마지막 자체 점검에서 문제가 없었습니다."
 
-#: includes/class-site-health.php:154
+#: includes/class-site-health.php:155
 msgid "OutlinePay is not connected"
 msgstr "OutlinePay가 연결되어 있지 않습니다"
 
-#: includes/class-site-health.php:155
+#: includes/class-site-health.php:156
 msgid ""
 "OutlinePay payment methods do not show at checkout until the store is "
 "connected with a code from your payment provider."
@@ -1859,44 +1872,44 @@ msgstr ""
 "결제대행사에서 받은 코드로 스토어를 연결하기 전에는 OutlinePay 결제수단이 결"
 "제 화면에 표시되지 않습니다."
 
-#: includes/class-site-health.php:158
+#: includes/class-site-health.php:159
 msgid "OutlinePay turned off this store's connection"
 msgstr "OutlinePay가 이 스토어의 연결을 해제했습니다"
 
-#: includes/class-site-health.php:159
+#: includes/class-site-health.php:160
 msgid ""
 "OutlinePay payments are off. Ask your payment provider for a new connect "
 "code, then disconnect and connect again."
 msgstr ""
 "OutlinePay 결제가 꺼져 있습니다. 결제대행사에 새 연결 코드를 요청한 뒤, 연결"
-"을 해제하고 다시 연결하세요."
+"을 해제하고 다시 연결하십시오."
 
-#: includes/class-site-health.php:162
+#: includes/class-site-health.php:163
 msgid "OutlinePay has not checked this store in the last day"
 msgstr "지난 하루 동안 OutlinePay 점검이 실행되지 않았습니다"
 
-#: includes/class-site-health.php:163
+#: includes/class-site-health.php:164
 msgid "Run the check on the OutlinePay page."
-msgstr "OutlinePay 페이지에서 점검을 실행하세요."
+msgstr "OutlinePay 페이지에서 점검을 실행하십시오."
 
-#: includes/class-site-health.php:166
+#: includes/class-site-health.php:167
 msgid "OutlinePay found a problem"
 msgstr "OutlinePay 점검에서 문제가 발견되었습니다"
 
-#: includes/class-site-health.php:167
+#: includes/class-site-health.php:168
 msgid "Payments may not work as expected until this is fixed."
 msgstr "이 문제를 해결하기 전까지 결제가 정상적으로 작동하지 않을 수 있습니다."
 
 #. translators: %s: who acts next, such as "You" or "Your payment provider".
-#: includes/class-site-health.php:177
+#: includes/class-site-health.php:178
 #, php-format
 msgid "(Who acts next: %s)"
 msgstr "(조치할 곳: %s)"
 
-#: includes/class-site-health.php:189
+#: includes/class-site-health.php:190
 msgid "Payments"
 msgstr "결제"
 
-#: includes/class-switch-guard.php:140
+#: includes/class-switch-guard.php:163
 msgid "This order is already paid. You do not need to pay again."
 msgstr "이미 결제된 주문입니다. 다시 결제하지 않으셔도 됩니다."

@@ -41,4 +41,7 @@ jobs:
         if: matrix.php == '8.3'
         run: |
           sudo apt-get install -y -q gettext
-          msgfmt --check -o /dev/null languages/outlinepay-for-woocommerce-ko_KR.po
+          msgfmt --check -o /tmp/check.mo languages/outlinepay-for-woocommerce-ko_KR.po
+          cmp -s /tmp/check.mo languages/outlinepay-for-woocommerce-ko_KR.mo
+          test -z "$(msgattrib --untranslated --no-obsolete languages/outlinepay-for-woocommerce-ko_KR.po | grep '^msgid ' | grep -v '^msgid ""$')"
+          test -z "$(msgattrib --fuzzy --no-obsolete languages/outlinepay-for-woocommerce-ko_KR.po | grep '^msgid ' | grep -v '^msgid ""$')"

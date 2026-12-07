@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 9.9
 WC tested up to: 11.2
-Stable tag: 0.7.8
+Stable tag: 0.7.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ The first supported provider is CookiePay.
 Methods your provider can enable:
 
 * Credit card
-* Foreign card (paid in KRW)
+* International card (paid in KRW)
 * Real-time bank transfer
 * Virtual account
 * KakaoPay
@@ -37,7 +37,7 @@ What the plugin does:
 * Puts a virtual account order on hold and shows the bank, account number and deadline on the thank-you page, the shopper's order page and in the order email. The order moves to processing when the deposit arrives.
 * Checks unpaid orders every 15 minutes, so a payment is not missed when the shopper closes the window early.
 * Marks test payments as test payments in order notes, on the order screen, on the shopper's order received page and in the shopper's emails.
-* Refunds from the order screen with WooCommerce's Refund button, once your payment provider turns refunds on for your store. Card, foreign card, bank transfer, KakaoPay and Naver Pay payments can be refunded, in full or in part. Your payment provider decides whether it accepts a partial refund for each payment method.
+* Refunds from the order screen with WooCommerce's Refund button, once your payment provider turns refunds on for your store. Card, international card, bank transfer, KakaoPay and Naver Pay payments can be refunded, in full or in part. Your payment provider decides whether it accepts a partial refund for each payment method.
 * Adds refunds made in your payment provider's dashboard to the order, so WooCommerce shows the same refunded total.
 * Can let shoppers cancel their own paid orders from My Account. Cancelling refunds the full payment and cancels the order. Off until you turn on "Let shoppers cancel their own paid orders".
 * Shows a "View card receipt" link for card payments on the order screen, the thank-you page, the shopper's order page and the completed-order email.
@@ -62,7 +62,7 @@ OutlinePay is operated by Arandu Payments LLC.
 4. Ask your payment provider for a connect code.
 5. Open WooCommerce > OutlinePay, paste the code and click Connect.
 6. The page shows the setup checks. Click Fix all. If a check still fails, follow the line next to it, then click Check again.
-7. When every check passes, choose which methods to show at checkout and click Save methods.
+7. When every check passes, choose which methods to show at checkout and click Save changes.
 
 The plugin sends nothing to OutlinePay until you click Connect.
 
@@ -84,7 +84,7 @@ No. Deactivating stops background checks but keeps the connection. Use the Disco
 
 = How do refunds work? =
 
-When your payment provider has turned refunds on for your store, open the order and use WooCommerce's Refund button. The refund goes to your payment provider through OutlinePay. Card, foreign card, bank transfer, KakaoPay and Naver Pay payments can be refunded, in full or in part. Your payment provider decides whether it accepts a partial refund for each payment method. Your payment provider sets a daily refund limit for your store.
+When your payment provider has turned refunds on for your store, open the order and use WooCommerce's Refund button. The refund goes to your payment provider through OutlinePay. Card, international card, bank transfer, KakaoPay and Naver Pay payments can be refunded, in full or in part. Your payment provider decides whether it accepts a partial refund for each payment method. Your payment provider sets a daily refund limit for your store.
 
 Sometimes the payment provider takes a moment to confirm a refund. WooCommerce then shows a message, and the refund appears on the order by itself once it is confirmed.
 
@@ -120,7 +120,7 @@ What is sent, and when:
 
 * When you click Connect: the connect code, your store address, the address OutlinePay uses to notify your store, and the versions of PHP, WordPress, WooCommerce and this plugin.
 * Once after each plugin update: the same version numbers.
-* When a shopper clicks to pay: the order id, order number, total, currency, chosen method, the address to return the shopper to, and an item name made of your store name and the order number. Also the shopper's billing name, email, phone and address. OutlinePay passes these to your payment provider to open the payment window and does not store them.
+* When a shopper clicks to pay: the order id, order number, total, currency, chosen method, chosen payment gateway (`pg`, when contracts are in use), shopper device type (`mobile` or `desktop`), the address to return the shopper to, and an item name made of your store name and the order number. Also the shopper's billing name, email, phone and address when provided. OutlinePay passes these to your payment provider to open the payment window and does not store them.
 * When the payment provider opens its window with a form, OutlinePay sends that form back to your store. The form can hold the shopper's billing details. Your store keeps it on the order until the shopper returns, or the order is paid, on hold, cancelled or failed, and the shopper's browser posts it to the provider. A form nobody used is removed at the first background check after it expires, and WooCommerce's personal data eraser removes it too. It is never logged.
 * To check a payment: the order id and payment id. This happens when the shopper returns, when OutlinePay notifies your store, every 15 minutes for recent unpaid orders, and before WooCommerce cancels an unpaid order.
 * When you refund an order from the order screen: the payment id, the amount and WooCommerce's refund id. The refund reason stays in WooCommerce.
@@ -147,6 +147,15 @@ CookiePay is the payment provider that takes the payment. The shopper clicks Pay
 CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 
 == Changelog ==
+
+= 0.7.9 =
+* Parses the full `error.details[]` API error payload and omits empty buyer objects on payment creation.
+* Keeps the collapsed WooCommerce Settings > Payments row accurate across setup, hidden methods, and toggling OutlinePay on or off as a whole.
+* Clears temporary payment-launch form data on any non-pending status change, order trash, gateway switch, or expired sweep, and scopes return cleanup to the matching payment.
+* Saves card receipt links before completing orders, shows test-mode warnings in admin emails, My Account order pages, and pending virtual accounts, and uses plain-text formatting without HTML entities in plain-text emails.
+* Shows a clear pending status when a shopper's cancellation is being confirmed and avoids marking HTTP 429 rate-limit replies as unanswered.
+* Uses the raw WordPress home option for staging-copy detection on multilingual stores, syncs `site_url` on store moves, cleans up all scheduled actions with arguments, and checks online self-check freshness in Site Health.
+* Aligns Korean copy to formal polite style (`합니다체`) and verifies compiled translations in CI.
 
 = 0.7.8 =
 * Issued virtual accounts waiting for a deposit are no longer expired early when WooCommerce checks unpaid orders or when a shopper switches payment methods.

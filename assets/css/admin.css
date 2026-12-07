@@ -104,17 +104,8 @@
 	color: #2271b1;
 }
 
-.outlinepay-seg-option input:checked ~ .outlinepay-check,
-.outlinepay-seg-option.is-checked .outlinepay-check {
+.outlinepay-seg-option input:checked ~ .outlinepay-check {
 	display: inline-block;
-}
-
-/* Kept apart from the :has() rule: a browser without :has() drops the whole rule. */
-.outlinepay-seg-option.is-checked {
-	background: #fff;
-	color: #1d2327;
-	font-weight: 600;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
 
 .outlinepay-seg-option:has(input:checked) {
@@ -129,8 +120,19 @@
 	outline-offset: 1px;
 }
 
-/* Focus fallback for browsers without :has(). */
+/* Selected and focus fallbacks for browsers without :has(). */
 @supports not selector(:has(input)) {
+	.outlinepay-seg-option.is-checked .outlinepay-check {
+		display: inline-block;
+	}
+
+	.outlinepay-seg-option.is-checked {
+		background: #fff;
+		color: #1d2327;
+		font-weight: 600;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+	}
+
 	.outlinepay-seg-option:focus-within {
 		outline: 2px solid #2271b1;
 		outline-offset: 1px;
@@ -168,14 +170,16 @@
 	cursor: pointer;
 }
 
-.outlinepay-method.is-checked {
+.outlinepay-method:has(input:checked) {
 	border-color: #2271b1;
 	background: #f3f8fd;
 }
 
-.outlinepay-method:has(input:checked) {
-	border-color: #2271b1;
-	background: #f3f8fd;
+@supports not selector(:has(input)) {
+	.outlinepay-method.is-checked {
+		border-color: #2271b1;
+		background: #f3f8fd;
+	}
 }
 
 .outlinepay-method input[type="checkbox"] {

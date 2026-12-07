@@ -2,16 +2,16 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.7\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.7.9\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
 "Last-Translator: OutlinePay <dev@outlinepay.com>\n"
 "Language-Team: OutlinePay <dev@outlinepay.com>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-06T06:28:00+00:00\n"
+"POT-Creation-Date: 2026-12-07T04:00:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"X-Generator: xgettext\n"
 "X-Domain: outlinepay-for-woocommerce\n"
 
 #. Plugin Name of the plugin
@@ -32,12 +32,9 @@ msgstr ""
 
 #. Author of the plugin
 #: outlinepay-for-woocommerce.php
-#: includes/class-abilities.php:58
-#: includes/class-admin-page.php:94
-#: includes/class-admin-page.php:95
-#: includes/class-admin-page.php:785
-#: includes/class-gateway.php:87
-#: includes/class-self-check.php:1048
+#: includes/class-abilities.php:58 includes/class-admin-page.php:117
+#: includes/class-admin-page.php:118 includes/class-admin-page.php:877
+#: includes/class-gateway.php:91 includes/class-self-check.php:1048
 msgid "OutlinePay"
 msgstr ""
 
@@ -50,7 +47,11 @@ msgid "Run the OutlinePay self-check"
 msgstr ""
 
 #: includes/class-abilities.php:74
-msgid "Checks this store's OutlinePay connection, background jobs, payment methods, currency and versions, and asks OutlinePay to check its side. Returns each check with who acts next when it fails, and a diagnostic code to send to the payment provider. Reads no shopper or order data. At most one run a minute."
+msgid ""
+"Checks this store's OutlinePay connection, background jobs, payment methods, "
+"currency and versions, and asks OutlinePay to check its side. Returns each "
+"check with who acts next when it fails, and a diagnostic code to send to the "
+"payment provider. Reads no shopper or order data. At most one run a minute."
 msgstr ""
 
 #: includes/class-abilities.php:85
@@ -58,802 +59,871 @@ msgid "Get the OutlinePay connection status"
 msgstr ""
 
 #: includes/class-abilities.php:86
-msgid "Returns the saved OutlinePay connection (status, mode, payment provider, installation id, connected since) and a summary of the last self-check. Makes no network call."
+msgid ""
+"Returns the saved OutlinePay connection (status, mode, payment provider, "
+"installation id, connected since) and a summary of the last self-check. "
+"Makes no network call."
 msgstr ""
 
-#: includes/class-admin-page.php:124
+#: includes/class-admin-page.php:147
 msgid "Settings"
 msgstr ""
 
-#: includes/class-admin-page.php:250
+#: includes/class-admin-page.php:280
 msgid "OutlinePay is active. Paste your connect code to start taking payments."
 msgstr ""
 
-#: includes/class-admin-page.php:277
+#: includes/class-admin-page.php:281
 msgid "Connect OutlinePay"
 msgstr ""
 
-#: includes/class-admin-page.php:270
-#: includes/class-gateway.php:193
-#: includes/class-site-health.php:193
+#: includes/class-admin-page.php:300 includes/class-gateway.php:249
+#: includes/class-site-health.php:194
 msgid "Open the OutlinePay page"
 msgstr ""
 
-#: includes/class-admin-page.php:280
+#: includes/class-admin-page.php:310
 msgid "This looks like a copy of your store."
 msgstr ""
 
 #. translators: 1: address the store was connected at, 2: this site's address.
-#: includes/class-admin-page.php:284
+#: includes/class-admin-page.php:314
 #, php-format
 msgid "It was connected at %1$s. This site is %2$s."
 msgstr ""
 
-#: includes/class-admin-page.php:289
+#: includes/class-admin-page.php:319
 msgid "OutlinePay is off here, so this copy cannot take real payments."
 msgstr ""
 
-#: includes/class-admin-page.php:305
+#: includes/class-admin-page.php:335
 msgid "Confirm the move"
 msgstr ""
 
 #. translators: %s: this site's address.
-#: includes/class-admin-page.php:309
+#: includes/class-admin-page.php:339
 #, php-format
 msgid "Only confirm if %s is now your real store."
 msgstr ""
 
-#: includes/class-admin-page.php:313
-msgid "Payments turn back on at this address. OutlinePay sends payment updates to this address from now on."
+#: includes/class-admin-page.php:343
+msgid ""
+"Payments turn back on at this address. OutlinePay sends payment updates to "
+"this address from now on."
 msgstr ""
 
-#: includes/class-admin-page.php:318
+#: includes/class-admin-page.php:348
 msgid "Yes, my store moved here"
 msgstr ""
 
-#: includes/class-admin-page.php:319
+#: includes/class-admin-page.php:349
 msgid "Cancel"
 msgstr ""
 
-#: includes/class-admin-page.php:324
-#: includes/class-admin-page.php:329
+#: includes/class-admin-page.php:354 includes/class-admin-page.php:359
 msgid "Connect this copy separately"
 msgstr ""
 
-#: includes/class-admin-page.php:325
-msgid "This removes the copied connection from this site only. Your live store keeps working. You can then connect this site with its own connect code."
+#: includes/class-admin-page.php:355
+msgid ""
+"This removes the copied connection from this site only. Your live store "
+"keeps working. You can then connect this site with its own connect code."
 msgstr ""
 
-#: includes/class-admin-page.php:332
-#: includes/class-admin-page.php:334
+#: includes/class-admin-page.php:362 includes/class-admin-page.php:364
 msgid "I moved my store to this address"
 msgstr ""
 
-#: includes/class-admin-page.php:333
+#: includes/class-admin-page.php:363
 msgid "Choose this if this site is now your real store."
 msgstr ""
 
-#: includes/class-admin-page.php:550
-msgid "The saved connection can no longer be read. This happens when the site security keys change. Disconnect, then connect again with a new code."
+#: includes/class-admin-page.php:630
+msgid ""
+"The saved connection can no longer be read. This happens when the site "
+"security keys change. Disconnect, then connect again with a new code."
 msgstr ""
 
-#: includes/class-admin-page.php:583
-msgid "OutlinePay no longer accepts this store's connection. Payments are off. Ask your payment provider for a new connect code, then disconnect and connect again."
+#: includes/class-admin-page.php:662
+msgid ""
+"OutlinePay no longer accepts this store's connection. Payments are off. Ask "
+"your payment provider for a new connect code, then disconnect and connect "
+"again."
 msgstr ""
 
-#: includes/class-admin-page.php:644
+#: includes/class-admin-page.php:731
 msgid "Set up OutlinePay"
 msgstr ""
 
-#: includes/class-admin-page.php:645
-msgid "Payment methods show at checkout when every check needed to take payments passes."
+#: includes/class-admin-page.php:732
+msgid ""
+"Payment methods show at checkout when every check needed to take payments "
+"passes."
 msgstr ""
 
-#: includes/class-admin-page.php:654
+#: includes/class-admin-page.php:741
 msgid "Fix all"
 msgstr ""
 
-#: includes/class-admin-page.php:659
+#: includes/class-admin-page.php:746
 msgid "Check again"
 msgstr ""
 
 #. translators: %d: number of setup checks that have not passed.
-#: includes/class-admin-page.php:696
+#: includes/class-admin-page.php:783
 #, php-format
 msgid "%d check still needs you. Follow the step in its row."
 msgid_plural "%d checks still need you. Follow the step in each row."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-admin-page.php:711
+#: includes/class-admin-page.php:798
 msgid "Setup is complete. Your payment methods now show at checkout."
 msgstr ""
 
-#: includes/class-admin-page.php:724
+#. translators: %d: number of recommended checks that fail.
+#: includes/class-admin-page.php:812
+#, php-format
+msgid "The check finished. %d recommended check needs attention."
+msgid_plural "The check finished. %d recommended checks need attention."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-admin-page.php:816
 msgid "The check finished. The results are below."
 msgstr ""
 
 #. translators: %d: number of recommended checks that fail.
-#: includes/class-admin-page.php:750
+#: includes/class-admin-page.php:842
 #, php-format
-msgid "Setup is complete and your payment methods show at checkout. %d recommended check needs attention."
-msgid_plural "Setup is complete and your payment methods show at checkout. %d recommended checks need attention."
+msgid ""
+"Setup is complete and your payment methods show at checkout. %d recommended "
+"check needs attention."
+msgid_plural ""
+"Setup is complete and your payment methods show at checkout. %d recommended "
+"checks need attention."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-admin-page.php:761
+#: includes/class-admin-page.php:853
 msgid "Connect your store"
 msgstr ""
 
-#: includes/class-admin-page.php:762
-msgid "Your payment provider gives you a connect code. Paste it here to start taking payments."
+#: includes/class-admin-page.php:854
+msgid ""
+"Your payment provider gives you a connect code. Paste it here to start "
+"taking payments."
 msgstr ""
 
-#: includes/class-admin-page.php:763
-msgid "Connecting sends this store's address, its callback address and its software versions to OutlinePay."
+#: includes/class-admin-page.php:855
+msgid ""
+"Connecting sends this store's address, its callback address and its software "
+"versions to OutlinePay."
 msgstr ""
 
-#: includes/class-admin-page.php:767
+#: includes/class-admin-page.php:859
 msgid "Connect code"
 msgstr ""
 
-#: includes/class-admin-page.php:771
+#: includes/class-admin-page.php:863
 msgid "Connect"
 msgstr ""
 
-#: includes/class-admin-page.php:817
+#: includes/class-admin-page.php:909
 msgid "Connected"
 msgstr ""
 
-#: includes/class-admin-page.php:818
+#: includes/class-admin-page.php:910
 msgid "Disconnected by OutlinePay"
 msgstr ""
 
-#: includes/class-admin-page.php:819
+#: includes/class-admin-page.php:911
 msgid "Pending"
 msgstr ""
 
-#: includes/class-admin-page.php:821
+#: includes/class-admin-page.php:913
 msgid "Connection"
 msgstr ""
 
-#: includes/class-admin-page.php:823
+#: includes/class-admin-page.php:915
 msgid "Test mode"
 msgstr ""
 
-#: includes/class-admin-page.php:827
+#: includes/class-admin-page.php:919
 msgid "Status"
 msgstr ""
 
-#: includes/class-admin-page.php:828
-msgid "Mode"
-msgstr ""
-
-#: includes/class-admin-page.php:828
-msgid "Test. Test payments are not real sales. Do not ship goods."
-msgstr ""
-
-#: includes/class-admin-page.php:828
+#: includes/class-admin-page.php:920
 msgid "Live"
 msgstr ""
 
-#: includes/class-admin-page.php:829
+#: includes/class-admin-page.php:920
+msgid "Mode"
+msgstr ""
+
+#: includes/class-admin-page.php:920
+msgid "Test. Test payments are not real sales. Do not ship goods."
+msgstr ""
+
+#: includes/class-admin-page.php:921
 msgid "Payment provider"
 msgstr ""
 
-#: includes/class-admin-page.php:831
+#: includes/class-admin-page.php:923
 msgid "Plugin"
 msgstr ""
 
-#: includes/class-admin-page.php:832
+#: includes/class-admin-page.php:924
 msgid "Installation"
 msgstr ""
 
-#: includes/class-admin-page.php:833
-msgid "Refunds"
-msgstr ""
-
-#: includes/class-admin-page.php:833
-msgid "On"
-msgstr ""
-
-#: includes/class-admin-page.php:833
+#: includes/class-admin-page.php:925
 msgid "Off"
 msgstr ""
 
-#: includes/class-admin-page.php:835
+#: includes/class-admin-page.php:925
+msgid "On"
+msgstr ""
+
+#: includes/class-admin-page.php:925
+msgid "Refunds"
+msgstr ""
+
+#: includes/class-admin-page.php:927
 msgid "Connected since"
 msgstr ""
 
-#: includes/class-admin-page.php:849
-msgid "Self-check"
-msgstr ""
-
-#: includes/class-admin-page.php:850
-msgid "Checks the connection between this store, OutlinePay and your payment provider. No shopper or order details are checked or sent."
-msgstr ""
-
-#: includes/class-admin-page.php:857
-msgid "No check has run yet."
-msgstr ""
-
-#: includes/class-admin-page.php:896
+#: includes/class-admin-page.php:946
 msgid "Save changes"
 msgstr ""
 
-#: includes/class-admin-page.php:907
+#: includes/class-admin-page.php:947 includes/class-admin-page.php:1453
+msgid "Changes apply after you save."
+msgstr ""
+
+#: includes/class-admin-page.php:957
 msgid "Notifications"
 msgstr ""
 
 #. translators: %s: the site admin email address.
-#: includes/class-admin-page.php:912
+#: includes/class-admin-page.php:962
 #, php-format
 msgid "Email me when a daily check fails (to the site admin address, %s)"
 msgstr ""
 
-#: includes/class-admin-page.php:960
+#: includes/class-admin-page.php:1005 includes/class-admin-page.php:1044
+msgid "No check has run yet."
+msgstr ""
+
+#: includes/class-admin-page.php:1008
 msgid "All checks passed"
 msgstr ""
 
 #. translators: %d: number of checks that failed.
-#: includes/class-admin-page.php:964
+#: includes/class-admin-page.php:1012
 #, php-format
 msgid "%d check needs attention"
 msgid_plural "%d checks need attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-admin-page.php:999
-msgid "Run check"
-msgstr ""
-
-#: includes/class-admin-page.php:1299
-msgid "Save"
-msgstr ""
-
-#: includes/class-admin-page.php:890
-msgid "A check ran less than a minute ago."
-msgstr ""
-
-#: includes/class-admin-page.php:906
-msgid "Still stuck?"
-msgstr ""
-
-#. translators: %s: payment provider name, such as CookiePay.
-#: includes/class-admin-page.php:909
-#, php-format
-msgid "Contact %s support."
-msgstr ""
-
-#: includes/class-admin-page.php:910
-msgid "Contact your payment provider."
-msgstr ""
-
-#: includes/class-admin-page.php:916
-msgid "Give them this code:"
-msgstr ""
-
-#: includes/class-admin-page.php:918
-#: includes/class-admin-page.php:939
-#: includes/class-admin-page.php:1030
-#: includes/class-order-display.php:312
-msgid "Copied"
-msgstr ""
-
-#: includes/class-admin-page.php:918
-#: includes/class-admin-page.php:939
-#: includes/class-admin-page.php:1030
-#: includes/class-order-display.php:312
-msgid "Selected. Press Ctrl+C to copy."
-msgstr ""
-
-#: includes/class-admin-page.php:918
-#: includes/class-admin-page.php:939
-#: includes/class-order-display.php:312
-msgid "Copy"
-msgstr ""
-
 #. translators: %s: date and time of the last check.
-#: includes/class-admin-page.php:923
-#: includes/class-admin-page.php:945
+#: includes/class-admin-page.php:1019 includes/class-admin-page.php:1100
+#: includes/class-admin-page.php:1122
 #, php-format
 msgid "Last run %s."
 msgstr ""
 
-#: includes/class-admin-page.php:937
+#: includes/class-admin-page.php:1026 includes/class-admin-page.php:1034
+msgid "Self-check"
+msgstr ""
+
+#: includes/class-admin-page.php:1037
+msgid ""
+"Checks the connection between this store, OutlinePay and your payment "
+"provider. No shopper or order details are checked or sent."
+msgstr ""
+
+#: includes/class-admin-page.php:1050
+msgid "Run check"
+msgstr ""
+
+#: includes/class-admin-page.php:1067
+msgid "A check ran less than a minute ago."
+msgstr ""
+
+#: includes/class-admin-page.php:1083
+msgid "Still stuck?"
+msgstr ""
+
+#. translators: %s: payment provider name, such as CookiePay.
+#: includes/class-admin-page.php:1086
+#, php-format
+msgid "Contact %s support."
+msgstr ""
+
+#: includes/class-admin-page.php:1087
+msgid "Contact your payment provider."
+msgstr ""
+
+#: includes/class-admin-page.php:1093
+msgid "Give them this code:"
+msgstr ""
+
+#: includes/class-admin-page.php:1095 includes/class-admin-page.php:1116
+#: includes/class-admin-page.php:1207 includes/class-order-display.php:339
+#: includes/class-order-display.php:454
+msgid "Copied"
+msgstr ""
+
+#: includes/class-admin-page.php:1095 includes/class-admin-page.php:1116
+#: includes/class-order-display.php:339
+msgid "Copy"
+msgstr ""
+
+#: includes/class-admin-page.php:1095 includes/class-admin-page.php:1116
+#: includes/class-admin-page.php:1207 includes/class-order-display.php:339
+#: includes/class-order-display.php:454
+msgid "Selected. Press Ctrl+C to copy."
+msgstr ""
+
+#: includes/class-admin-page.php:1114
 msgid "Diagnostic code"
 msgstr ""
 
-#: includes/class-admin-page.php:941
+#: includes/class-admin-page.php:1118
 msgid "Send this code to your payment provider if you need help."
 msgstr ""
 
 #. translators: %s: date and time of the last check.
-#: includes/class-admin-page.php:945
+#: includes/class-admin-page.php:1122
 #, php-format
 msgid "Last run %s (daily check)."
 msgstr ""
 
-#: includes/class-admin-page.php:950
+#: includes/class-admin-page.php:1127
 msgid "OutlinePay was not reached, so this code was made on this site."
 msgstr ""
 
-#: includes/class-admin-page.php:968
+#: includes/class-admin-page.php:1145
 msgid "Needed to take payments"
 msgstr ""
 
-#: includes/class-admin-page.php:969
+#: includes/class-admin-page.php:1146
 msgid "Keeps things running smoothly"
 msgstr ""
 
-#: includes/class-admin-page.php:990
+#: includes/class-admin-page.php:1167
 msgid "Result"
 msgstr ""
 
-#: includes/class-admin-page.php:991
+#: includes/class-admin-page.php:1168
 msgid "Check"
 msgstr ""
 
-#: includes/class-admin-page.php:992
+#: includes/class-admin-page.php:1169
 msgid "Who acts next"
 msgstr ""
 
-#: includes/class-admin-page.php:998
+#: includes/class-admin-page.php:1175
 msgid "Pass"
 msgstr ""
 
-#: includes/class-admin-page.php:999
+#: includes/class-admin-page.php:1176
 msgid "Fail"
 msgstr ""
 
-#: includes/class-admin-page.php:1030
+#: includes/class-admin-page.php:1207
 msgid "Copy code"
 msgstr ""
 
 #. translators: %s: currency code such as KRW.
-#: includes/class-admin-page.php:1039
+#: includes/class-admin-page.php:1216
 #, php-format
 msgid "Fix all sets the store currency to %s."
 msgstr ""
 
-#: includes/class-admin-page.php:1052
+#: includes/class-admin-page.php:1229
 msgid "Use this address"
 msgstr ""
 
-#: includes/class-admin-page.php:1058
+#: includes/class-admin-page.php:1235
 msgid "Run now"
 msgstr ""
 
 #. translators: 1: store currency code such as USD, 2: payment provider name, 3: currency codes the provider takes, such as KRW.
-#: includes/class-admin-page.php:1077
+#: includes/class-admin-page.php:1254
 #, php-format
 msgid "Your store currency is %1$s. %2$s takes payments in %3$s only."
 msgstr ""
 
-#: includes/class-admin-page.php:1093
+#: includes/class-admin-page.php:1270
 msgid "Prices keep their numbers. Check your product prices after switching."
 msgstr ""
 
 #. translators: %s: currency code such as KRW.
-#: includes/class-admin-page.php:1106
+#: includes/class-admin-page.php:1283
 #, php-format
 msgid "Set store currency to %s"
 msgstr ""
 
-#: includes/class-admin-page.php:1148
+#: includes/class-admin-page.php:1326
 msgid "Processing"
 msgstr ""
 
-#: includes/class-admin-page.php:1149
+#: includes/class-admin-page.php:1327
 msgid "On hold"
 msgstr ""
 
-#: includes/class-admin-page.php:1151
+#: includes/class-admin-page.php:1329
 msgid "Refunds and cancellations"
 msgstr ""
 
-#: includes/class-admin-page.php:1153
-msgid "Refund card, international card, bank transfer, KakaoPay and Naver Pay payments from the order screen with the Refund button. You can refund all of a payment or part of it. Your payment provider decides whether it accepts a partial refund for each payment method."
+#: includes/class-admin-page.php:1331
+msgid ""
+"Refund card, international card, bank transfer, KakaoPay and Naver Pay "
+"payments from the order screen with the Refund button. You can refund all of "
+"a payment or part of it. Your payment provider decides whether it accepts a "
+"partial refund for each payment method."
 msgstr ""
 
-#: includes/class-admin-page.php:1155
-msgid "Your payment provider has not turned on refunds for this store. Refund payments in your payment provider's dashboard. Shoppers cannot cancel paid orders until refunds are on."
+#: includes/class-admin-page.php:1333
+msgid ""
+"Your payment provider has not turned on refunds for this store. Refund "
+"payments in your payment provider's dashboard. Shoppers cannot cancel paid "
+"orders until refunds are on."
 msgstr ""
 
-#: includes/class-admin-page.php:1161
+#: includes/class-admin-page.php:1341
 msgid "Let shoppers cancel their own paid orders"
 msgstr ""
 
-#: includes/class-admin-page.php:1327
-msgid "Shoppers see Cancel in My Account when the order has one of these statuses and nothing was refunded yet. Cancelling refunds the full payment immediately without your approval and cancels the order. Leave this off unless you move orders out of the checked statuses before preparing them, or accept cancellations until orders are completed."
+#: includes/class-admin-page.php:1343
+msgid ""
+"Shoppers see Cancel in My Account when the order has one of these statuses "
+"and nothing was refunded yet. Cancelling refunds the full payment "
+"immediately without your approval and cancels the order. Leave this off "
+"unless you move orders out of the checked statuses before preparing them, or "
+"accept cancellations until orders are completed."
 msgstr ""
 
-#: includes/class-admin-page.php:1164
+#: includes/class-admin-page.php:1344
 msgid "Order statuses shoppers can cancel"
 msgstr ""
 
-#: includes/class-admin-page.php:1181
+#: includes/class-admin-page.php:1351
+msgid "Save"
+msgstr ""
+
+#: includes/class-admin-page.php:1364
 msgid "Payment methods"
 msgstr ""
 
-#: includes/class-admin-page.php:1183
-msgid "Your payment provider has no methods enabled for this store yet. Reload this page later."
+#: includes/class-admin-page.php:1366
+msgid ""
+"Your payment provider has no methods enabled for this store yet. Reload this "
+"page later."
 msgstr ""
 
-#: includes/class-admin-page.php:1191
-msgid "These are the methods your payment provider has enabled for your store. You can hide any of them. To add a method, ask your payment provider."
+#: includes/class-admin-page.php:1374
+msgid ""
+"These are the methods your payment provider has enabled for your store. You "
+"can hide any of them. To add a method, ask your payment provider."
 msgstr ""
 
-#: includes/class-admin-page.php:1195
+#: includes/class-admin-page.php:1380
 msgid "Method"
 msgstr ""
 
-#: includes/class-admin-page.php:1195
-#: includes/class-gateway.php:177
+#: includes/class-admin-page.php:1380 includes/class-gateway.php:233
 msgid "Show at checkout"
 msgstr ""
 
-#: includes/class-admin-page.php:1202
-#: includes/class-admin-page.php:1261
+#: includes/class-admin-page.php:1388 includes/class-admin-page.php:1452
 msgid "Save methods"
 msgstr ""
 
-#: includes/class-admin-page.php:1218
-msgid "These are the methods your payment provider has enabled for your store, grouped by contract. Tick the methods to show at checkout. Each contract takes payments through one payment gateway. Where you have more than one, pick the one that takes the payments. Switching the gateway hides the other gateway's methods at checkout. Your ticks are kept."
+#: includes/class-admin-page.php:1406
+msgid ""
+"These are the methods your payment provider has enabled for your store, "
+"grouped by contract. Tick the methods to show at checkout. Each contract "
+"takes payments through one payment gateway. Where you have more than one, "
+"pick the one that takes the payments. Switching the gateway hides the other "
+"gateway's methods at checkout. Your ticks are kept."
 msgstr ""
 
 #. translators: %d: the contract's number at the payment provider.
-#: includes/class-admin-page.php:1228
+#: includes/class-admin-page.php:1418
 #, php-format
 msgid "Contract %d"
 msgstr ""
 
-#: includes/class-admin-page.php:1235
-#: includes/class-admin-page.php:1236
-#: includes/class-admin-page.php:1246
+#: includes/class-admin-page.php:1425 includes/class-admin-page.php:1426
+#: includes/class-admin-page.php:1436
 msgid "Payment gateway"
 msgstr ""
 
-#: includes/class-admin-page.php:1262
-msgid "Changes apply after you save."
-msgstr ""
-
-#: includes/class-admin-page.php:1307
-#: includes/class-admin-page.php:1312
+#: includes/class-admin-page.php:1500 includes/class-admin-page.php:1505
 msgid "Disconnect"
 msgstr ""
 
-#: includes/class-admin-page.php:1308
-msgid "Disconnecting turns off OutlinePay payments in this store. Reconnecting needs a new connect code from your payment provider."
+#: includes/class-admin-page.php:1501
+msgid ""
+"Disconnecting turns off OutlinePay payments in this store. Reconnecting "
+"needs a new connect code from your payment provider."
 msgstr ""
 
-#: includes/class-admin-page.php:1309
+#: includes/class-admin-page.php:1502
 msgid "Disconnect this store from OutlinePay?"
 msgstr ""
 
-#: includes/class-admin-page.php:1337
-msgid "Your store is connected. Finish setup below."
-msgstr ""
-
-#: includes/class-admin-page.php:1337
+#: includes/class-admin-page.php:1531
 msgid "Your store is connected."
 msgstr ""
 
-#: includes/class-admin-page.php:1475
+#: includes/class-admin-page.php:1531
+msgid "Your store is connected. Finish setup below."
+msgstr ""
+
+#: includes/class-admin-page.php:1532
 msgid "Your store is disconnected."
 msgstr ""
 
-#: includes/class-admin-page.php:1476
+#: includes/class-admin-page.php:1533
 msgid "Settings saved."
 msgstr ""
 
-#: includes/class-admin-page.php:1477
+#: includes/class-admin-page.php:1534
 msgid "Payment methods saved."
 msgstr ""
 
-#: includes/class-admin-page.php:1340
+#: includes/class-admin-page.php:1535
 msgid "Enter the connect code from your payment provider."
 msgstr ""
 
-#: includes/class-admin-page.php:1341
-msgid "This connect code is not valid. It may have expired or already been used. Ask your payment provider for a new code."
+#: includes/class-admin-page.php:1536
+msgid ""
+"This connect code is not valid. It may have expired or already been used. "
+"Ask your payment provider for a new code."
 msgstr ""
 
-#: includes/class-admin-page.php:1342
-msgid "OutlinePay could not accept this store's address. The store must be reachable over HTTPS from the internet."
+#: includes/class-admin-page.php:1537
+msgid ""
+"OutlinePay could not accept this store's address. The store must be "
+"reachable over HTTPS from the internet."
 msgstr ""
 
-#: includes/class-admin-page.php:1343
+#: includes/class-admin-page.php:1538
 msgid "Too many connect attempts. Wait a minute and try again."
 msgstr ""
 
-#: includes/class-admin-page.php:1344
-msgid "OutlinePay could not be reached. Check that this server can make outgoing HTTPS requests, then try again."
+#: includes/class-admin-page.php:1539
+msgid ""
+"OutlinePay could not be reached. Check that this server can make outgoing "
+"HTTPS requests, then try again."
 msgstr ""
 
-#: includes/class-admin-page.php:1345
+#: includes/class-admin-page.php:1540
 msgid "The store could not be connected. Try again in a moment."
 msgstr ""
 
-#: includes/class-admin-page.php:1346
-msgid "The copied connection is removed from this site. Your live store keeps working."
+#: includes/class-admin-page.php:1541
+msgid ""
+"The copied connection is removed from this site. Your live store keeps "
+"working."
 msgstr ""
 
-#: includes/class-admin-page.php:1347
+#: includes/class-admin-page.php:1542
 msgid "This site no longer looks like a copy. Nothing changed."
 msgstr ""
 
-#: includes/class-admin-page.php:1348
+#: includes/class-admin-page.php:1543
 msgid "This address is saved as your store. Payments are back on."
 msgstr ""
 
-#: includes/class-admin-page.php:1349
-msgid "This address is saved as your store and payments are back on. OutlinePay could not be told the new address yet. Open this page again later to retry."
+#: includes/class-admin-page.php:1544
+msgid ""
+"This address is saved as your store and payments are back on. OutlinePay "
+"could not be told the new address yet. Open this page again later to retry."
 msgstr ""
 
-#: includes/class-admin-page.php:1351
+#: includes/class-admin-page.php:1546
 msgid "Email setting saved."
 msgstr ""
 
-#: includes/class-admin-page.php:1352
+#: includes/class-admin-page.php:1547
 msgid "Cancellation setting saved."
 msgstr ""
 
-#: includes/class-admin-page.php:1353
+#: includes/class-admin-page.php:1548
 msgid "The payment check and the method refresh ran now."
 msgstr ""
 
-#: includes/class-admin-page.php:1354
-msgid "The payment check ran now. The method list could not be refreshed. Try again in a few minutes."
+#: includes/class-admin-page.php:1549
+msgid ""
+"The payment check ran now. The method list could not be refreshed. Try again "
+"in a few minutes."
 msgstr ""
 
-#: includes/class-admin-page.php:1355
+#: includes/class-admin-page.php:1550
 msgid "The store is not connected. Nothing ran."
 msgstr ""
 
 #. translators: %s: currency code such as KRW.
-#: includes/class-admin-page.php:1357
+#: includes/class-admin-page.php:1552
 #, php-format
-msgid "Store currency set to %s. Prices kept their numbers. Check your product prices."
+msgid ""
+"Store currency set to %s. Prices kept their numbers. Check your product "
+"prices."
 msgstr ""
 
-#: includes/class-admin-page.php:1358
-#: includes/class-admin-page.php:1359
+#: includes/class-admin-page.php:1553 includes/class-admin-page.php:1554
 msgid "The store is not connected. Nothing changed."
 msgstr ""
 
-#: includes/class-admin-page.php:1398
+#: includes/class-admin-page.php:1593
 msgid "You do not have permission to change OutlinePay settings."
 msgstr ""
 
-#: includes/class-gateway.php:67
+#: includes/class-gateway.php:71
 msgid "Get paid through your preferred local payment providers."
 msgstr ""
 
 #. translators: %s: payment provider name, such as CookiePay.
-#: includes/class-gateway.php:70
+#: includes/class-gateway.php:74
 #, php-format
 msgid "Connected to %s."
 msgstr ""
 
 #. translators: %s: payment method name, such as Credit or debit card.
-#: includes/class-gateway.php:75
+#: includes/class-gateway.php:79
 #, php-format
 msgid "OutlinePay: %s"
 msgstr ""
 
-#: includes/class-gateway.php:91
+#: includes/class-gateway.php:95
 msgid "OutlinePay (not connected)"
 msgstr ""
 
-#: includes/class-gateway.php:92
+#: includes/class-gateway.php:96
 msgid "Connect the store on the OutlinePay page to take payments."
 msgstr ""
 
-#: includes/class-gateway.php:123
+#: includes/class-gateway.php:129
 msgid "You will get a deposit account number after you place your order."
 msgstr ""
 
-#: includes/class-gateway.php:125
+#: includes/class-gateway.php:131
 msgid "A secure payment window opens after you place your order."
 msgstr ""
 
-#: includes/class-gateway.php:179
+#: includes/class-gateway.php:235
 msgid "Show this method at checkout when your provider has it enabled"
 msgstr ""
 
-#: includes/class-gateway.php:228
-#: includes/class-refunds.php:106
+#: includes/class-gateway.php:287 includes/class-refunds.php:106
+#: includes/class-refunds.php:128
 msgid "This order could not be found."
 msgstr ""
 
-#: includes/class-gateway.php:232
-#: includes/class-gateway.php:465
+#: includes/class-gateway.php:291 includes/class-gateway.php:558
 msgid "This payment method is not available right now. Choose another method."
 msgstr ""
 
 #. translators: %s: currency codes, such as KRW.
-#: includes/class-gateway.php:236
+#: includes/class-gateway.php:295
 #, php-format
 msgid "This payment method takes %s only."
 msgstr ""
 
-#: includes/class-gateway.php:241
+#: includes/class-gateway.php:300
 msgid "The order total must be a whole number of won. Contact the store."
 msgstr ""
 
-#: includes/class-gateway.php:275
-#: includes/class-gateway.php:291
-#: includes/class-gateway.php:300
-#: includes/class-gateway.php:469
+#: includes/class-gateway.php:337 includes/class-gateway.php:355
+#: includes/class-gateway.php:362 includes/class-gateway.php:562
 msgid "The payment could not be started. Try again in a moment."
 msgstr ""
 
-#: includes/class-gateway.php:450
+#: includes/class-gateway.php:368 includes/class-refunds.php:121
+#: includes/class-shopper-cancel.php:275 includes/class-shopper-cancel.php:299
+msgid "This order is being updated. Try again in a moment."
+msgstr ""
+
+#: includes/class-gateway.php:385 includes/class-gateway.php:543
 msgid "This order cannot be paid right now. Contact the store."
 msgstr ""
 
-#: includes/class-gateway.php:457
-#: includes/class-switch-guard.php:138
-msgid "A payment for this order is being reviewed. The store will contact you. Do not pay again."
+#: includes/class-gateway.php:550 includes/class-switch-guard.php:161
+msgid ""
+"A payment for this order is being reviewed. The store will contact you. Do "
+"not pay again."
 msgstr ""
 
-#: includes/class-gateway.php:460
-msgid "A payment for this order is already being opened. Wait a moment and try again."
+#: includes/class-gateway.php:553
+msgid ""
+"A payment for this order is already being opened. Wait a moment and try "
+"again."
 msgstr ""
 
-#: includes/class-launch-page.php:365
-#: includes/class-return-handler.php:262
+#: includes/class-launch-page.php:414 includes/class-return-handler.php:262
 msgid "This payment link is not valid."
 msgstr ""
 
-#: includes/class-launch-page.php:366
-#: includes/class-launch-page.php:444
-#: includes/class-return-handler.php:130
-#: includes/class-return-handler.php:263
+#: includes/class-launch-page.php:415 includes/class-launch-page.php:493
+#: includes/class-return-handler.php:130 includes/class-return-handler.php:263
 msgid "Payment"
 msgstr ""
 
-#: includes/class-launch-page.php:429
+#: includes/class-launch-page.php:478
 msgid "Order"
 msgstr ""
 
-#: includes/class-launch-page.php:430
+#: includes/class-launch-page.php:479
 msgid "Total"
 msgstr ""
 
-#: includes/class-launch-page.php:432
+#: includes/class-launch-page.php:481
 msgid "Payment method"
 msgstr ""
 
-#: includes/class-launch-page.php:469
+#: includes/class-launch-page.php:518
 msgid "Finish the payment in the window"
 msgstr ""
 
-#: includes/class-launch-page.php:469
+#: includes/class-launch-page.php:518
 msgid "Opening payment page..."
 msgstr ""
 
-#: includes/class-launch-page.php:469
+#: includes/class-launch-page.php:518
 msgid "Pay"
 msgstr ""
 
-#: includes/class-launch-page.php:471
-#: includes/class-launch-page.php:473
+#: includes/class-launch-page.php:520 includes/class-launch-page.php:522
 msgid "Back to the order"
 msgstr ""
 
-#: includes/class-launch-page.php:472
+#: includes/class-launch-page.php:521
 msgid "A payment window opens. Finish there and this page continues."
 msgstr ""
 
-#: includes/class-launch-page.php:473
+#: includes/class-launch-page.php:522
 msgid "The payment window was closed. Pay again or go back."
 msgstr ""
 
-#: includes/class-order-display.php:117
-#: includes/class-order-display.php:195
+#: includes/class-order-display.php:120 includes/class-order-display.php:213
 msgid "View card receipt"
 msgstr ""
 
-#: includes/class-order-display.php:171
-#: includes/class-order-display.php:174
-#: includes/class-order-display.php:210
-#: includes/class-order-display.php:320
+#: includes/class-order-display.php:189 includes/class-order-display.php:192
+#: includes/class-order-display.php:228 includes/class-order-display.php:348
+#: includes/class-order-display.php:350
 msgid "Approval number:"
 msgstr ""
 
 #. translators: %s: payment provider name, such as CookiePay.
-#: includes/class-order-display.php:310
+#: includes/class-order-display.php:337
 #, php-format
 msgid "%s order number:"
 msgstr ""
 
 #. translators: %s: payment provider name, such as CookiePay.
-#: includes/class-order-display.php:316
+#: includes/class-order-display.php:343
 #, php-format
 msgid "To find this payment in the %s admin, search by this order number."
 msgstr ""
 
-#: includes/class-order-display.php:340
-msgid "Test payment: Do not ship goods."
-msgstr ""
-
-#: includes/class-order-display.php:340
+#: includes/class-order-display.php:368 includes/class-order-display.php:396
 msgid "OutlinePay took this payment in test mode. It is not a real sale."
 msgstr ""
 
-#: includes/class-order-display.php:345
-msgid "Test payment. This order was paid through the payment provider's test system and is not a real sale."
+#: includes/class-order-display.php:368 includes/class-order-display.php:395
+msgid "Test payment: Do not ship goods."
 msgstr ""
 
-#: includes/class-order-display.php:395
-#: includes/class-order-display.php:427
-#: includes/class-order-display.php:434
+#: includes/class-order-display.php:379
+msgid ""
+"Test payment. This order was paid through the payment provider's test system "
+"and is not a real sale."
+msgstr ""
+
+#: includes/class-order-display.php:448 includes/class-order-display.php:490
+#: includes/class-order-display.php:497
 msgid "Deposit details"
 msgstr ""
 
-#: includes/class-order-display.php:396
-msgid "Your order ships after the deposit arrives. Deposit the exact order total to this account."
+#: includes/class-order-display.php:449
+msgid ""
+"Your order ships after the deposit arrives. Deposit the exact order total to "
+"this account."
 msgstr ""
 
-#: includes/class-order-display.php:398
-#: includes/class-order-display.php:422
-msgid "Bank"
-msgstr ""
-
-#: includes/class-order-display.php:399
-#: includes/class-order-display.php:423
+#: includes/class-order-display.php:451 includes/class-order-display.php:486
 msgid "Account number"
 msgstr ""
 
-#: includes/class-order-display.php:431
+#: includes/class-order-display.php:454
 msgid "Copy account number"
 msgstr ""
 
-#: includes/class-order-display.php:438
+#: includes/class-order-display.php:459 includes/class-order-display.php:485
+msgid "Bank"
+msgstr ""
+
+#: includes/class-order-display.php:461
 msgid "Amount"
 msgstr ""
 
-#: includes/class-order-display.php:400
-#: includes/class-order-display.php:424
+#: includes/class-order-display.php:463 includes/class-order-display.php:487
 msgid "Deposit by"
 msgstr ""
 
 #. translators: 1: payment method name, 2: payment provider name such as CookiePay.
 #: includes/class-order-sync.php:184
 #, php-format
-msgid "An OutlinePay payment by %1$s could not start: %2$s returned an error. The shopper saw an error and can try again."
+msgid ""
+"An OutlinePay payment by %1$s could not start: %2$s returned an error. The "
+"shopper saw an error and can try again."
 msgstr ""
 
 #. translators: %s: payment method name.
 #: includes/class-order-sync.php:188
 #, php-format
-msgid "An OutlinePay payment by %s could not start: this site could not reach OutlinePay. The shopper saw an error and can try again."
+msgid ""
+"An OutlinePay payment by %s could not start: this site could not reach "
+"OutlinePay. The shopper saw an error and can try again."
 msgstr ""
 
 #. translators: 1: payment method name, 2: payment provider name such as CookiePay.
 #: includes/class-order-sync.php:192
 #, php-format
-msgid "An OutlinePay payment by %1$s could not start: %2$s has not enabled this method for the store. The shopper was asked to choose another method."
+msgid ""
+"An OutlinePay payment by %1$s could not start: %2$s has not enabled this "
+"method for the store. The shopper was asked to choose another method."
 msgstr ""
 
 #. translators: %s: payment method name.
 #: includes/class-order-sync.php:196
 #, php-format
-msgid "An OutlinePay payment by %s could not start: OutlinePay's answer could not be used. The shopper saw an error and can try again."
+msgid ""
+"An OutlinePay payment by %s could not start: OutlinePay's answer could not "
+"be used. The shopper saw an error and can try again."
 msgstr ""
 
 #. translators: %s: payment method name.
 #: includes/class-order-sync.php:200
 #, php-format
-msgid "An OutlinePay payment by %s could not start: the order total is not a whole number of won. Check the product prices."
+msgid ""
+"An OutlinePay payment by %s could not start: the order total is not a whole "
+"number of won. Check the product prices."
 msgstr ""
 
 #. translators: 1: payment method name, 2: OutlinePay error code.
 #: includes/class-order-sync.php:204
 #, php-format
-msgid "An OutlinePay payment by %1$s could not start (%2$s). The shopper saw an error and can try again."
+msgid ""
+"An OutlinePay payment by %1$s could not start (%2$s). The shopper saw an "
+"error and can try again."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
@@ -871,13 +941,17 @@ msgstr ""
 #. translators: %s: OutlinePay payment id.
 #: includes/class-order-sync.php:238
 #, php-format
-msgid "OutlinePay payment %s: the shopper cancelled in the payment window. The order is still waiting for payment."
+msgid ""
+"OutlinePay payment %s: the shopper cancelled in the payment window. The "
+"order is still waiting for payment."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
 #: includes/class-order-sync.php:241
 #, php-format
-msgid "OutlinePay payment %s: the payment provider refused the payment in its window and did not say why. The order is still waiting for payment."
+msgid ""
+"OutlinePay payment %s: the payment provider refused the payment in its "
+"window and did not say why. The order is still waiting for payment."
 msgstr ""
 
 #: includes/class-order-sync.php:505
@@ -887,284 +961,363 @@ msgstr ""
 #. translators: %s: OutlinePay payment id.
 #: includes/class-order-sync.php:534
 #, php-format
-msgid "OutlinePay payment %s was paid, but this order was already paid with another payment method. The shopper paid twice. To refund the OutlinePay payment, use your payment provider dashboard."
+msgid ""
+"OutlinePay payment %s was paid, but this order was already paid with another "
+"payment method. The shopper paid twice. To refund the OutlinePay payment, "
+"use your payment provider dashboard."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:563
+#: includes/class-order-sync.php:569
 #, php-format
 msgid "OutlinePay payment %s is paid."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:575
+#: includes/class-order-sync.php:581
 #, php-format
-msgid "OutlinePay payment %s was made for this order number from another copy of this store, such as a staging site. It does not pay this order. Check it before shipping."
+msgid ""
+"OutlinePay payment %s was made for this order number from another copy of "
+"this store, such as a staging site. It does not pay this order. Check it "
+"before shipping."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:599
+#: includes/class-order-sync.php:605
 #, php-format
-msgid "OutlinePay payment %s reports paid, but the amount or currency does not match this order. Check it before shipping."
+msgid ""
+"OutlinePay payment %s reports paid, but the amount or currency does not "
+"match this order. Check it before shipping."
 msgstr ""
 
-#: includes/class-order-sync.php:622
+#: includes/class-order-sync.php:629
 msgid "OutlinePay issued a virtual account. Waiting for the deposit."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:638
+#: includes/class-order-sync.php:645
 #, php-format
 msgid "OutlinePay payment %s expired before the deposit arrived."
 msgstr ""
 
 #. translators: 1: OutlinePay payment id, 2: status such as failed or expired.
-#: includes/class-order-sync.php:653
+#: includes/class-order-sync.php:660
 #, php-format
 msgid "OutlinePay payment %1$s is %2$s. The order is waiting for payment."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:670
+#: includes/class-order-sync.php:677
 #, php-format
-msgid "OutlinePay payment %s needs review: it was paid for a different amount than ordered. OutlinePay has been alerted. Do not ship until it is settled."
+msgid ""
+"OutlinePay payment %s needs review: it was paid for a different amount than "
+"ordered. OutlinePay has been alerted. Do not ship until it is settled."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:685
+#: includes/class-order-sync.php:692
 #, php-format
-msgid "OutlinePay payment %s is probably the shopper's real payment for this order. The earlier payment came from another copy of this store. Check both payments before you refund anything. The order stays on hold."
+msgid ""
+"OutlinePay payment %s is probably the shopper's real payment for this order. "
+"The earlier payment came from another copy of this store. Check both "
+"payments before you refund anything. The order stays on hold."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:696
+#: includes/class-order-sync.php:703
 #, php-format
-msgid "OutlinePay payment %s was paid after this order was already paid. The shopper paid twice. OutlinePay has been alerted. Refund the second payment in your payment provider dashboard."
+msgid ""
+"OutlinePay payment %s was paid after this order was already paid. The "
+"shopper paid twice. OutlinePay has been alerted. Refund the second payment "
+"in your payment provider dashboard."
 msgstr ""
 
 #. translators: %s: OutlinePay payment id.
-#: includes/class-order-sync.php:723
+#: includes/class-order-sync.php:730
 #, php-format
-msgid "The shopper chose another payment method for this order, but then paid OutlinePay payment %s. The payment method is set back to OutlinePay."
+msgid ""
+"The shopper chose another payment method for this order, but then paid "
+"OutlinePay payment %s. The payment method is set back to OutlinePay."
 msgstr ""
 
-#: includes/class-plugin.php:101
-msgid "OutlinePay for WooCommerce needs WooCommerce to be installed and active."
+#: includes/class-plugin.php:97
+msgid ""
+"OutlinePay for WooCommerce needs WooCommerce to be installed and active."
 msgstr ""
 
-#: includes/class-refunds.php:109
-#: includes/class-refunds.php:345
-msgid "This store is not connected to OutlinePay. Refund this payment in your payment provider's dashboard."
+#: includes/class-refunds.php:109 includes/class-refunds.php:372
+msgid ""
+"This store is not connected to OutlinePay. Refund this payment in your "
+"payment provider's dashboard."
 msgstr ""
 
 #: includes/class-refunds.php:113
 msgid "Refund a whole number of won, more than zero."
 msgstr ""
 
-#: includes/class-refunds.php:117
-msgid "This order has no OutlinePay payment that can be refunded here. Refund it in your payment provider's dashboard."
+#: includes/class-refunds.php:117 includes/class-refunds.php:133
+msgid ""
+"This order has no OutlinePay payment that can be refunded here. Refund it in "
+"your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:120
-#: includes/class-shopper-cancel.php:248
-msgid "This order is being updated. Try again in a moment."
-msgstr ""
-
-#: includes/class-refunds.php:127
+#: includes/class-refunds.php:138
 msgid "The refund could not be started. Reload the order and try again."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:138
+#: includes/class-refunds.php:149
 #, php-format
-msgid "A refund of %1$s is already waiting on this order (refund %2$s). Wait until it is approved, declined or confirmed before refunding the same amount again."
+msgid ""
+"A refund of %1$s is already waiting on this order (refund %2$s). Wait until "
+"it is approved, declined or confirmed before refunding the same amount again."
 msgstr ""
 
-#: includes/class-refunds.php:146
-msgid "This refund already went through and is on this order. Reload the page to see it."
+#: includes/class-refunds.php:157
+msgid ""
+"This refund already went through and is on this order. Reload the page to "
+"see it."
 msgstr ""
 
-#: includes/class-refunds.php:151
-msgid "OutlinePay answered, but the answer could not be read. Check the order notes in a few minutes before you try again."
+#: includes/class-refunds.php:173
+msgid ""
+"OutlinePay answered, but the answer could not be read. Check the order notes "
+"in a few minutes before you try again."
 msgstr ""
 
-#: includes/class-refunds.php:167
+#: includes/class-refunds.php:189
 msgid "This refund is already on this order. Reload the order to see it."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:180
+#: includes/class-refunds.php:202
 #, php-format
 msgid "Refunded %1$s through OutlinePay (refund %2$s)."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:195
+#: includes/class-refunds.php:221
 #, php-format
-msgid "The payment provider refused a refund of %1$s (refund %2$s). Nothing was refunded."
+msgid ""
+"The payment provider refused a refund of %1$s (refund %2$s). Nothing was "
+"refunded."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:218
+#: includes/class-refunds.php:245
 #, php-format
-msgid "OutlinePay is confirming a refund of %1$s with the payment provider (refund %2$s). It will be added to this order once confirmed."
+msgid ""
+"OutlinePay is confirming a refund of %1$s with the payment provider (refund "
+"%2$s). It will be added to this order once confirmed."
 msgstr ""
 
-#: includes/class-refunds.php:223
-msgid "OutlinePay is confirming this refund with the payment provider. It will appear on this order automatically once confirmed."
+#: includes/class-refunds.php:250
+msgid ""
+"OutlinePay is confirming this refund with the payment provider. It will "
+"appear on this order automatically once confirmed."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: why OutlinePay refused, one sentence.
-#: includes/class-refunds.php:283
+#: includes/class-refunds.php:310
 #, php-format
 msgid "Refund of %1$s was refused: %2$s"
 msgstr ""
 
 #. translators: %s: amount such as 5,000 won.
-#: includes/class-refunds.php:308
+#: includes/class-refunds.php:335
 #, php-format
-msgid "OutlinePay did not answer a refund of %s. It may or may not have gone through. Do not refund this amount in your payment provider's dashboard. If it went through, it will appear on this order automatically, usually within a few minutes. Reload this order to check. Refunding the same amount again is safe: OutlinePay will not refund twice."
-msgstr ""
-
-#: includes/class-refunds.php:322
-msgid "OutlinePay did not answer. The refund may or may not have gone through. Wait a minute and check the order notes. To try again, refund the same amount."
-msgstr ""
-
-#: includes/class-refunds.php:326
-msgid "Refunds are paused for this store right now. Try again later, or refund in your payment provider's dashboard."
-msgstr ""
-
-#: includes/class-refunds.php:328
-msgid "OutlinePay cannot refund this payment. Refund it in your payment provider's dashboard."
-msgstr ""
-
-#: includes/class-refunds.php:330
-msgid "This payment method cannot be refunded from WooCommerce. Refund it in your payment provider's dashboard."
-msgstr ""
-
-#: includes/class-refunds.php:332
-msgid "This payment can only be refunded in full. Refund the full amount instead."
-msgstr ""
-
-#: includes/class-refunds.php:334
-msgid "This is more than what is left to refund."
-msgstr ""
-
-#: includes/class-refunds.php:336
-msgid "Today's refund limit for this store is reached. Ask your payment provider."
-msgstr ""
-
-#: includes/class-refunds.php:338
-msgid "A shopper cancel must refund everything that is left on the payment."
-msgstr ""
-
-#: includes/class-refunds.php:340
-msgid "OutlinePay already has a different refund with this refund's number. Reload the order and check its refunds before you try again."
-msgstr ""
-
-#: includes/class-refunds.php:342
-msgid "Your payment provider has not turned on refunds for this store. Refund it in your payment provider's dashboard."
-msgstr ""
-
-#: includes/class-refunds.php:347
-msgid "OutlinePay does not know this payment. Refund it in your payment provider's dashboard."
+msgid ""
+"OutlinePay did not answer a refund of %s. It may or may not have gone "
+"through. Do not refund this amount in your payment provider's dashboard. If "
+"it went through, it will appear on this order automatically, usually within "
+"a few minutes. Reload this order to check. Refunding the same amount again "
+"is safe: OutlinePay will not refund twice."
 msgstr ""
 
 #: includes/class-refunds.php:349
-msgid "OutlinePay could not accept this refund. Refund a whole number of won."
+msgid ""
+"OutlinePay did not answer. The refund may or may not have gone through. Wait "
+"a minute and check the order notes. To try again, refund the same amount."
 msgstr ""
 
-#: includes/class-refunds.php:351
-msgid "OutlinePay did not accept this refund. Nothing was refunded. Refund it in your payment provider's dashboard."
+#: includes/class-refunds.php:353
+msgid ""
+"Refunds are paused for this store right now. Try again later, or refund in "
+"your payment provider's dashboard."
+msgstr ""
+
+#: includes/class-refunds.php:355
+msgid ""
+"OutlinePay cannot refund this payment. Refund it in your payment provider's "
+"dashboard."
+msgstr ""
+
+#: includes/class-refunds.php:357
+msgid ""
+"This payment method cannot be refunded from WooCommerce. Refund it in your "
+"payment provider's dashboard."
+msgstr ""
+
+#: includes/class-refunds.php:359
+msgid ""
+"This payment can only be refunded in full. Refund the full amount instead."
+msgstr ""
+
+#: includes/class-refunds.php:361
+msgid "This is more than what is left to refund."
 msgstr ""
 
 #: includes/class-refunds.php:363
-msgid "The payment provider did not accept this amount. Nothing was refunded. If this was a partial refund, try the full amount instead."
+msgid ""
+"Today's refund limit for this store is reached. Ask your payment provider."
 msgstr ""
 
-#: includes/class-refunds.php:366
-msgid "The payment provider says this payment was already cancelled. This refund was not made. If the shopper has the money back, record it on this order with the manual refund button."
+#: includes/class-refunds.php:365
+msgid "A shopper cancel must refund everything that is left on the payment."
+msgstr ""
+
+#: includes/class-refunds.php:367
+msgid ""
+"OutlinePay already has a different refund with this refund's number. Reload "
+"the order and check its refunds before you try again."
 msgstr ""
 
 #: includes/class-refunds.php:369
-msgid "This held refund was declined. Nothing was refunded."
+msgid ""
+"Your payment provider has not turned on refunds for this store. Refund it in "
+"your payment provider's dashboard."
 msgstr ""
 
-#: includes/class-refunds.php:371
-msgid "The payment provider refused this refund. Nothing was refunded. Refund it in your payment provider's dashboard."
+#: includes/class-refunds.php:374
+msgid ""
+"OutlinePay does not know this payment. Refund it in your payment provider's "
+"dashboard."
+msgstr ""
+
+#: includes/class-refunds.php:376
+msgid "OutlinePay could not accept this refund. Refund a whole number of won."
+msgstr ""
+
+#: includes/class-refunds.php:378
+msgid ""
+"OutlinePay did not accept this refund. Nothing was refunded. Refund it in "
+"your payment provider's dashboard."
+msgstr ""
+
+#: includes/class-refunds.php:390
+msgid ""
+"The payment provider did not accept this amount. Nothing was refunded. If "
+"this was a partial refund, try the full amount instead."
+msgstr ""
+
+#: includes/class-refunds.php:393
+msgid ""
+"The payment provider says this payment was already cancelled. This refund "
+"was not made. If the shopper has the money back, record it on this order "
+"with the manual refund button."
 msgstr ""
 
 #: includes/class-refunds.php:396
-msgid "This refund needs your approval because it came from a server address this store has not used before. Nothing was refunded yet. We emailed an approval link to the merchant email on file with your payment provider. Once approved, the refund appears on this order automatically."
+msgid "This held refund was declined. Nothing was refunded."
+msgstr ""
+
+#: includes/class-refunds.php:398
+msgid ""
+"The payment provider refused this refund. Nothing was refunded. Refund it in "
+"your payment provider's dashboard."
+msgstr ""
+
+#: includes/class-refunds.php:407
+msgid ""
+"This refund needs your approval because it came from a server address this "
+"store has not used before. Nothing was refunded yet. We emailed an approval "
+"link to the merchant email on file with your payment provider. Once "
+"approved, the refund appears on this order automatically."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:408
+#: includes/class-refunds.php:419
 #, php-format
-msgid "A refund of %1$s is waiting for your approval (refund %2$s). It came from a server address this store has not used before, so nothing was sent to the payment provider. We emailed an approval link to the merchant email on file with your payment provider. Open that email to approve or decline. If nobody decides within 7 days, it is declined."
+msgid ""
+"A refund of %1$s is waiting for your approval (refund %2$s). It came from a "
+"server address this store has not used before, so nothing was sent to the "
+"payment provider. We emailed an approval link to the merchant email on file "
+"with your payment provider. Open that email to approve or decline. If nobody "
+"decides within 7 days, it is declined."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:401
+#: includes/class-refunds.php:431
 #, php-format
-msgid "The held refund of %1$s was declined (refund %2$s). Nothing was refunded."
+msgid ""
+"The held refund of %1$s was declined (refund %2$s). Nothing was refunded."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:415
+#: includes/class-refunds.php:445
 #, php-format
-msgid "The payment provider says this payment was already cancelled. The refund of %1$s was not made (refund %2$s)."
+msgid ""
+"The payment provider says this payment was already cancelled. The refund of "
+"%1$s was not made (refund %2$s)."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:459
+#: includes/class-refunds.php:489
 #, php-format
-msgid "The payment provider did not complete the refund of %1$s (refund %2$s). Nothing was refunded."
+msgid ""
+"The payment provider did not complete the refund of %1$s (refund %2$s). "
+"Nothing was refunded."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay payment id.
-#: includes/class-refunds.php:481
+#: includes/class-refunds.php:511
 #, php-format
-msgid "OutlinePay cancelled the duplicate payment %2$s automatically. %1$s went back to the shopper. This order's own payment is unchanged."
+msgid ""
+"OutlinePay cancelled the duplicate payment %2$s automatically. %1$s went "
+"back to the shopper. This order's own payment is unchanged."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay payment id.
-#: includes/class-refunds.php:483
+#: includes/class-refunds.php:513
 #, php-format
-msgid "%1$s of OutlinePay payment %2$s was refunded. That payment did not pay this order, so no refund is added to it."
+msgid ""
+"%1$s of OutlinePay payment %2$s was refunded. That payment did not pay this "
+"order, so no refund is added to it."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-refunds.php:548
+#: includes/class-refunds.php:578
 #, php-format
-msgid "OutlinePay confirmed a refund of %1$s (refund %2$s), but WooCommerce could not add it to this order. The order may already show this refund. Check the order's refunds."
+msgid ""
+"OutlinePay confirmed a refund of %1$s (refund %2$s), but WooCommerce could "
+"not add it to this order. The order may already show this refund. Check the "
+"order's refunds."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id, 3: reason.
-#: includes/class-refunds.php:577
+#: includes/class-refunds.php:607
 #, php-format
 msgid "OutlinePay confirmed a refund of %1$s (refund %2$s): %3$s."
 msgstr ""
 
-#: includes/class-refunds.php:986
-#: includes/class-shopper-cancel.php:288
+#: includes/class-refunds.php:1032 includes/class-shopper-cancel.php:333
 msgid "Cancelled by the shopper"
 msgstr ""
 
-#: includes/class-refunds.php:990
+#: includes/class-refunds.php:1036
 msgid "Refunded in the payment provider's dashboard"
 msgstr ""
 
-#: includes/class-refunds.php:992
+#: includes/class-refunds.php:1038
 msgid "Duplicate payment cancelled automatically"
 msgstr ""
 
-#: includes/class-refunds.php:994
+#: includes/class-refunds.php:1040
 msgid "Refund confirmed by the payment provider"
 msgstr ""
 
 #. translators: %s: amount in Korean won, such as 5,000.
-#: includes/class-refunds.php:1017
+#: includes/class-refunds.php:1063
 #, php-format
 msgid "%s won"
 msgstr ""
@@ -1178,7 +1331,9 @@ msgid "Your payment was not completed. Try again or choose another method."
 msgstr ""
 
 #: includes/class-return-handler.php:181
-msgid "We could not confirm your payment yet. If you paid, this order updates in a few minutes. Otherwise, pay again below."
+msgid ""
+"We could not confirm your payment yet. If you paid, this order updates in a "
+"few minutes. Otherwise, pay again below."
 msgstr ""
 
 #: includes/class-return-handler.php:194
@@ -1209,10 +1364,8 @@ msgstr ""
 msgid "You"
 msgstr ""
 
-#: includes/class-self-check.php:1046
-#: includes/class-self-check.php:1053
-#: includes/class-self-check.php:1119
-#: includes/class-settings.php:622
+#: includes/class-self-check.php:1046 includes/class-self-check.php:1053
+#: includes/class-self-check.php:1119 includes/class-settings.php:638
 msgid "Your payment provider"
 msgstr ""
 
@@ -1225,7 +1378,9 @@ msgid "The connection is saved on this site."
 msgstr ""
 
 #: includes/class-self-check.php:1071
-msgid "The saved connection is missing or can no longer be read. Disconnect, then connect again with a new code from your payment provider."
+msgid ""
+"The saved connection is missing or can no longer be read. Disconnect, then "
+"connect again with a new code from your payment provider."
 msgstr ""
 
 #: includes/class-self-check.php:1074
@@ -1233,11 +1388,15 @@ msgid "The store is connected."
 msgstr ""
 
 #: includes/class-self-check.php:1077
-msgid "This connection was turned off. Ask your payment provider for a new connect code."
+msgid ""
+"This connection was turned off. Ask your payment provider for a new connect "
+"code."
 msgstr ""
 
 #: includes/class-self-check.php:1078
-msgid "The store is not connected. Connect it with a code from your payment provider."
+msgid ""
+"The store is not connected. Connect it with a code from your payment "
+"provider."
 msgstr ""
 
 #. translators: %s: milliseconds, such as 120.
@@ -1247,11 +1406,15 @@ msgid "OutlinePay answered in %s ms."
 msgstr ""
 
 #: includes/class-self-check.php:1088
-msgid "This site could not reach OutlinePay. Check that the server can make outgoing HTTPS requests."
+msgid ""
+"This site could not reach OutlinePay. Check that the server can make "
+"outgoing HTTPS requests."
 msgstr ""
 
 #: includes/class-self-check.php:1091
-msgid "OutlinePay refused this store's connection. Ask your payment provider for a new connect code."
+msgid ""
+"OutlinePay refused this store's connection. Ask your payment provider for a "
+"new connect code."
 msgstr ""
 
 #: includes/class-self-check.php:1093
@@ -1263,7 +1426,9 @@ msgid "Background payment checks are scheduled."
 msgstr ""
 
 #: includes/class-self-check.php:1097
-msgid "Background payment checks are missing or late. Open WooCommerce > Status > Scheduled Actions and look for failed outlinepay actions."
+msgid ""
+"Background payment checks are missing or late. Open WooCommerce > Status > "
+"Scheduled Actions and look for failed outlinepay actions."
 msgstr ""
 
 #: includes/class-self-check.php:1100
@@ -1271,15 +1436,21 @@ msgid "Scheduled tasks are running."
 msgstr ""
 
 #: includes/class-self-check.php:1101
-msgid "WP-Cron is turned off and no scheduled task ran in the last 2 hours. Ask your host to run wp-cron.php from a server cron job."
+msgid ""
+"WP-Cron is turned off and no scheduled task ran in the last 2 hours. Ask "
+"your host to run wp-cron.php from a server cron job."
 msgstr ""
 
 #: includes/class-self-check.php:1104
-msgid "The payment method list is up to date and at least one method shows at checkout."
+msgid ""
+"The payment method list is up to date and at least one method shows at "
+"checkout."
 msgstr ""
 
 #: includes/class-self-check.php:1107
-msgid "No OutlinePay method shows at checkout. Turn one on under Payment methods on the OutlinePay page, or ask your payment provider to enable one."
+msgid ""
+"No OutlinePay method shows at checkout. Turn one on under Payment methods on "
+"the OutlinePay page, or ask your payment provider to enable one."
 msgstr ""
 
 #: includes/class-self-check.php:1108
@@ -1311,7 +1482,9 @@ msgid "PHP, WordPress and WooCommerce meet this plugin's requirements."
 msgstr ""
 
 #: includes/class-self-check.php:1129
-msgid "PHP, WordPress or WooCommerce is older than this plugin needs, or WooCommerce did not register its order storage support."
+msgid ""
+"PHP, WordPress or WooCommerce is older than this plugin needs, or "
+"WooCommerce did not register its order storage support."
 msgstr ""
 
 #: includes/class-self-check.php:1132
@@ -1319,11 +1492,16 @@ msgid "OutlinePay reached this store's payment update address."
 msgstr ""
 
 #: includes/class-self-check.php:1133
-msgid "OutlinePay could not reach this store's payment update address. Check that the site is online and that no firewall or security plugin blocks /wp-json/outlinepay/v1/callback."
+msgid ""
+"OutlinePay could not reach this store's payment update address. Check that "
+"the site is online and that no firewall or security plugin blocks /wp-json/"
+"outlinepay/v1/callback."
 msgstr ""
 
 #: includes/class-self-check.php:1133
-msgid "Until this passes, orders paid by shoppers who close the window update within 15 minutes instead of right away."
+msgid ""
+"Until this passes, orders paid by shoppers who close the window update "
+"within 15 minutes instead of right away."
 msgstr ""
 
 #: includes/class-self-check.php:1136
@@ -1339,7 +1517,8 @@ msgid "Every payment update in the last 7 days reached the store."
 msgstr ""
 
 #: includes/class-self-check.php:1141
-msgid "Some payment updates in the last 7 days could not be delivered to the store."
+msgid ""
+"Some payment updates in the last 7 days could not be delivered to the store."
 msgstr ""
 
 #: includes/class-self-check.php:1144
@@ -1347,11 +1526,14 @@ msgid "No open problems in the last 7 days."
 msgstr ""
 
 #: includes/class-self-check.php:1147
-msgid "OutlinePay recorded problems in the last 7 days that are not resolved yet. Send the diagnostic code to your payment provider."
+msgid ""
+"OutlinePay recorded problems in the last 7 days that are not resolved yet. "
+"Send the diagnostic code to your payment provider."
 msgstr ""
 
 #: includes/class-self-check.php:1148
-msgid "OutlinePay recorded problems in the last 7 days that are not resolved yet."
+msgid ""
+"OutlinePay recorded problems in the last 7 days that are not resolved yet."
 msgstr ""
 
 #: includes/class-self-check.php:1151
@@ -1362,96 +1544,107 @@ msgstr ""
 msgid "Failed."
 msgstr ""
 
-#: includes/class-settings.php:340
+#: includes/class-settings.php:356
 msgid "Default"
 msgstr ""
 
-#: includes/class-settings.php:487
+#: includes/class-settings.php:503
 msgid "Credit or debit card"
 msgstr ""
 
-#: includes/class-settings.php:489
+#: includes/class-settings.php:505
 msgid "International card (KRW)"
 msgstr ""
 
-#: includes/class-settings.php:491
+#: includes/class-settings.php:507
 msgid "Bank transfer"
 msgstr ""
 
-#: includes/class-settings.php:493
+#: includes/class-settings.php:509
 msgid "Virtual account"
 msgstr ""
 
-#: includes/class-settings.php:495
+#: includes/class-settings.php:511
 msgid "KakaoPay"
 msgstr ""
 
-#: includes/class-settings.php:497
+#: includes/class-settings.php:513
 msgid "Naver Pay"
 msgstr ""
 
-#: includes/class-settings.php:499
+#: includes/class-settings.php:515
 msgid "Mobile carrier billing"
 msgstr ""
 
-#: includes/class-settings.php:513
+#: includes/class-settings.php:529
 msgid "CookiePay"
 msgstr ""
 
-#: includes/class-shopper-cancel.php:190
+#: includes/class-shopper-cancel.php:213 includes/class-shopper-cancel.php:370
+#: includes/class-shopper-cancel.php:378 includes/class-shopper-cancel.php:392
+msgid "Your cancellation is being confirmed. We will email you."
+msgstr ""
+
+#: includes/class-shopper-cancel.php:217
 msgid "Cancellation is not available for this order. Contact the store."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:196
+#: includes/class-shopper-cancel.php:223
 msgid "Cancel this order? The full payment goes back to your card or account."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:240
+#: includes/class-shopper-cancel.php:267
 msgid "This order cannot be cancelled online. Contact the store."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:242
+#: includes/class-shopper-cancel.php:269
 msgid "This page has expired. Reload it and try again."
 msgstr ""
 
+#: includes/class-shopper-cancel.php:326 includes/class-shopper-cancel.php:342
+#: includes/class-shopper-cancel.php:365
+msgid ""
+"Your order is cancelled. The full payment goes back to your card or account."
+msgstr ""
+
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:292
+#: includes/class-shopper-cancel.php:337
 #, php-format
 msgid "%1$s refunded through OutlinePay (refund %2$s)."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:297
-msgid "Your order is cancelled. The full payment goes back to your card or account."
-msgstr ""
-
 #. translators: %s: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:307
+#: includes/class-shopper-cancel.php:355
 #, php-format
-msgid "The shopper tried to cancel this order, but the payment provider refused the refund (refund %s). Nothing was refunded. The order is unchanged."
-msgstr ""
-
-#: includes/class-shopper-cancel.php:321
-#: includes/class-shopper-cancel.php:335
-msgid "Your cancellation is being confirmed. We will email you."
+msgid ""
+"The shopper tried to cancel this order, but the payment provider refused the "
+"refund (refund %s). Nothing was refunded. The order is unchanged."
 msgstr ""
 
 #. translators: %s: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:328
+#: includes/class-shopper-cancel.php:385
 #, php-format
 msgid "The refund is being confirmed with the payment provider (refund %s)."
 msgstr ""
 
 #. translators: 1: amount such as 5,000 won, 2: OutlinePay refund id.
-#: includes/class-shopper-cancel.php:351
+#: includes/class-shopper-cancel.php:408
 #, php-format
-msgid "The shopper asked to cancel this order. The refund of %1$s is waiting for your approval (refund %2$s). We emailed an approval link to the merchant email on file with your payment provider. Open that email to approve or decline. Do not ship the order until it is decided."
+msgid ""
+"The shopper asked to cancel this order. The refund of %1$s is waiting for "
+"your approval (refund %2$s). We emailed an approval link to the merchant "
+"email on file with your payment provider. Open that email to approve or "
+"decline. Do not ship the order until it is decided."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:353
-msgid "The shopper asked to cancel, but OutlinePay's answer was lost. If the refund went through, this order will be cancelled automatically. Do not ship it until then."
+#: includes/class-shopper-cancel.php:422
+msgid ""
+"The shopper asked to cancel, but OutlinePay's answer was lost. If the refund "
+"went through, this order will be cancelled automatically. Do not ship it "
+"until then."
 msgstr ""
 
-#: includes/class-shopper-cancel.php:355
+#: includes/class-shopper-cancel.php:424
 msgid "We could not confirm your cancellation yet. We will email you."
 msgstr ""
 
@@ -1459,56 +1652,62 @@ msgstr ""
 msgid "OutlinePay connection"
 msgstr ""
 
-#: includes/class-site-health.php:150
+#: includes/class-site-health.php:151
 msgid "OutlinePay is connected and its last check passed"
 msgstr ""
 
-#: includes/class-site-health.php:151
-msgid "The store is connected to OutlinePay and the last self-check found no problems."
-msgstr ""
-
-#: includes/class-site-health.php:154
-msgid "OutlinePay is not connected"
+#: includes/class-site-health.php:152
+msgid ""
+"The store is connected to OutlinePay and the last self-check found no "
+"problems."
 msgstr ""
 
 #: includes/class-site-health.php:155
-msgid "OutlinePay payment methods do not show at checkout until the store is connected with a code from your payment provider."
+msgid "OutlinePay is not connected"
 msgstr ""
 
-#: includes/class-site-health.php:158
-msgid "OutlinePay turned off this store's connection"
+#: includes/class-site-health.php:156
+msgid ""
+"OutlinePay payment methods do not show at checkout until the store is "
+"connected with a code from your payment provider."
 msgstr ""
 
 #: includes/class-site-health.php:159
-msgid "OutlinePay payments are off. Ask your payment provider for a new connect code, then disconnect and connect again."
+msgid "OutlinePay turned off this store's connection"
 msgstr ""
 
-#: includes/class-site-health.php:162
-msgid "OutlinePay has not checked this store in the last day"
+#: includes/class-site-health.php:160
+msgid ""
+"OutlinePay payments are off. Ask your payment provider for a new connect "
+"code, then disconnect and connect again."
 msgstr ""
 
 #: includes/class-site-health.php:163
+msgid "OutlinePay has not checked this store in the last day"
+msgstr ""
+
+#: includes/class-site-health.php:164
 msgid "Run the check on the OutlinePay page."
 msgstr ""
 
-#: includes/class-site-health.php:166
+#: includes/class-site-health.php:167
 msgid "OutlinePay found a problem"
 msgstr ""
 
-#: includes/class-site-health.php:167
+#: includes/class-site-health.php:168
 msgid "Payments may not work as expected until this is fixed."
 msgstr ""
 
 #. translators: %s: who acts next, such as "You" or "Your payment provider".
-#: includes/class-site-health.php:177
+#: includes/class-site-health.php:178
 #, php-format
 msgid "(Who acts next: %s)"
 msgstr ""
 
-#: includes/class-site-health.php:189
+#: includes/class-site-health.php:190
 msgid "Payments"
 msgstr ""
 
-#: includes/class-switch-guard.php:140
+#: includes/class-switch-guard.php:163
 msgid "This order is already paid. You do not need to pay again."
 msgstr ""

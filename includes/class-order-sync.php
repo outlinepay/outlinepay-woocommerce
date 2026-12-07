@@ -550,6 +550,12 @@ final class Order_Sync {
 				} else {
 					$order->delete_meta_data( self::META_APPROVAL );
 				}
+				$receipt = isset( $payment['receipt_url'] ) ? Order_Display::safe_receipt_url( $payment['receipt_url'] ) : '';
+				if ( '' !== $receipt ) {
+					$order->update_meta_data( self::META_RECEIPT, $receipt );
+				} else {
+					$order->delete_meta_data( self::META_RECEIPT );
+				}
 				$order->update_meta_data( self::META_PAYMENT_ID, $payment_id );
 				// Written only here, when OutlinePay took the payment, so a test
 				// attempt on an order paid live elsewhere never reads as a test payment.
@@ -615,6 +621,7 @@ final class Order_Sync {
 						'bank'           => isset( $account['bank'] ) ? sanitize_text_field( (string) $account['bank'] ) : '',
 						'account_number' => isset( $account['account_number'] ) ? sanitize_text_field( (string) $account['account_number'] ) : '',
 						'deadline'       => isset( $account['deadline'] ) ? sanitize_text_field( (string) $account['deadline'] ) : '',
+						'mode'           => isset( $payment['mode'] ) && 'test' === $payment['mode'] ? 'test' : 'live',
 					)
 				);
 				$order->update_meta_data( self::META_HOLD, 'deposit' );

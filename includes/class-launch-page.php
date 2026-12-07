@@ -50,9 +50,38 @@ final class Launch_Page {
 	 */
 	public static function register() {
 		add_action( 'woocommerce_api_' . self::ENDPOINT, array( self::class, 'handle' ) );
-		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'on_closed' ), 10, 2 );
-		add_action( 'woocommerce_order_status_failed', array( self::class, 'on_closed' ), 10, 2 );
+		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 4 );
+		add_action( 'woocommerce_trash_order', array( self::class, 'on_trashed' ), 10, 1 );
+		add_action( 'wp_trash_post', array( self::class, 'on_trashed' ), 10, 1 );
 		add_action( 'woocommerce_privacy_remove_order_personal_data', array( self::class, 'on_erased' ) );
+	}
+
+	/**
+	 * Any status transition out of pending drops the payment form so buyer
+	 * details are not kept on the order.
+	 *
+	 * @param int            $order_id Order id.
+	 * @param string         $from     Previous status.
+	 * @param string         $to       New status.
+	 * @param \WC_Order|null $order    Order, when WooCommerce passes it.
+	 * @return void
+	 */
+	public static function on_status_changed( $order_id, $from, $to, $order = null ) {
+		unset( $from );
+		if ( 'pending' === $to ) {
+			return;
+		}
+		self::on_closed( $order_id, $order );
+	}
+
+	/**
+	 * A trashed order (HPOS or post-based) keeps no payment form.
+	 *
+	 * @param int $order_id Order or post id.
+	 * @return void
+	 */
+	public static function on_trashed( $order_id ) {
+		self::on_closed( $order_id );
 	}
 
 	/**
@@ -247,14 +276,22 @@ final class Launch_Page {
 	}
 
 	/**
-	 * Drops the order's launch record. The caller saves the order.
+	 * Drops the order's launch record. When $payment_id is given, drops it
+	 * only when the stored form belongs to that payment. The caller saves the order.
 	 *
-	 * @param \WC_Order $order Order.
-	 * @return bool True when there was one.
+	 * @param \WC_Order   $order      Order.
+	 * @param string|null $payment_id Optional payment id to match.
+	 * @return bool True when there was one (and it matched, if given).
 	 */
-	public static function forget( $order ) {
-		if ( '' === $order->get_meta( Order_Sync::META_LAUNCH ) ) {
+	public static function forget( $order, $payment_id = null ) {
+		$stored = $order->get_meta( Order_Sync::META_LAUNCH );
+		if ( '' === $stored ) {
 			return false;
+		}
+		if ( null !== $payment_id ) {
+			if ( ! is_array( $stored ) || ! isset( $stored['payment_id'] ) || ! is_string( $stored['payment_id'] ) || ! hash_equals( $stored['payment_id'], (string) $payment_id ) ) {
+				return false;
+			}
 		}
 		$order->delete_meta_data( Order_Sync::META_LAUNCH );
 		return true;
@@ -285,7 +322,6 @@ final class Launch_Page {
 	public static function sweep_expired( $now, $limit = 50 ) {
 		$orders  = wc_get_orders(
 			array(
-				'status'     => array( 'pending' ),
 				'limit'      => $limit,
 				'orderby'    => 'date',
 				'order'      => 'ASC',
@@ -299,13 +335,26 @@ final class Launch_Page {
 		);
 		$dropped = 0;
 		foreach ( $orders as $order ) {
-			$stored = $order->get_meta( Order_Sync::META_LAUNCH );
-			if ( null === self::normalise( $stored, $now ) && self::forget( $order ) ) {
-				if ( is_array( $stored ) && isset( $stored['payment_id'] ) && Api_Client::valid_payment_id( $stored['payment_id'] ) ) {
-					Order_Sync::note_attempt( $order, $stored['payment_id'], 'expired' );
+			$order_id = $order->get_id();
+			if ( ! Order_Lock::acquire( $order_id ) ) {
+				continue;
+			}
+			try {
+				Order_Sync::forget_cached_order( $order_id );
+				$fresh = wc_get_order( $order_id );
+				if ( ! $fresh instanceof \WC_Order ) {
+					continue;
 				}
-				$order->save();
-				++$dropped;
+				$stored = $fresh->get_meta( Order_Sync::META_LAUNCH );
+				if ( null === self::normalise( $stored, $now ) && self::forget( $fresh ) ) {
+					if ( is_array( $stored ) && isset( $stored['payment_id'] ) && Api_Client::valid_payment_id( $stored['payment_id'] ) ) {
+						Order_Sync::note_attempt( $fresh, $stored['payment_id'], 'expired' );
+					}
+					$fresh->save();
+					++$dropped;
+				}
+			} finally {
+				Order_Lock::release( $order_id );
 			}
 		}
 		return $dropped;
@@ -330,7 +379,7 @@ final class Launch_Page {
 		if ( ! $order instanceof \WC_Order || ! Return_Handler::key_matches( $order->get_order_key(), $key ) || ! Order_Sync::is_ours( $order ) ) {
 			return null;
 		}
-		if ( $order->is_paid() || $order->has_status( 'on-hold' ) ) {
+		if ( $order->is_paid() || ! $order->has_status( array( 'pending', 'failed' ) ) ) {
 			return null;
 		}
 		$stored = $order->get_meta( Order_Sync::META_LAUNCH );
@@ -494,7 +543,7 @@ a{color:inherit}
 	});
 	form.addEventListener("submit", function () {
 		if (isMobile) {
-			form.target = "_self";
+			form.setAttribute("target", "_self");
 			setTimeout(function () {
 				button.disabled = true;
 				button.textContent = button.getAttribute("data-opening");
@@ -505,10 +554,10 @@ a{color:inherit}
 		var features = "width=" + fit(form.getAttribute("data-width"), display.availWidth) + ",height=" + fit(form.getAttribute("data-height"), display.availHeight);
 		var popup = window.open("", "' . self::WINDOW_NAME . '", features);
 		if (!popup) {
-			form.target = "_self";
+			form.setAttribute("target", "_self");
 			return;
 		}
-		form.target = "' . self::WINDOW_NAME . '";
+		form.setAttribute("target", "' . self::WINDOW_NAME . '");
 		closed.hidden = true;
 		if (timer) {
 			clearInterval(timer);
@@ -543,10 +592,10 @@ a{color:inherit}
 			}
 		}
 		if (canAutoSubmit) {
-			form.target = "_self";
+			form.setAttribute("target", "_self");
 			button.disabled = true;
 			button.textContent = button.getAttribute("data-opening");
-			form.submit();
+			HTMLFormElement.prototype.submit.call(form);
 		}
 	}
 })();

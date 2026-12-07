@@ -16,6 +16,7 @@ class VirtualAccountTest extends RefundTestCase {
 		Functions\when( 'wp_date' )->justReturn( '2026-10-20 09:00' );
 		Functions\when( 'wc_price' )->justReturn( '<span class="amount">25,000원</span>' );
 		Functions\when( 'wp_kses_post' )->returnArg();
+		Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
 
 		$this->order->status                        = 'on-hold';
 		$this->order->meta[ Order_Sync::META_HOLD ] = 'deposit';
@@ -85,5 +86,32 @@ class VirtualAccountTest extends RefundTestCase {
 		$this->assertStringContainsString( "Deposit details\n", $plain );
 		$this->assertStringContainsString( "Account number: 110-222-333444\n", $plain );
 		$this->assertStringNotContainsString( '<button', $plain );
+	}
+
+	public function test_test_mode_virtual_account_shows_test_warning_without_setting_meta_mode() {
+		$this->order->status                       = 'pending';
+		$this->order->date_paid                    = null;
+		$this->order->meta                         = array( Order_Sync::META_ATTEMPTS => array( 'ppay_mine' ) );
+		$this->order->payment_method               = 'outlinepay_virtual_account';
+
+		Order_Sync::apply(
+			$this->order,
+			self::payment(
+				array(
+					'status'          => 'awaiting_deposit',
+					'mode'            => 'test',
+					'virtual_account' => array(
+						'bank'           => 'KB',
+						'account_number' => '110-999-888',
+						'deadline'       => '2026-10-20T00:00:00Z',
+					),
+				)
+			)
+		);
+
+		$this->assertArrayNotHasKey( Order_Sync::META_MODE, $this->order->meta, 'META_MODE stays reserved for completed payments' );
+		$this->assertSame( '', Order_Display::paid_payment_id( $this->order ) );
+		$this->assertSame( 'test', $this->order->meta[ Order_Sync::META_VA ]['mode'] );
+		$this->assertTrue( Order_Display::is_test_payment( $this->order ) );
 	}
 }

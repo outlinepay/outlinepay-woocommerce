@@ -93,7 +93,8 @@ final class Site_Health {
 				$failed[ $check['code'] ] = $check;
 			}
 		}
-		$fresh = is_array( $last ) && (int) $last['ran_at'] >= $now - self::FRESH;
+		$answered = is_array( $last ) && array_key_exists( 'answered_at', $last ) ? (int) $last['answered_at'] : ( is_array( $last ) && isset( $last['ran_at'] ) ? (int) $last['ran_at'] : 0 );
+		$fresh    = is_array( $last ) && ! empty( $last['online'] ) && $answered >= $now - self::FRESH;
 		if ( $fresh ) {
 			foreach ( $last['checks'] as $check ) {
 				if ( empty( $check['ok'] ) && ! isset( $failed[ $check['code'] ] ) && ! isset( self::local_codes()[ $check['code'] ] ) ) {

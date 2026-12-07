@@ -58,6 +58,7 @@ class SiteIdentityTest extends TestCase {
 				return true;
 			}
 		);
+		Functions\when( 'as_unschedule_all_actions' )->justReturn( null );
 		// Any real HTTP call would go through here. None may happen on the copy path.
 		Functions\expect( 'wp_remote_request' )->never();
 	}
@@ -162,7 +163,18 @@ class SiteIdentityTest extends TestCase {
 		// wp_remote_request expected never(): no DELETE /installation went out.
 	}
 
-	public function test_i_moved_my_store_saves_the_address_and_only_updates_the_callback() {
+	public function test_multilingual_home_url_filter_does_not_trigger_copy_detection() {
+		$this->options['home'] = 'https://shop.example.com';
+		$this->connect_at( 'https://shop.example.com/' );
+		// Simulate WPML/Polylang filtering home_url() to /ko/.
+		$this->home = 'https://shop.example.com/ko/';
+
+		$this->assertSame( 'https://shop.example.com', Site_Identity::current() );
+		$this->assertFalse( Site_Identity::is_copy() );
+		$this->assertTrue( Settings::is_connected() );
+	}
+
+	public function test_i_moved_my_store_saves_the_address_and_updates_site_url_and_callback() {
 		$this->connect_at( 'https://shop.example.com/' );
 		$this->home = 'https://new-shop.example.com/';
 		$requests   = array();
@@ -186,7 +198,7 @@ class SiteIdentityTest extends TestCase {
 		$this->assertCount( 1, $requests );
 		$this->assertSame( 'PATCH', $requests[0][0] );
 		$this->assertSame( 'https://api.example.test/plugin/v1/installation', $requests[0][1] );
-		$this->assertSame( '{"callback_url":"https:\/\/new-shop.example.com\/wp-json\/outlinepay\/v1\/callback"}', $requests[0][2] );
+		$this->assertSame( '{"site_url":"https:\/\/new-shop.example.com\/","callback_url":"https:\/\/new-shop.example.com\/wp-json\/outlinepay\/v1\/callback"}', $requests[0][2] );
 	}
 
 	public function test_a_move_still_turns_payments_on_when_the_callback_update_fails() {

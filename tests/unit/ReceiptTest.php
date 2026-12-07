@@ -11,9 +11,41 @@ class ReceiptTest extends RefundTestCase {
 
 	const RECEIPT = 'https://www.cookiepayments.com/api/receipt?tid=QUJD';
 
+	protected function setUp(): void {
+		parent::setUp();
+		\Brain\Monkey\Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
+	}
+
 	public function test_a_paid_payment_with_a_receipt_stores_it() {
 		Order_Sync::apply( $this->order, self::payment( array( 'receipt_url' => self::RECEIPT ) ) );
 		$this->assertSame( self::RECEIPT, $this->order->meta[ Order_Sync::META_RECEIPT ] );
+	}
+
+	public function test_receipt_is_saved_before_payment_complete_runs() {
+		$seen_receipt = null;
+		$order        = new class( 42, $seen_receipt ) extends \WC_Order {
+			public $seen;
+			public function __construct( $id, &$seen ) {
+				parent::__construct( $id );
+				$this->seen = &$seen;
+			}
+			public function payment_complete( $transaction_id = '' ) {
+				$this->seen = $this->get_meta( Order_Sync::META_RECEIPT );
+				return parent::payment_complete( $transaction_id );
+			}
+		};
+		$order->status                           = 'pending';
+		$order->date_paid                        = null;
+		$order->total                            = '25000';
+		$order->currency                         = 'KRW';
+		$order->payment_method                   = 'outlinepay_card';
+		$order->meta[ Order_Sync::META_ATTEMPTS ] = array( 'ppay_mine' );
+		$this->order                             = $order;
+		\Brain\Monkey\Functions\when( 'wc_get_order' )->justReturn( $order );
+
+		Order_Sync::apply( $order, self::payment( array( 'receipt_url' => self::RECEIPT ) ) );
+
+		$this->assertSame( self::RECEIPT, $seen_receipt, 'META_RECEIPT must be set before payment_complete() fires order emails' );
 	}
 
 	public function test_a_receipt_of_a_payment_that_did_not_pay_the_order_is_not_stored() {

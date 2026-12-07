@@ -103,8 +103,10 @@ final class Self_Check_Mail {
 		}
 		$body[] = '';
 		$body[] = '진단 코드: ' . $code;
-		$body[] = '도움이 필요하면 이 코드를 결제대행사에 보내 주세요.';
+		$body[] = '도움이 필요하면 이 코드를 결제대행사에 보내 주십시오.';
 		$body[] = 'OutlinePay 페이지: ' . $page_url;
+		$body[] = '';
+		$body[] = 'WooCommerce > OutlinePay에서 "일일 점검 실패 시 이메일 받기"가 켜져 있어 이 메일이 발송되었습니다.';
 		$body[] = '';
 		$body[] = '----';
 		$body[] = '';
@@ -154,9 +156,14 @@ final class Self_Check_Mail {
 		};
 		add_filter( 'gettext', $filter, 999, 3 );
 
-		$lines = array();
+		$provider = Brand::connected() ? Brand::name_in( $locale ) : '';
+		$lines    = array();
 		foreach ( $result['checks'] as $check ) {
 			if ( empty( $check['ok'] ) ) {
+				if ( '' !== $provider && isset( $check['code'] ) && 'store_currency' === $check['code'] ) {
+					$check['detail']             = isset( $check['detail'] ) && is_array( $check['detail'] ) ? $check['detail'] : array();
+					$check['detail']['provider'] = $provider;
+				}
 				$lines[] = array(
 					'sentence' => Self_Check::sentence( $check ),
 					'who'      => Self_Check::who( $check['side'] ),

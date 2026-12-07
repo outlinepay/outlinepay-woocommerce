@@ -3,6 +3,7 @@ namespace OutlinePay\WooCommerce\Tests;
 
 use Brain\Monkey\Functions;
 use OutlinePay\WooCommerce\Launch_Page;
+use OutlinePay\WooCommerce\Order_Lock;
 use OutlinePay\WooCommerce\Order_Sync;
 
 /**
@@ -16,21 +17,39 @@ class LaunchPageTest extends TestCase {
 	/** @var \WC_Order */
 	private $order;
 
+	/** @var ArrayLockStore */
+	private $locks;
+
+	/** @var array<int, \WC_Order> */
+	private $orders_by_id = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 		Functions\stubTranslationFunctions();
 		Functions\stubEscapeFunctions();
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 		Functions\when( 'wp_kses_post' )->returnArg();
+		Functions\when( 'clean_post_cache' )->justReturn( null );
+		Functions\when( 'wp_cache_delete' )->justReturn( true );
+		Functions\when( 'wp_cache_supports' )->justReturn( false );
 
-		$this->order = new \WC_Order( 42 );
-		$order       = $this->order;
+		$this->locks = new ArrayLockStore();
+		Order_Lock::set_store( $this->locks );
+
+		$this->order              = new \WC_Order( 42 );
+		$this->orders_by_id       = array( 42 => $this->order );
+		$orders_by_id             = &$this->orders_by_id;
 		Functions\when( 'wc_get_order_id_by_order_key' )->justReturn( 42 );
 		Functions\when( 'wc_get_order' )->alias(
-			static function ( $id ) use ( $order ) {
-				return (int) $id === $order->get_id() ? $order : false;
+			static function ( $id ) use ( &$orders_by_id ) {
+				return isset( $orders_by_id[ (int) $id ] ) ? $orders_by_id[ (int) $id ] : false;
 			}
 		);
+	}
+
+	protected function tearDown(): void {
+		Order_Lock::set_store( null );
+		parent::tearDown();
 	}
 
 	private static function window( array $overrides = array() ) {
@@ -216,7 +235,8 @@ class LaunchPageTest extends TestCase {
 		$this->assertStringContainsString( '<input type="hidden" name="PRODUCTNAME" value="쿠키 상점 #42">', $html );
 		$this->assertStringContainsString( '<meta charset="UTF-8">', $html );
 		$this->assertStringContainsString( 'window.open("", "outlinepay_pay"', $html );
-		$this->assertStringContainsString( 'form.target = "_self"', $html );
+		$this->assertStringContainsString( 'form.setAttribute("target", "_self")', $html );
+		$this->assertStringNotContainsString( 'form.target =', $html );
 		$this->assertSame( 1, substr_count( $html, '<script' ), 'only the page\'s own inline script' );
 		$this->assertStringNotContainsString( '<script src', $html );
 	}
@@ -290,7 +310,8 @@ class LaunchPageTest extends TestCase {
 		$this->assertStringContainsString( 'canAutoSubmit = true;', $html );
 		$this->assertStringContainsString( 'if (canAutoSubmit)', $html );
 		$this->assertStringContainsString( 'outlinepay_launched_', $html );
-		$this->assertStringContainsString( 'form.submit();', $html );
+		$this->assertStringContainsString( 'HTMLFormElement.prototype.submit.call(form);', $html );
+		$this->assertStringNotContainsString( 'form.submit();', $html );
 		$this->assertStringContainsString( 'window.addEventListener("pageshow"', $html );
 	}
 
@@ -324,8 +345,39 @@ class LaunchPageTest extends TestCase {
 	public function test_forget_drops_the_record_only_when_there_is_one() {
 		$this->assertFalse( Launch_Page::forget( $this->order ) );
 		$this->store_launch();
-		$this->assertTrue( Launch_Page::forget( $this->order ) );
+		$this->assertFalse( Launch_Page::forget( $this->order, 'ppay_other' ), 'non-matching payment id keeps the form' );
+		$this->assertArrayHasKey( Order_Sync::META_LAUNCH, $this->order->meta );
+		$this->assertTrue( Launch_Page::forget( $this->order, 'ppay_abc' ), 'matching payment id drops the form' );
 		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $this->order->meta );
+	}
+
+	public function test_status_change_out_of_pending_and_trash_drop_the_form() {
+		$this->store_launch();
+		Launch_Page::on_status_changed( 42, 'failed', 'pending', $this->order );
+		$this->assertArrayHasKey( Order_Sync::META_LAUNCH, $this->order->meta, 'staying pending keeps the form' );
+
+		Launch_Page::on_status_changed( 42, 'pending', 'completed', $this->order );
+		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $this->order->meta );
+		$this->assertSame( 1, $this->order->saves );
+
+		$this->store_launch();
+		Launch_Page::on_trashed( 42 );
+		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $this->order->meta );
+		$this->assertSame( 2, $this->order->saves );
+
+		Launch_Page::on_trashed( 999 );
+		$this->assertSame( 2, $this->order->saves, 'non-order post id is ignored' );
+	}
+
+	public function test_resolve_rejects_cancelled_completed_and_trashed_orders() {
+		foreach ( array( 'cancelled', 'completed', 'trash' ) as $status ) {
+			$this->store_launch();
+			$this->order->status = $status;
+			$this->assertNull( Launch_Page::resolve( 'GET', 'wc_order_abc123', 'ppay_abc', self::NOW ), $status );
+		}
+		$this->store_launch();
+		$this->order->status = 'failed';
+		$this->assertNotNull( Launch_Page::resolve( 'GET', 'wc_order_abc123', 'ppay_abc', self::NOW ), 'failed order can still retry' );
 	}
 
 	public function test_a_cancelled_order_drops_its_form() {
@@ -348,11 +400,19 @@ class LaunchPageTest extends TestCase {
 	public function test_the_sweep_drops_expired_forms_and_keeps_live_ones() {
 		$live = new \WC_Order( 43 );
 		$live->meta[ Order_Sync::META_LAUNCH ] = Launch_Page::from_window( self::window(), 'ppay_live', 'Shop #43', self::NOW );
+		$this->orders_by_id[43]                = $live;
 		$this->store_launch();
 		$orders = array( $this->order, $live );
-		Functions\when( 'wc_get_orders' )->justReturn( $orders );
+		$query  = null;
+		Functions\when( 'wc_get_orders' )->alias(
+			static function ( $args ) use ( $orders, &$query ) {
+				$query = $args;
+				return $orders;
+			}
+		);
 
 		$this->assertSame( 0, Launch_Page::sweep_expired( self::NOW ), 'nothing has expired yet' );
+		$this->assertArrayNotHasKey( 'status', $query, 'sweep checks all statuses for orphaned launch forms' );
 		$this->assertSame( 2, Launch_Page::sweep_expired( self::NOW + 601 ) );
 		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $this->order->meta );
 		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $live->meta );
@@ -360,6 +420,13 @@ class LaunchPageTest extends TestCase {
 		$live->meta[ Order_Sync::META_LAUNCH ] = Launch_Page::from_window( self::window( array( 'expires_at' => gmdate( 'Y-m-d\TH:i:s\Z', self::NOW + 1200 ) ) ), 'ppay_live', 'Shop #43', self::NOW + 601 );
 		$this->assertSame( 0, Launch_Page::sweep_expired( self::NOW + 601 ), 'a newer attempt on the same order stays' );
 		$this->assertArrayHasKey( Order_Sync::META_LAUNCH, $live->meta );
+
+		// A locked order is skipped rather than raced.
+		$this->store_launch();
+		Order_Lock::acquire( 42 );
+		$this->assertSame( 0, Launch_Page::sweep_expired( self::NOW + 601 ) );
+		$this->assertArrayHasKey( Order_Sync::META_LAUNCH, $this->order->meta );
+		Order_Lock::release( 42 );
 	}
 
 	public function test_the_sweep_notes_an_expired_attempt_once() {

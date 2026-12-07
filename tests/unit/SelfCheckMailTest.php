@@ -102,6 +102,8 @@ class SelfCheckMailTest extends TestCase {
 		$this->assertStringContainsString( 'page=outlinepay', $mail['body'] );
 		$this->assertStringContainsString( 'USD', $mail['body'] );
 		$this->assertStringContainsString( 'Who acts next: You', $mail['body'] );
+		$this->assertStringContainsString( '도움이 필요하면 이 코드를 결제대행사에 보내 주십시오.', $mail['body'] );
+		$this->assertStringContainsString( 'WooCommerce > OutlinePay에서 "일일 점검 실패 시 이메일 받기"가 켜져 있어 이 메일이 발송되었습니다.', $mail['body'] );
 		$this->assertLessThan( strpos( $mail['body'], 'Diagnostic code' ), strpos( $mail['body'], '진단 코드' ), 'Korean first' );
 		$this->assertSame( self::NOW, $this->options[ Self_Check::OPTION_EMAILED_AT ] );
 
@@ -130,5 +132,51 @@ class SelfCheckMailTest extends TestCase {
 		$lines  = Self_Check_Mail::lines( $result, 'en_US' );
 		$this->assertCount( 1, $lines );
 		$this->assertSame( 'You', $lines[0]['who'] );
+	}
+
+	public function test_lines_use_locale_matching_provider_name_for_store_currency() {
+		Functions\when( 'wp_salt' )->justReturn( 'salt' );
+		Functions\when( 'home_url' )->justReturn( 'https://shop.example.com/' );
+		\OutlinePay\WooCommerce\Credentials::reset_cache();
+		$this->options[ \OutlinePay\WooCommerce\Settings::OPTION_INSTALLATION ] = array(
+			'status'   => 'connected',
+			'provider' => 'cookiepay',
+			'brand'    => array(
+				'name'    => 'CookiePay',
+				'name_ko' => '쿠키페이',
+			),
+		);
+		$this->options[ \OutlinePay\WooCommerce\Credentials::OPTION ] = \OutlinePay\WooCommerce\Credentials::seal(
+			json_encode(
+				array(
+					'token'          => 'olp_it_test_token',
+					'signing_secret' => 'olp_isec_test',
+				)
+			),
+			\OutlinePay\WooCommerce\Credentials::key()
+		);
+
+		$result = Self_Check::offline(
+			array(
+				Self_Check::check(
+					'store_currency',
+					false,
+					'store',
+					array(
+						'currency' => 'USD',
+						'accepted' => 'KRW',
+						'provider' => 'CookiePay',
+					)
+				),
+			),
+			'daily',
+			self::NOW
+		);
+
+		$ko = Self_Check_Mail::lines( $result, 'ko_KR' );
+		$en = Self_Check_Mail::lines( $result, 'en_US' );
+		$this->assertStringContainsString( '쿠키페이', $ko[0]['sentence'] );
+		$this->assertStringContainsString( 'CookiePay', $en[0]['sentence'] );
+		\OutlinePay\WooCommerce\Credentials::reset_cache();
 	}
 }

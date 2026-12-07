@@ -85,7 +85,7 @@ final class Return_Handler {
 		}
 
 		$order = wc_get_order( $order->get_id() );
-		if ( Launch_Page::forget( $order ) ) {
+		if ( Launch_Page::forget( $order, $pid ) ) {
 			// The shopper is back: this attempt's payment form is not posted again.
 			$order->save();
 		}

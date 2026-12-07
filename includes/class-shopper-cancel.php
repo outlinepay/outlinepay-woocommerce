@@ -115,8 +115,21 @@ final class Shopper_Cancel {
 	}
 
 	/**
-	 * Whether this user may cancel this order: ok, refunded (every rule holds
-	 * but a refund is already on the order), or no.
+	 * True when the shopper already asked to cancel and the refund is being
+	 * confirmed: the page says so instead of saying cancellation is unavailable.
+	 *
+	 * @param mixed $order   Order.
+	 * @param int   $user_id Current user id.
+	 * @return bool
+	 */
+	public static function is_pending( $order, $user_id ) {
+		return 'pending' === self::cancel_state( $order, $user_id );
+	}
+
+	/**
+	 * Whether this user may cancel this order: ok, pending (a shopper cancel is
+	 * already being confirmed), refunded (every rule holds but a refund is
+	 * already on the order), or no.
 	 *
 	 * @param mixed $order   Order.
 	 * @param int   $user_id Current user id.
@@ -142,6 +155,15 @@ final class Shopper_Cancel {
 		}
 		if ( null === Amount::to_krw( $order->get_total() ) ) {
 			return 'no';
+		}
+		foreach ( Refunds::pending( $order ) as $entry ) {
+			if ( 'shopper' === $entry['by'] ) {
+				return 'pending';
+			}
+		}
+		$unanswered = $order->get_meta( Refunds::META_UNANSWERED );
+		if ( is_array( $unanswered ) && array_key_exists( Refunds::SHOPPER_PREFIX . $order->get_id(), $unanswered ) ) {
+			return 'pending';
 		}
 		return (float) $order->get_total_refunded() > 0 || Refunds::has_any( $order ) ? 'refunded' : 'ok';
 	}
@@ -186,11 +208,16 @@ final class Shopper_Cancel {
 	 */
 	public static function render_form( $order_id ) {
 		$order = wc_get_order( $order_id );
-		if ( self::blocked_by_refund( $order, get_current_user_id() ) ) {
+		$state = self::cancel_state( $order, get_current_user_id() );
+		if ( 'pending' === $state ) {
+			echo '<p class="outlinepay-cancel-pending">' . esc_html__( 'Your cancellation is being confirmed. We will email you.', 'outlinepay-for-woocommerce' ) . '</p>';
+			return;
+		}
+		if ( 'refunded' === $state ) {
 			echo '<p class="outlinepay-cancel-unavailable">' . esc_html__( 'Cancellation is not available for this order. Contact the store.', 'outlinepay-for-woocommerce' ) . '</p>';
 			return;
 		}
-		if ( ! self::can_cancel( $order, get_current_user_id() ) ) {
+		if ( 'ok' !== $state ) {
 			return;
 		}
 		$confirm = __( 'Cancel this order? The full payment goes back to your card or account.', 'outlinepay-for-woocommerce' );
@@ -268,6 +295,9 @@ final class Shopper_Cancel {
 				$context['code'] = $error->get_error_code();
 				Logger::warning( 'Shopper cancel refused', $context );
 				if ( $error->is_transient() ) {
+					if ( 429 === $error->get_http_status() ) {
+						return self::result( 'error', __( 'This order is being updated. Try again in a moment.', 'outlinepay-for-woocommerce' ) );
+					}
 					return self::unanswered( $order, $amount );
 				}
 				return self::result( 'error', $refused );

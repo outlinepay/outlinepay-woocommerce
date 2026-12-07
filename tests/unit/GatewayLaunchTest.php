@@ -122,6 +122,61 @@ class GatewayLaunchTest extends RefundTestCase {
 		$this->assertSame( 'desktop', $this->requests[0]['body']['device'] );
 	}
 
+	public function test_empty_buyer_fields_omit_buyer_from_payment_request() {
+		$this->order->billing = array(
+			'first_name' => '',
+			'last_name'  => '',
+			'email'      => '',
+			'phone'      => '',
+			'postcode'   => '',
+			'state'      => '',
+			'city'       => '',
+			'address_1'  => '',
+			'address_2'  => '',
+		);
+		$this->answers[] = self::opened( array( 'window' => self::form_window() ) );
+
+		$this->gateway->process_payment( 42 );
+
+		$this->assertArrayNotHasKey( 'buyer', $this->requests[0]['body'] );
+	}
+
+	public function test_pg_in_second_error_detail_entry_triggers_methods_refresh() {
+		$queued = false;
+		Functions\when( 'as_enqueue_async_action' )->alias(
+			static function ( $hook ) use ( &$queued ) {
+				if ( 'outlinepay_refresh_methods_now' === $hook ) {
+					$queued = true;
+				}
+			}
+		);
+		Functions\when( 'as_has_scheduled_action' )->justReturn( false );
+		$this->answers[] = self::json(
+			400,
+			array(
+				'error' => array(
+					'code'    => 'invalid_request',
+					'details' => array(
+						array(
+							'param'   => 'amount',
+							'message' => 'bad amount',
+						),
+						array(
+							'param'   => 'pg',
+							'message' => 'pg not enabled',
+						),
+					),
+				),
+			)
+		);
+
+		$result = $this->gateway->process_payment( 42 );
+
+		$this->assertSame( 'failure', $result['result'] );
+		$this->assertTrue( $queued, 'pg in second detail entry still queues methods refresh' );
+		$this->assertSame( array( 'This payment method is not available right now. Choose another method.' ), $this->notices );
+	}
+
 	public function test_a_phone_asks_for_the_mobile_page() {
 		Functions\when( 'wp_is_mobile' )->justReturn( true );
 		$this->answers[] = self::opened( array( 'window' => self::form_window() ) );

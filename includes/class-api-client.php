@@ -449,9 +449,27 @@ class Api_Client {
 
 		$envelope = is_array( $decoded ) && isset( $decoded['error'] ) && is_array( $decoded['error'] ) ? $decoded['error'] : array();
 		$code     = isset( $envelope['code'] ) && is_string( $envelope['code'] ) ? $envelope['code'] : 'http_' . $status;
-		$message  = isset( $envelope['message'] ) && is_string( $envelope['message'] ) ? $envelope['message'] : '';
-		$param    = isset( $envelope['param'] ) && is_string( $envelope['param'] ) ? $envelope['param'] : null;
-		$payment  = is_array( $decoded ) && isset( $decoded['payment'] ) && is_array( $decoded['payment'] ) ? $decoded['payment'] : null;
+		$details  = array();
+		if ( isset( $envelope['details'] ) && is_array( $envelope['details'] ) ) {
+			foreach ( $envelope['details'] as $item ) {
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+				$entry = array();
+				if ( isset( $item['param'] ) && is_string( $item['param'] ) ) {
+					$entry['param'] = $item['param'];
+				}
+				if ( isset( $item['message'] ) && is_string( $item['message'] ) ) {
+					$entry['message'] = $item['message'];
+				}
+				if ( ! empty( $entry ) ) {
+					$details[] = $entry;
+				}
+			}
+		}
+		$message = isset( $details[0]['message'] ) ? $details[0]['message'] : ( isset( $envelope['message'] ) && is_string( $envelope['message'] ) ? $envelope['message'] : '' );
+		$param   = isset( $details[0]['param'] ) ? $details[0]['param'] : ( isset( $envelope['param'] ) && is_string( $envelope['param'] ) ? $envelope['param'] : null );
+		$payment = is_array( $decoded ) && isset( $decoded['payment'] ) && is_array( $decoded['payment'] ) ? $decoded['payment'] : null;
 
 		Logger::warning(
 			'API error on ' . $operation,
@@ -466,7 +484,7 @@ class Api_Client {
 			do_action( 'outlinepay_token_rejected' );
 		}
 
-		throw new Api_Error( $status, $code, $message, $param, $payment ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- never output; callers map codes to fixed notices.
+		throw new Api_Error( $status, $code, $message, $param, $payment, $details ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- never output; callers map codes to fixed notices.
 	}
 
 	/**

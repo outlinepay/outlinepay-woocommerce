@@ -124,28 +124,28 @@ class SettingsContractsTest extends TestCase {
 		$this->assertNull( Settings::pg_for_contract( Settings::contract_for_method( 'card' ) ) );
 	}
 
-	public function test_the_contract_name_follows_the_site_language() {
+	public function test_the_contract_name_follows_the_user_language() {
 		$contract = array( 'contract_type' => 3, 'label' => 'Authenticated general', 'label_ko' => '인증 일반' );
 
 		$this->assertSame( 'Authenticated general', Settings::contract_name( $contract ) );
-		Functions\when( 'get_locale' )->justReturn( 'ko_KR' );
+		Functions\when( 'get_user_locale' )->justReturn( 'ko_KR' );
 		$this->assertSame( '인증 일반', Settings::contract_name( $contract ) );
 		$this->assertSame( '인증 일반', Settings::contract_name( array( 'contract_type' => 3, 'label_ko' => '인증 일반' ) ) );
 		$this->assertSame( '9', Settings::contract_name( array( 'contract_type' => 9 ) ) );
 	}
 
-	public function test_the_contract_description_follows_the_site_language() {
+	public function test_the_contract_description_follows_the_user_language() {
 		$contract = array( 'contract_type' => 3, 'description' => 'Cards and wallets', 'description_ko' => '카드와 간편결제' );
 
 		$this->assertSame( 'Cards and wallets', Settings::contract_description( $contract ) );
 		$this->assertSame( '카드와 간편결제', Settings::contract_description( array( 'contract_type' => 3, 'description_ko' => '카드와 간편결제' ) ) );
 		$this->assertSame( '', Settings::contract_description( array( 'contract_type' => 3 ) ), 'none sent: no line' );
-		Functions\when( 'get_locale' )->justReturn( 'ko_KR' );
+		Functions\when( 'get_user_locale' )->justReturn( 'ko_KR' );
 		$this->assertSame( '카드와 간편결제', Settings::contract_description( $contract ) );
 		$this->assertSame( 'Cards and wallets', Settings::contract_description( array( 'contract_type' => 3, 'description' => 'Cards and wallets' ) ) );
 	}
 
-	public function test_the_pg_name_follows_the_site_language() {
+	public function test_the_pg_name_follows_the_user_language() {
 		Functions\stubTranslationFunctions();
 		$pg = array( 'pg' => 'KW', 'pg_name' => 'Kiwoom Pay', 'pg_name_ko' => '키움페이' );
 
@@ -155,7 +155,7 @@ class SettingsContractsTest extends TestCase {
 		$this->assertSame( 'Default', Settings::pg_name( array( 'pg' => '' ) ) );
 		$this->assertSame( 'Default', Settings::pg_name( array() ) );
 
-		Functions\when( 'get_locale' )->justReturn( 'ko_KR' );
+		Functions\when( 'get_user_locale' )->justReturn( 'ko_KR' );
 		$this->assertSame( '키움페이', Settings::pg_name( $pg ) );
 		$this->assertSame( 'Kiwoom Pay', Settings::pg_name( array( 'pg' => 'KW', 'pg_name' => 'Kiwoom Pay', 'pg_name_ko' => '' ) ) );
 		$this->assertSame( 'KW', Settings::pg_name( array( 'pg' => 'KW' ) ) );
