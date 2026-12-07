@@ -65,30 +65,47 @@ final class Switch_Guard {
 		$settled = array();
 		foreach ( $client->list_payments( $order_id ) as $payment ) {
 			$status = isset( $payment['status'] ) ? $payment['status'] : '';
-			if ( isset( $payment['id'] ) && in_array( $status, Unpaid_Guard::WAITING, true ) ) {
+			if ( isset( $payment['id'] ) && in_array( $status, Unpaid_Guard::EXPIRABLE, true ) ) {
 				try {
 					$payment = $client->expire_payment( $payment['id'] );
 					$status  = isset( $payment['status'] ) ? $payment['status'] : '';
-				} catch ( Api_Error $error ) {
-					// One refusal (a 409, a timeout) must not stop the rest.
-					Logger::warning(
-						'Expiring an attempt after a gateway switch failed',
+					Logger::info(
+						'Expired an open attempt after a gateway switch',
 						array(
 							'order_id'   => $order_id,
-							'payment_id' => $payment['id'],
-							'code'       => $error->get_error_code(),
+							'payment_id' => isset( $payment['id'] ) ? $payment['id'] : '',
+							'status'     => $status,
 						)
 					);
-					continue;
+				} catch ( Api_Error $error ) {
+					if ( 409 === $error->get_http_status() ) {
+						try {
+							$payment = $client->get_payment( $payment['id'] );
+							$status  = isset( $payment['status'] ) ? $payment['status'] : '';
+						} catch ( Api_Error $read_error ) {
+							Logger::warning(
+								'Reading an attempt after a 409 expire refusal failed',
+								array(
+									'order_id'   => $order_id,
+									'payment_id' => $payment['id'],
+									'code'       => $read_error->get_error_code(),
+								)
+							);
+							continue;
+						}
+					} else {
+						// One refusal (a timeout, a server error) must not stop the rest.
+						Logger::warning(
+							'Expiring an attempt after a gateway switch failed',
+							array(
+								'order_id'   => $order_id,
+								'payment_id' => $payment['id'],
+								'code'       => $error->get_error_code(),
+							)
+						);
+						continue;
+					}
 				}
-				Logger::info(
-					'Expired an open attempt after a gateway switch',
-					array(
-						'order_id'   => $order_id,
-						'payment_id' => isset( $payment['id'] ) ? $payment['id'] : '',
-						'status'     => $status,
-					)
-				);
 			}
 			if ( in_array( $status, array( 'paid', 'needs_review' ), true ) ) {
 				$settled[] = $payment;

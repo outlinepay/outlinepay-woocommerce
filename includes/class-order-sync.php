@@ -732,7 +732,17 @@ final class Order_Sync {
 	 * @param int $order_id Order id.
 	 * @return void
 	 */
-	private static function forget_cached_order( $order_id ) {
+	public static function forget_cached_order( $order_id ) {
+		if ( function_exists( 'wc_get_container' ) && class_exists( '\Automattic\WooCommerce\Caches\OrderCache' ) ) {
+			try {
+				$cache = wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class );
+				if ( is_object( $cache ) && method_exists( $cache, 'remove' ) ) {
+					$cache->remove( $order_id );
+				}
+			} catch ( \Throwable $error ) {
+				unset( $error );
+			}
+		}
 		if ( function_exists( 'wp_cache_flush_runtime' ) && function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_runtime' ) ) {
 			wp_cache_flush_runtime();
 			return;

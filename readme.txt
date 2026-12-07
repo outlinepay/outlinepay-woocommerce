@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 9.9
 WC tested up to: 11.2
-Stable tag: 0.7.7
+Stable tag: 0.7.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -147,6 +147,11 @@ CookiePay is the payment provider that takes the payment. The shopper clicks Pay
 CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 
 == Changelog ==
+
+= 0.7.8 =
+* Issued virtual accounts waiting for a deposit are no longer expired early when WooCommerce checks unpaid orders or when a shopper switches payment methods.
+* When a shopper switches payment methods and closing an open OutlinePay attempt returns a conflict, the plugin reads the payment back so a paid or under-review attempt stops a double charge.
+* Payment starts, store refunds, and shopper cancellations now reload the latest order state under the order lock so concurrent callbacks cannot overwrite order metadata or record duplicate notes.
 
 = 0.7.7 =
 * Held refund notes and messages now state that the approval link went to the merchant email on file with your payment provider.

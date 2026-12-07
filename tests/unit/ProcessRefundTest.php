@@ -398,4 +398,87 @@ class ProcessRefundTest extends RefundTestCase {
 		$this->assertArrayNotHasKey( 'merchant_email', $saved );
 		$this->assertArrayNotHasKey( 'token', $saved );
 	}
+
+	public function test_process_reloads_fresh_order_under_lock_and_refuses_when_settled_changed() {
+		$stale = $this->order;
+		$fresh = new \WC_Order( 42 );
+		$fresh->status                              = 'processing';
+		$fresh->meta[ Order_Sync::META_PAYMENT_ID ] = 'ppay_mine';
+		$fresh->meta[ Order_Sync::META_SETTLED ]    = 'double';
+		$fresh->refunds[]                           = new \WC_Order_Refund( 900, '5000' );
+
+		$flushed = 0;
+		Functions\when( 'wp_cache_flush_runtime' )->alias(
+			static function () use ( &$flushed ) {
+				++$flushed;
+				return true;
+			}
+		);
+		$reads = 0;
+		Functions\when( 'wc_get_order' )->alias(
+			static function ( $id ) use ( &$reads, $stale, $fresh ) {
+				if ( 42 !== (int) $id ) {
+					return false;
+				}
+				++$reads;
+				return 1 === $reads ? $stale : $fresh;
+			}
+		);
+
+		$result = Refunds::process( 42, 5000 );
+
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertStringContainsString( 'no OutlinePay payment that can be refunded here', $result->get_error_message() );
+		$this->assertSame( array(), $this->requests );
+		$this->assertSame( 1, $flushed );
+		$this->assertSame( array(), $this->locks->rows );
+	}
+
+	public function test_process_reloads_fresh_order_under_lock_and_sees_concurrent_pending_refund() {
+		$stale = $this->order;
+		$fresh = new \WC_Order( 42 );
+		$fresh->status                              = 'processing';
+		$fresh->meta[ Order_Sync::META_PAYMENT_ID ] = 'ppay_mine';
+		$fresh->refunds[]                           = new \WC_Order_Refund( 900, '5000' );
+		Refunds::remember_pending( $fresh, 'pref_concurrent', 5000, 'store' );
+
+		$reads = 0;
+		Functions\when( 'wc_get_order' )->alias(
+			static function ( $id ) use ( &$reads, $stale, $fresh ) {
+				if ( 42 !== (int) $id ) {
+					return false;
+				}
+				++$reads;
+				return 1 === $reads ? $stale : $fresh;
+			}
+		);
+
+		$result = Refunds::process( 42, 5000 );
+
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertStringContainsString( 'pref_concurrent', $result->get_error_message() );
+		$this->assertSame( array(), $this->requests );
+		$this->assertSame( array(), $this->locks->rows );
+	}
+
+	public function test_process_returns_order_not_found_when_fresh_reload_under_lock_fails() {
+		$stale = $this->order;
+		$reads = 0;
+		Functions\when( 'wc_get_order' )->alias(
+			static function ( $id ) use ( &$reads, $stale ) {
+				if ( 42 !== (int) $id ) {
+					return false;
+				}
+				++$reads;
+				return 1 === $reads ? $stale : false;
+			}
+		);
+
+		$result = Refunds::process( 42, 5000 );
+
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'This order could not be found.', $result->get_error_message() );
+		$this->assertSame( array(), $this->requests );
+		$this->assertSame( array(), $this->locks->rows );
+	}
 }

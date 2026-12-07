@@ -451,4 +451,105 @@ class GatewayLaunchTest extends RefundTestCase {
 		$this->assertSame( array( 'This payment method is not available right now. Choose another method.' ), $this->notices );
 		$this->assertStringContainsString( 'has not enabled this method for the store.', $this->order->notes[0] );
 	}
+
+	public function test_process_payment_refuses_calmly_when_order_lock_is_held() {
+		$this->locks->rows['outlinepay_lock_42'] = time() . '|other';
+		$this->answers[]                         = self::opened( array( 'window' => self::form_window() ) );
+
+		$result = $this->gateway->process_payment( 42 );
+
+		$this->assertSame( 'failure', $result['result'] );
+		$this->assertSame( array( 'This order is being updated. Try again in a moment.' ), $this->notices );
+		$this->assertArrayNotHasKey( Order_Sync::META_PAYMENT_ID, $this->order->meta );
+		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $this->order->meta );
+	}
+
+	public function test_process_payment_reloads_fresh_order_and_redirects_when_paid_mid_flight() {
+		$stale  = $this->order;
+		$fresh  = new \WC_Order( 42 );
+		$fresh->status = 'processing';
+		$fresh->meta[ Order_Sync::META_PAYMENT_ID ] = 'ppay_earlier';
+		$fresh->meta[ Order_Sync::META_ATTEMPTS ]   = array( 'ppay_earlier' );
+
+		$reads = 0;
+		Functions\when( 'wc_get_order' )->alias(
+			static function ( $id ) use ( &$reads, $stale, $fresh ) {
+				if ( 42 !== (int) $id ) {
+					return false;
+				}
+				++$reads;
+				return 1 === $reads ? $stale : $fresh;
+			}
+		);
+
+		$this->answers[] = self::opened( array( 'window' => self::form_window() ) );
+		$result          = $this->gateway->process_payment( 42 );
+
+		$this->assertSame( 'success', $result['result'] );
+		$this->assertSame( $fresh->get_checkout_order_received_url(), $result['redirect'] );
+		$this->assertSame( 'ppay_earlier', $fresh->meta[ Order_Sync::META_PAYMENT_ID ], 'paid payment id is not overwritten' );
+		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $fresh->meta );
+		$this->assertSame( array( 'ppay_earlier', 'ppay_new' ), Order_Sync::attempts( $fresh ) );
+		$this->assertSame( array(), $this->locks->rows, 'lock is released' );
+	}
+
+	public function test_process_payment_redirects_when_order_moved_to_deposit_hold_mid_flight() {
+		$stale = $this->order;
+		$fresh = new \WC_Order( 42 );
+		$fresh->status = 'on-hold';
+		$fresh->meta[ Order_Sync::META_HOLD ]       = 'deposit';
+		$fresh->meta[ Order_Sync::META_PAYMENT_ID ] = 'ppay_va';
+		$fresh->meta[ Order_Sync::META_ATTEMPTS ]   = array( 'ppay_va' );
+
+		$reads = 0;
+		Functions\when( 'wc_get_order' )->alias(
+			static function ( $id ) use ( &$reads, $stale, $fresh ) {
+				if ( 42 !== (int) $id ) {
+					return false;
+				}
+				++$reads;
+				return 1 === $reads ? $stale : $fresh;
+			}
+		);
+
+		$this->answers[] = self::opened( array( 'window' => self::form_window() ) );
+		$result          = $this->gateway->process_payment( 42 );
+
+		$this->assertSame( 'success', $result['result'] );
+		$this->assertSame( $fresh->get_checkout_order_received_url(), $result['redirect'] );
+		$this->assertSame( 'ppay_va', $fresh->meta[ Order_Sync::META_PAYMENT_ID ] );
+		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $fresh->meta );
+		$this->assertSame( array( 'ppay_va', 'ppay_new' ), Order_Sync::attempts( $fresh ) );
+		$this->assertSame( array(), $this->locks->rows );
+	}
+
+	public function test_process_payment_refuses_when_order_moved_to_review_hold_mid_flight() {
+		$stale = $this->order;
+		$fresh = new \WC_Order( 42 );
+		$fresh->status = 'on-hold';
+		$fresh->meta[ Order_Sync::META_HOLD ]       = 'review';
+		$fresh->meta[ Order_Sync::META_PAYMENT_ID ] = 'ppay_rev';
+		$fresh->meta[ Order_Sync::META_ATTEMPTS ]   = array( 'ppay_rev' );
+
+		$reads = 0;
+		Functions\when( 'wc_get_order' )->alias(
+			static function ( $id ) use ( &$reads, $stale, $fresh ) {
+				if ( 42 !== (int) $id ) {
+					return false;
+				}
+				++$reads;
+				return 1 === $reads ? $stale : $fresh;
+			}
+		);
+
+		$this->answers[] = self::opened( array( 'window' => self::form_window() ) );
+		$result          = $this->gateway->process_payment( 42 );
+
+		$this->assertSame( 'failure', $result['result'] );
+		$this->assertSame( array( 'This order cannot be paid right now. Contact the store.' ), $this->notices );
+		$this->assertSame( 'ppay_rev', $fresh->meta[ Order_Sync::META_PAYMENT_ID ] );
+		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $fresh->meta );
+		$this->assertSame( array( 'ppay_rev', 'ppay_new' ), Order_Sync::attempts( $fresh ) );
+		$this->assertSame( array(), $this->locks->rows );
+	}
 }

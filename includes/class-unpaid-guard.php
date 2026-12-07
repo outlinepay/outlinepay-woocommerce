@@ -20,7 +20,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Unpaid_Guard {
 
-	const WAITING = array( 'awaiting_payment', 'awaiting_deposit' );
+	const EXPIRABLE = array( 'awaiting_payment' );
+	const WAITING   = array( 'awaiting_payment', 'awaiting_deposit' );
 
 	const CANCEL      = 'cancel';
 	const KEEP        = 'keep';
@@ -97,7 +98,7 @@ final class Unpaid_Guard {
 		try {
 			$payments = $client->list_payments( $order->get_id() );
 			foreach ( $payments as $index => $payment ) {
-				if ( isset( $payment['status'], $payment['id'] ) && in_array( $payment['status'], self::WAITING, true ) ) {
+				if ( isset( $payment['status'], $payment['id'] ) && in_array( $payment['status'], self::EXPIRABLE, true ) ) {
 					$payments[ $index ] = $client->expire_payment( $payment['id'] );
 					Logger::info(
 						'Expired an open attempt before cancelling',

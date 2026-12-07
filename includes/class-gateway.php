@@ -308,7 +308,9 @@ class Gateway extends \WC_Payment_Gateway {
 			return $this->refuse( __( 'The payment could not be started. Try again in a moment.', 'outlinepay-for-woocommerce' ) );
 		}
 
-		$window = isset( $payment['window'] ) && is_array( $payment['window'] ) ? $payment['window'] : array();
+		$launch   = null;
+		$redirect = '';
+		$window   = isset( $payment['window'] ) && is_array( $payment['window'] ) ? $payment['window'] : array();
 		if ( isset( $window['type'] ) && 'form' === $window['type'] ) {
 			// The provider's window opens with a form: the store's launch page posts it.
 			$launch = Launch_Page::from_window( $window, $payment['id'], $product_name, time() );
@@ -323,8 +325,6 @@ class Gateway extends \WC_Payment_Gateway {
 				Order_Sync::note_refused( $order, 'bad_answer', $this->outlinepay_method );
 				return $this->refuse( __( 'The payment could not be started. Try again in a moment.', 'outlinepay-for-woocommerce' ) );
 			}
-			$order->update_meta_data( Order_Sync::META_LAUNCH, $launch );
-			$redirect = Launch_Page::url( $order, $payment['id'] );
 		} else {
 			$redirect = isset( $payment['redirect_url'] ) && is_string( $payment['redirect_url'] ) ? $payment['redirect_url'] : '';
 			if ( ! preg_match( '#^https?://#i', $redirect ) ) {
@@ -332,18 +332,49 @@ class Gateway extends \WC_Payment_Gateway {
 				Order_Sync::note_refused( $order, 'bad_answer', $this->outlinepay_method );
 				return $this->refuse( __( 'The payment could not be started. Try again in a moment.', 'outlinepay-for-woocommerce' ) );
 			}
-			// One launch slot per order: an earlier attempt's form is not posted again.
-			Launch_Page::forget( $order );
 		}
 
-		$order->update_meta_data( Order_Sync::META_PAYMENT_ID, $payment['id'] );
-		Order_Sync::add_attempt( $order, $payment['id'] );
-		Order_Sync::note_attempt( $order, $payment['id'], 'started' );
-		$order->save();
+		$order_id = $order->get_id();
+		if ( ! Order_Lock::acquire( $order_id ) ) {
+			return $this->refuse( __( 'This order is being updated. Try again in a moment.', 'outlinepay-for-woocommerce' ) );
+		}
+
+		try {
+			Order_Sync::forget_cached_order( $order_id );
+			$fresh = wc_get_order( $order_id );
+			$fresh = $fresh instanceof \WC_Order ? $fresh : $order;
+
+			Order_Sync::add_attempt( $fresh, $payment['id'] );
+			if ( $fresh->is_paid() || $fresh->has_status( 'on-hold' ) ) {
+				$fresh->save();
+				if ( $fresh->is_paid() || 'deposit' === $fresh->get_meta( Order_Sync::META_HOLD ) ) {
+					return array(
+						'result'   => 'success',
+						'redirect' => $this->get_return_url( $fresh ),
+					);
+				}
+				return $this->refuse( __( 'This order cannot be paid right now. Contact the store.', 'outlinepay-for-woocommerce' ) );
+			}
+
+			if ( null !== $launch ) {
+				$fresh->update_meta_data( Order_Sync::META_LAUNCH, $launch );
+				$redirect = Launch_Page::url( $fresh, $payment['id'] );
+			} else {
+				// One launch slot per order: an earlier attempt's form is not posted again.
+				Launch_Page::forget( $fresh );
+			}
+
+			$fresh->update_meta_data( Order_Sync::META_PAYMENT_ID, $payment['id'] );
+			Order_Sync::note_attempt( $fresh, $payment['id'], 'started' );
+			$fresh->save();
+		} finally {
+			Order_Lock::release( $order_id );
+		}
+
 		Logger::info(
 			'Payment opened',
 			array(
-				'order_id'   => $order->get_id(),
+				'order_id'   => $order_id,
 				'payment_id' => $payment['id'],
 				'method'     => $this->outlinepay_method,
 			)

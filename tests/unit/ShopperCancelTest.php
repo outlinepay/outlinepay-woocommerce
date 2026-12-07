@@ -342,4 +342,126 @@ class ShopperCancelTest extends RefundTestCase {
 			'cancelled'   => array( self::json( 200, self::refund( array( 'status' => 'failed', 'failure_code' => 'already_cancelled' ) ) ), 'Contact the store' ),
 		);
 	}
+
+	public function test_cancel_flushes_order_cache_before_reloading_under_lock() {
+		$stale = $this->order;
+		$fresh = new \WC_Order( 42 );
+		$fresh->status                              = 'processing';
+		$fresh->customer_id                         = self::USER;
+		$fresh->date_paid                           = '2026-10-17T10:00:00+00:00';
+		$fresh->meta[ Order_Sync::META_PAYMENT_ID ] = 'ppay_mine';
+		$fresh->refunds[]                           = new \WC_Order_Refund( 1, '1000' );
+
+		$events = array();
+		Functions\when( 'wp_cache_flush_runtime' )->alias(
+			static function () use ( &$events ) {
+				$events[] = 'flush';
+				return true;
+			}
+		);
+		$reads = 0;
+		Functions\when( 'wc_get_order' )->alias(
+			static function ( $id ) use ( &$reads, &$events, $stale, $fresh ) {
+				if ( 42 !== (int) $id ) {
+					return false;
+				}
+				++$reads;
+				$events[] = 'read-' . $reads;
+				return 1 === $reads ? $stale : $fresh;
+			}
+		);
+
+		$result = $this->cancel();
+
+		$this->assertSame( 'error', $result['type'] );
+		$this->assertSame( array(), $this->requests );
+		$this->assertSame( array( 'read-1', 'flush', 'read-2' ), $events );
+		$this->assertSame( array(), $this->locks->rows );
+	}
+
+	public function test_cancel_does_not_duplicate_refund_or_note_when_succeeded_refund_is_already_done() {
+		$order = $this->order;
+		$this->set_cancel_client_with_side_effect(
+			static function () use ( $order ) {
+				$order->status                        = 'cancelled';
+				$order->meta[ Refunds::META_DONE ]    = array( 'pref_one' );
+			},
+			self::json( 200, self::refund( array( 'requested_by' => 'shopper', 'refund_id' => 'shopper-cancel-42' ) ) )
+		);
+
+		$result = $this->cancel();
+
+		$this->assertSame( 'success', $result['type'] );
+		$this->assertSame( 'Your order is cancelled. The full payment goes back to your card or account.', $result['message'] );
+		$this->assertCount( 0, $order->refunds, 'add_wc_refund was not called again' );
+		$this->assertSame( array(), $order->notes, 'no duplicate note' );
+	}
+
+	public function test_cancel_returns_refused_when_succeeded_refund_is_already_done_but_order_not_cancelled() {
+		$order = $this->order;
+		$this->set_cancel_client_with_side_effect(
+			static function () use ( $order ) {
+				$order->meta[ Refunds::META_DONE ] = array( 'pref_one' );
+			},
+			self::json( 200, self::refund( array( 'requested_by' => 'shopper', 'refund_id' => 'shopper-cancel-42' ) ) )
+		);
+
+		$result = $this->cancel();
+
+		$this->assertSame( 'error', $result['type'] );
+		$this->assertSame( 'This order cannot be cancelled online. Contact the store.', $result['message'] );
+		$this->assertCount( 0, $order->refunds );
+		$this->assertSame( array(), $order->notes );
+	}
+
+	public function test_cancel_does_not_duplicate_note_when_failed_refund_is_already_done() {
+		$order = $this->order;
+		$this->set_cancel_client_with_side_effect(
+			static function () use ( $order ) {
+				$order->meta[ Refunds::META_DONE ] = array( 'pref_one' );
+			},
+			self::json( 200, self::refund( array( 'status' => 'failed', 'failure_code' => 'not_cancellable', 'requested_by' => 'shopper', 'refund_id' => 'shopper-cancel-42' ) ) )
+		);
+
+		$result = $this->cancel();
+
+		$this->assertSame( 'error', $result['type'] );
+		$this->assertSame( 'This order cannot be cancelled online. Contact the store.', $result['message'] );
+		$this->assertSame( array(), $order->notes );
+		$this->assertSame( 0, $order->saves );
+	}
+
+	public function test_cancel_does_not_duplicate_note_when_pending_refund_is_already_pending() {
+		$order = $this->order;
+		$this->set_cancel_client_with_side_effect(
+			static function () use ( $order ) {
+				Refunds::remember_pending( $order, 'pref_one', 25000, 'shopper' );
+			},
+			self::json( 200, self::refund( array( 'status' => 'pending', 'requested_by' => 'shopper', 'refund_id' => 'shopper-cancel-42' ) ) )
+		);
+
+		$result = $this->cancel();
+
+		$this->assertSame( 'notice', $result['type'] );
+		$this->assertSame( 'Your cancellation is being confirmed. We will email you.', $result['message'] );
+		$this->assertSame( array(), $order->notes );
+		$this->assertSame( 0, $order->saves );
+	}
+
+	private function set_cancel_client_with_side_effect( callable $side_effect, array $answer ) {
+		Refunds::set_client_factory(
+			static function () use ( $side_effect, $answer ) {
+				return new \OutlinePay\WooCommerce\Api_Client(
+					static function () {
+						return 'olp_it_test_token';
+					},
+					static function () use ( $side_effect, $answer ) {
+						$side_effect();
+						return $answer;
+					},
+					'https://api.example.test/plugin/v1'
+				);
+			}
+		);
+	}
 }

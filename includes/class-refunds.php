@@ -116,11 +116,22 @@ final class Refunds {
 		if ( ! Api_Client::valid_payment_id( $payment_id ) || '' !== (string) $order->get_meta( Order_Sync::META_SETTLED ) ) {
 			return self::error( __( 'This order has no OutlinePay payment that can be refunded here. Refund it in your payment provider\'s dashboard.', 'outlinepay-for-woocommerce' ) );
 		}
-		if ( ! Order_Lock::acquire( $order->get_id() ) ) {
+		$order_id = $order->get_id();
+		if ( ! Order_Lock::acquire( $order_id ) ) {
 			return self::error( __( 'This order is being updated. Try again in a moment.', 'outlinepay-for-woocommerce' ) );
 		}
 
 		try {
+			Order_Sync::forget_cached_order( $order_id );
+			$fresh = wc_get_order( $order_id );
+			if ( ! $fresh instanceof \WC_Order ) {
+				return self::error( __( 'This order could not be found.', 'outlinepay-for-woocommerce' ) );
+			}
+			$order      = $fresh;
+			$payment_id = $order->get_meta( Order_Sync::META_PAYMENT_ID );
+			if ( ! Api_Client::valid_payment_id( $payment_id ) || '' !== (string) $order->get_meta( Order_Sync::META_SETTLED ) ) {
+				return self::error( __( 'This order has no OutlinePay payment that can be refunded here. Refund it in your payment provider\'s dashboard.', 'outlinepay-for-woocommerce' ) );
+			}
 			$wc_refund = self::find_new_refund( $order, $krw );
 			if ( ! $wc_refund ) {
 				Logger::warning( 'Refund row not found', array( 'order_id' => $order->get_id() ) );
@@ -239,7 +250,7 @@ final class Refunds {
 					return self::error( __( 'OutlinePay is confirming this refund with the payment provider. It will appear on this order automatically once confirmed.', 'outlinepay-for-woocommerce' ) );
 			}
 		} finally {
-			Order_Lock::release( $order->get_id() );
+			Order_Lock::release( $order_id );
 		}
 	}
 

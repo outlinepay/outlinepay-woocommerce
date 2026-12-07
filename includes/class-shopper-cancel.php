@@ -250,6 +250,7 @@ final class Shopper_Cancel {
 
 		try {
 			// Read again under the lock: a double click or a callback may have changed it.
+			Order_Sync::forget_cached_order( $order_id );
 			$order = wc_get_order( $order_id );
 			if ( ! self::can_cancel( $order, $user_id ) ) {
 				return self::result( 'error', $refused );
@@ -282,6 +283,12 @@ final class Shopper_Cancel {
 
 			switch ( $refund['status'] ) {
 				case 'succeeded':
+					if ( in_array( $refund['id'], Refunds::done_ids( $order ), true ) ) {
+						if ( $order->has_status( 'cancelled' ) ) {
+							return self::result( 'success', __( 'Your order is cancelled. The full payment goes back to your card or account.', 'outlinepay-for-woocommerce' ) );
+						}
+						return self::result( 'error', $refused );
+					}
 					Refunds::add_wc_refund(
 						$order,
 						$refund,
@@ -297,6 +304,9 @@ final class Shopper_Cancel {
 					return self::result( 'success', __( 'Your order is cancelled. The full payment goes back to your card or account.', 'outlinepay-for-woocommerce' ) );
 
 				case 'failed':
+					if ( in_array( $refund['id'], Refunds::done_ids( $order ), true ) ) {
+						return self::result( 'error', $refused );
+					}
 					Refunds::mark_done( $order, $refund['id'] );
 					Notes::write(
 						$order,
@@ -312,6 +322,9 @@ final class Shopper_Cancel {
 					return self::result( 'error', $refused );
 
 				default:
+					if ( isset( Refunds::pending( $order )[ $refund['id'] ] ) ) {
+						return self::result( 'notice', __( 'Your cancellation is being confirmed. We will email you.', 'outlinepay-for-woocommerce' ) );
+					}
 					Refunds::remember_pending( $order, $refund['id'], $refund['amount'], 'shopper' );
 					if ( ! empty( $refund['awaiting_approval'] ) ) {
 						// Held for the merchant's approval. The shopper hears the same

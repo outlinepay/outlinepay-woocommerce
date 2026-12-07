@@ -13,16 +13,24 @@ class SwitchGuardTest extends TestCase {
 	private $requests = array();
 
 	/**
-	 * A client answering list with $list and each expire from $expires (by id).
+	 * A client answering list with $list, each expire from $expires (by id), and
+	 * each get_payment from $gets (by id).
 	 */
-	private function client( array $list, array $expires ) {
+	private function client( array $list, array $expires, array $gets = array() ) {
 		$requests = &$this->requests;
 		return new Api_Client(
 			static function () {
 				return 'olp_it_test_TOKEN';
 			},
-			static function ( $method, $url, $headers, $body, $timeout ) use ( &$requests, $list, $expires ) {
+			static function ( $method, $url, $headers, $body, $timeout ) use ( &$requests, $list, $expires, $gets ) {
 				$requests[] = array( $method, $url, $timeout );
+				if ( 'GET' === $method && preg_match( '#/payments/(ppay_\w+)$#', $url, $m ) ) {
+					$answer = isset( $gets[ $m[1] ] ) ? $gets[ $m[1] ] : self::ok( $m[1], 'expired' );
+					if ( $answer instanceof Api_Error ) {
+						throw $answer;
+					}
+					return $answer;
+				}
 				if ( 'GET' === $method ) {
 					return array(
 						'status' => 200,
@@ -72,11 +80,108 @@ class SwitchGuardTest extends TestCase {
 					'body'   => '{"error":{"code":"invalid_request"}}',
 				),
 				'ppay_b' => self::ok( 'ppay_b', 'paid' ),
+			),
+			array(
+				'ppay_a' => self::ok( 'ppay_a', 'expired' ),
 			)
 		);
 		$settled = Switch_Guard::find_settled( 42, $client );
 		$this->assertSame( 'ppay_b', $settled['id'] );
-		$this->assertCount( 3, $this->requests, 'list, then both expires' );
+		$this->assertCount( 4, $this->requests, 'list, expire a (409), get a, then expire b' );
+	}
+
+	public function test_a_409_on_expire_reads_the_payment_back_and_blocks_when_paid() {
+		$client  = $this->client(
+			array(
+				array(
+					'id'     => 'ppay_a',
+					'status' => 'awaiting_payment',
+				),
+			),
+			array(
+				'ppay_a' => array(
+					'status' => 409,
+					'body'   => '{"error":{"code":"invalid_request"}}',
+				),
+			),
+			array(
+				'ppay_a' => self::ok( 'ppay_a', 'paid' ),
+			)
+		);
+		$settled = Switch_Guard::find_settled( 42, $client );
+		$this->assertSame( 'ppay_a', $settled['id'] );
+		$this->assertSame( 'paid', $settled['status'] );
+	}
+
+	public function test_a_409_on_expire_reads_the_payment_back_and_blocks_when_needs_review() {
+		$client  = $this->client(
+			array(
+				array(
+					'id'     => 'ppay_a',
+					'status' => 'awaiting_payment',
+				),
+			),
+			array(
+				'ppay_a' => array(
+					'status' => 409,
+					'body'   => '{"error":{"code":"invalid_request"}}',
+				),
+			),
+			array(
+				'ppay_a' => self::ok( 'ppay_a', 'needs_review' ),
+			)
+		);
+		$settled = Switch_Guard::find_settled( 42, $client );
+		$this->assertSame( 'ppay_a', $settled['id'] );
+		$this->assertSame( 'needs_review', $settled['status'] );
+	}
+
+	public function test_a_failed_read_after_409_logs_a_warning_and_continues_to_other_attempts() {
+		$client  = $this->client(
+			array(
+				array(
+					'id'     => 'ppay_a',
+					'status' => 'awaiting_payment',
+				),
+				array(
+					'id'     => 'ppay_b',
+					'status' => 'paid',
+				),
+			),
+			array(
+				'ppay_a' => array(
+					'status' => 409,
+					'body'   => '{"error":{"code":"invalid_request"}}',
+				),
+			),
+			array(
+				'ppay_a' => new Api_Error( 0, 'network_error' ),
+			)
+		);
+		$settled = Switch_Guard::find_settled( 42, $client );
+		$this->assertSame( 'ppay_b', $settled['id'] );
+		$this->assertStringContainsString( 'Reading an attempt after a 409 expire refusal failed', implode( "\n", $this->log_lines ) );
+	}
+
+	public function test_awaiting_deposit_is_not_expired_on_gateway_switch() {
+		$client  = $this->client(
+			array(
+				array(
+					'id'     => 'ppay_va',
+					'status' => 'awaiting_deposit',
+				),
+				array(
+					'id'     => 'ppay_card',
+					'status' => 'awaiting_payment',
+				),
+			),
+			array(
+				'ppay_card' => self::ok( 'ppay_card', 'expired' ),
+			)
+		);
+		$this->assertNull( Switch_Guard::find_settled( 42, $client ) );
+		$this->assertCount( 2, $this->requests, 'list plus expire for awaiting_payment only' );
+		$this->assertStringContainsString( '/payments/ppay_card/expire', $this->requests[1][1] );
 	}
 
 	public function test_a_network_error_on_one_expire_is_skipped_too() {
@@ -84,7 +189,7 @@ class SwitchGuardTest extends TestCase {
 			array(
 				array(
 					'id'     => 'ppay_a',
-					'status' => 'awaiting_deposit',
+					'status' => 'awaiting_payment',
 				),
 				array(
 					'id'     => 'ppay_b',

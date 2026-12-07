@@ -216,4 +216,7 @@ class WC_Payment_Gateway {
 	public function supports( $feature ) {
 		return in_array( $feature, (array) $this->supports, true );
 	}
+	public function get_return_url( $order = null ) {
+		return $order instanceof WC_Order ? $order->get_checkout_order_received_url() : 'https://shop.example/checkout/order-received/';
+	}
 }
