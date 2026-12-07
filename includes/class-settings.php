@@ -714,15 +714,16 @@ final class Settings {
 
 	/**
 	 * True when at least one method the server has enabled is shown at checkout.
-	 * When no server method list is cached yet, checks all known methods.
+	 * Falls back to checking all known methods only before the catalog has ever
+	 * been fetched.
 	 *
 	 * @return bool
 	 */
 	public static function any_method_shown() {
 		$methods = self::methods();
-		if ( ! empty( $methods ) ) {
-			foreach ( $methods as $row ) {
-				if ( self::method_enabled_by_server( $row['method'] ) && self::shown( $row['method'] ) ) {
+		if ( self::methods_fetched_at() > 0 || ! empty( $methods ) || ! empty( self::contracts() ) ) {
+			foreach ( self::METHODS as $method ) {
+				if ( self::method_enabled_by_server( $method ) && self::shown( $method ) ) {
 					return true;
 				}
 			}
@@ -734,6 +735,28 @@ final class Settings {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Shows or hides every OutlinePay method at checkout. Returns true when at
+	 * least one method's stored setting changed.
+	 *
+	 * @param bool $shown Show them.
+	 * @return bool
+	 */
+	public static function set_all_shown( $shown ) {
+		$target  = $shown ? 'yes' : 'no';
+		$changed = false;
+		foreach ( self::METHODS as $method ) {
+			$option   = 'woocommerce_' . self::gateway_id( $method ) . '_settings';
+			$settings = get_option( $option, array() );
+			$current  = is_array( $settings ) && isset( $settings['enabled'] ) ? $settings['enabled'] : null;
+			if ( $current !== $target ) {
+				$changed = true;
+			}
+			self::set_shown( $method, $shown );
+		}
+		return $changed;
 	}
 
 	/**
@@ -760,21 +783,26 @@ final class Settings {
 	}
 
 	/**
+	 * Filter on pre_update_option_woocommerce_outlinepay_card_settings.
 	 * When WooCommerce's collapsed Settings > Payments row toggles the card
-	 * gateway on or off, applies that toggle to every OutlinePay method so the
-	 * single OutlinePay switch controls the whole plugin.
+	 * gateway on or off, applies that toggle to every sibling OutlinePay method
+	 * even when card's stored option already matched the target state.
 	 *
-	 * @param mixed $old_value Previous option value (or option name on add_option).
 	 * @param mixed $new_value New option value.
-	 * @return void
+	 * @param mixed $old_value Previous option value.
+	 * @return mixed Unmodified $new_value.
 	 */
-	public static function sync_collapsed_toggle( $old_value, $new_value ) {
-		unset( $old_value );
+	public static function sync_collapsed_toggle( $new_value, $old_value = null ) {
 		if ( self::$syncing_shown || ! self::collapse_payments_tab() || ! is_array( $new_value ) || ! isset( $new_value['enabled'] ) ) {
-			return;
+			return $new_value;
 		}
 		if ( ! in_array( $new_value['enabled'], array( 'yes', 'no' ), true ) ) {
-			return;
+			return $new_value;
+		}
+		$old_enabled = is_array( $old_value ) && isset( $old_value['enabled'] ) ? $old_value['enabled'] : null;
+		$any_enabled = self::any_method_shown() ? 'yes' : 'no';
+		if ( $new_value['enabled'] === $old_enabled && $new_value['enabled'] === $any_enabled ) {
+			return $new_value;
 		}
 		$shown = 'yes' === $new_value['enabled'];
 		foreach ( self::METHODS as $method ) {
@@ -783,6 +811,20 @@ final class Settings {
 			}
 			self::set_shown( $method, $shown );
 		}
+		return $new_value;
+	}
+
+	/**
+	 * Action on add_option_woocommerce_outlinepay_card_settings for direct
+	 * add_option() callers.
+	 *
+	 * @param string $option Option name.
+	 * @param mixed  $value  Option value.
+	 * @return void
+	 */
+	public static function sync_collapsed_toggle_added( $option, $value ) {
+		unset( $option );
+		self::sync_collapsed_toggle( $value, null );
 	}
 
 	/**

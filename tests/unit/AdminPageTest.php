@@ -299,6 +299,50 @@ class AdminPageTest extends TestCase {
 		$this->assertArrayNotHasKey( Scheduler::OPTION_FAILURES, $this->options );
 	}
 
+	public function test_refresh_sends_site_url_when_saved_installation_site_url_differs() {
+		$this->connected_store();
+		$this->options['home'] = 'https://new-shop.example';
+		$this->options[ \OutlinePay\WooCommerce\Site_Identity::OPTION ] = 'https://new-shop.example';
+		Functions\when( 'rest_url' )->justReturn( 'https://new-shop.example/wp-json/outlinepay/v1/callback' );
+
+		$patches = array();
+		Functions\when( 'wp_remote_request' )->alias(
+			static function ( $url, $args ) use ( &$patches ) {
+				if ( 'GET' === $args['method'] && false !== strpos( $url, '/installation' ) ) {
+					return array(
+						'response' => array( 'code' => 200 ),
+						'body'     => json_encode(
+							array(
+								'id'           => 'inst_1',
+								'status'       => 'connected',
+								'site_url'     => 'https://old-shop.example/',
+								'callback_url' => 'https://new-shop.example/wp-json/outlinepay/v1/callback',
+							)
+						),
+					);
+				}
+				if ( 'PATCH' === $args['method'] ) {
+					$patches[] = json_decode( $args['body'], true );
+					return array(
+						'response' => array( 'code' => 200 ),
+						'body'     => '{"id":"inst_1"}',
+					);
+				}
+				return array(
+					'response' => array( 'code' => 200 ),
+					'body'     => '{"data":[]}',
+				);
+			}
+		);
+
+		$refresh = new \ReflectionMethod( Admin_Page::class, 'refresh' );
+		$refresh->setAccessible( true );
+		$refresh->invoke( null );
+
+		$this->assertCount( 1, $patches );
+		$this->assertSame( array( 'site_url' => 'https://new-shop.example' ), $patches[0] );
+	}
+
 	public function test_failed_checks_show_their_fix_and_the_email_line_names_the_address() {
 		Admin_Page::finish_connect( self::answer() );
 		Functions\when( 'sanitize_key' )->returnArg();

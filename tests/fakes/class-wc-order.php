@@ -208,7 +208,12 @@ class WC_Payment_Gateway {
 	public $method_description;
 	public $enabled;
 	public $form_fields = array();
+	public $settings    = array();
 	public function init_settings() {
+	}
+	public function update_option( $key, $value = '' ) {
+		$this->settings[ $key ] = $value;
+		return update_option( 'woocommerce_' . $this->id . '_settings', $this->settings );
 	}
 	public function is_available() {
 		return 'yes' === $this->enabled;

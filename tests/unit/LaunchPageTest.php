@@ -441,4 +441,15 @@ class LaunchPageTest extends TestCase {
 		Launch_Page::sweep_expired( self::NOW + 1200 );
 		$this->assertCount( 1, $this->order->notes );
 	}
+
+	public function test_the_sweep_drops_expired_form_on_paid_order_without_adding_expired_note() {
+		$this->store_launch();
+		$this->order->status    = 'completed';
+		$this->order->date_paid = '2026-10-18 07:28:00';
+		Functions\when( 'wc_get_orders' )->justReturn( array( $this->order ) );
+
+		$this->assertSame( 1, Launch_Page::sweep_expired( self::NOW + 601 ) );
+		$this->assertArrayNotHasKey( Order_Sync::META_LAUNCH, $this->order->meta );
+		$this->assertSame( array(), $this->order->notes, 'completed order must not get a false expired note' );
+	}
 }

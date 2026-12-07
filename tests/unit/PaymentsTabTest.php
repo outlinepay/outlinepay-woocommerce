@@ -162,24 +162,104 @@ class PaymentsTabTest extends TestCase {
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 */
-	public function test_collapsed_payments_toggle_switches_all_methods_without_reentrancy() {
+	public function test_empty_server_catalog_reports_no_method_shown() {
+		define( 'WC_VERSION', '10.3.0' );
+		$this->options[ Settings::OPTION_METHODS ] = array(
+			'fetched_at' => time(),
+			'methods'    => array(),
+		);
+
+		$this->assertFalse( Settings::any_method_shown() );
+		$gateway = new Gateway( 'card' );
+		$this->assertSame( 'no', $gateway->enabled );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_collapsed_payments_toggle_switches_all_methods_including_mismatch_directions() {
 		define( 'WC_VERSION', '10.3.0' );
 
-		Settings::sync_collapsed_toggle( array( 'enabled' => 'yes' ), array( 'enabled' => 'no' ) );
+		// Direction 1: card already hidden ('no'), kakaopay shown ('yes') -> disable via Gateway::update_option().
+		$this->options[ Settings::OPTION_METHODS ] = array(
+			'fetched_at' => time(),
+			'methods'    => array(
+				array( 'method' => 'card', 'label_ko' => '신용카드' ),
+				array( 'method' => 'kakaopay', 'label_ko' => '카카오페이' ),
+			),
+		);
+		$this->options['woocommerce_outlinepay_card_settings']     = array( 'enabled' => 'no' );
+		$this->options['woocommerce_outlinepay_kakaopay_settings'] = array( 'enabled' => 'yes' );
+
+		$card = new Gateway( 'card' );
+		$this->assertTrue( $card->update_option( 'enabled', 'no' ) );
 		foreach ( Settings::METHODS as $method ) {
-			if ( 'card' === $method ) {
-				continue;
-			}
-			$this->assertFalse( Settings::shown( $method ), $method . ' hidden when Payments toggle turns off' );
+			$this->assertFalse( Settings::shown( $method ), $method . ' hidden via Gateway::update_option(no)' );
 		}
 
-		Settings::sync_collapsed_toggle( array( 'enabled' => 'no' ), array( 'enabled' => 'yes' ) );
+		// Direction 2: server has only kakaopay (hidden), card already 'yes' -> enable via Gateway::update_option().
+		$this->options[ Settings::OPTION_METHODS ] = array(
+			'fetched_at' => time(),
+			'methods'    => array(
+				array( 'method' => 'kakaopay', 'label_ko' => '카카오페이' ),
+			),
+		);
+		$this->options['woocommerce_outlinepay_card_settings']     = array( 'enabled' => 'yes' );
+		$this->options['woocommerce_outlinepay_kakaopay_settings'] = array( 'enabled' => 'no' );
+
+		$this->assertTrue( $card->update_option( 'enabled', 'yes' ) );
 		foreach ( Settings::METHODS as $method ) {
-			if ( 'card' === $method ) {
-				continue;
-			}
-			$this->assertTrue( Settings::shown( $method ), $method . ' shown when Payments toggle turns on' );
+			$this->assertTrue( Settings::shown( $method ), $method . ' shown via Gateway::update_option(yes)' );
 		}
+
+		// Same two mismatch directions via pre_update_option_woocommerce_outlinepay_card_settings filter.
+		// Direction 1 via filter: card already 'no', kakaopay 'yes' -> new value 'no'.
+		$this->options[ Settings::OPTION_METHODS ] = array(
+			'fetched_at' => time(),
+			'methods'    => array(
+				array( 'method' => 'card', 'label_ko' => '신용카드' ),
+				array( 'method' => 'kakaopay', 'label_ko' => '카카오페이' ),
+			),
+		);
+		$this->options['woocommerce_outlinepay_card_settings']     = array( 'enabled' => 'no' );
+		$this->options['woocommerce_outlinepay_kakaopay_settings'] = array( 'enabled' => 'yes' );
+
+		$filtered = Settings::sync_collapsed_toggle( array( 'enabled' => 'no' ), array( 'enabled' => 'no' ) );
+		$this->assertSame( array( 'enabled' => 'no' ), $filtered );
+		foreach ( Settings::METHODS as $method ) {
+			$this->assertFalse( Settings::shown( $method ), $method . ' hidden via pre_update_option filter' );
+		}
+
+		// Direction 2 via filter: server has only kakaopay (hidden), card already 'yes' -> new value 'yes'.
+		$this->options[ Settings::OPTION_METHODS ] = array(
+			'fetched_at' => time(),
+			'methods'    => array(
+				array( 'method' => 'kakaopay', 'label_ko' => '카카오페이' ),
+			),
+		);
+		$this->options['woocommerce_outlinepay_card_settings']     = array( 'enabled' => 'yes' );
+		$this->options['woocommerce_outlinepay_kakaopay_settings'] = array( 'enabled' => 'no' );
+
+		$filtered = Settings::sync_collapsed_toggle( array( 'enabled' => 'yes' ), array( 'enabled' => 'yes' ) );
+		$this->assertSame( array( 'enabled' => 'yes' ), $filtered );
+		foreach ( Settings::METHODS as $method ) {
+			$this->assertTrue( Settings::shown( $method ), $method . ' shown via pre_update_option filter' );
+		}
+
+		// Unrelated option write where enabled did not change and already matches any_method_shown() leaves siblings alone.
+		$this->options[ Settings::OPTION_METHODS ] = array(
+			'fetched_at' => time(),
+			'methods'    => array(
+				array( 'method' => 'card', 'label_ko' => '신용카드' ),
+				array( 'method' => 'kakaopay', 'label_ko' => '카카오페이' ),
+			),
+		);
+		$this->options['woocommerce_outlinepay_card_settings']     = array( 'enabled' => 'yes' );
+		$this->options['woocommerce_outlinepay_kakaopay_settings'] = array( 'enabled' => 'no' );
+
+		Settings::sync_collapsed_toggle( array( 'enabled' => 'yes', 'extra' => '1' ), array( 'enabled' => 'yes' ) );
+		$this->assertFalse( Settings::shown( 'kakaopay' ), 'individually hidden sibling stays hidden on unrelated option write' );
 	}
 
 	/**

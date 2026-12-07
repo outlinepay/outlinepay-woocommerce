@@ -88,6 +88,18 @@ class VirtualAccountTest extends RefundTestCase {
 		$this->assertStringNotContainsString( '<button', $plain );
 	}
 
+	public function test_plain_text_email_does_not_html_escape_special_characters() {
+		$this->order->meta[ Order_Sync::META_VA ]['bank'] = "K & B's Bank";
+
+		ob_start();
+		Order_Display::email( $this->order, false, true );
+		$plain = ob_get_clean();
+
+		$this->assertStringContainsString( "Bank: K & B's Bank\n", $plain );
+		$this->assertStringNotContainsString( '&amp;', $plain );
+		$this->assertStringNotContainsString( '&#039;', $plain );
+	}
+
 	public function test_test_mode_virtual_account_shows_test_warning_without_setting_meta_mode() {
 		$this->order->status                       = 'pending';
 		$this->order->date_paid                    = null;

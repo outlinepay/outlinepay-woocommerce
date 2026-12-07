@@ -213,6 +213,24 @@ class Gateway extends \WC_Payment_Gateway {
 	}
 
 	/**
+	 * Updates a single gateway option. When WooCommerce collapses Settings >
+	 * Payments onto the card row, toggling enabled applies to every OutlinePay
+	 * method so the single switch turns the plugin on or off as a whole.
+	 *
+	 * @param string $key   Option key.
+	 * @param mixed  $value Option value.
+	 * @return bool
+	 */
+	public function update_option( $key, $value = '' ) {
+		if ( Settings::collapse_payments_tab() && 'card' === $this->outlinepay_method && 'enabled' === $key && in_array( $value, array( 'yes', 'no' ), true ) ) {
+			$this->settings[ $key ] = $value;
+			$this->enabled          = $value;
+			return Settings::set_all_shown( 'yes' === $value );
+		}
+		return parent::update_option( $key, $value );
+	}
+
+	/**
 	 * Whether the store runs in test mode. WooCommerce's Payments settings
 	 * read this method to show its "Test mode" badge on the gateway's row.
 	 *

@@ -347,7 +347,7 @@ final class Launch_Page {
 				}
 				$stored = $fresh->get_meta( Order_Sync::META_LAUNCH );
 				if ( null === self::normalise( $stored, $now ) && self::forget( $fresh ) ) {
-					if ( is_array( $stored ) && isset( $stored['payment_id'] ) && Api_Client::valid_payment_id( $stored['payment_id'] ) ) {
+					if ( ! $fresh->is_paid() && $fresh->has_status( array( 'pending', 'failed' ) ) && is_array( $stored ) && isset( $stored['payment_id'] ) && Api_Client::valid_payment_id( $stored['payment_id'] ) ) {
 						Order_Sync::note_attempt( $fresh, $stored['payment_id'], 'expired' );
 					}
 					$fresh->save();

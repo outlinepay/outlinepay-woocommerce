@@ -30,8 +30,8 @@ final class Plugin {
 		add_filter( 'woocommerce_payment_gateways', array( self::class, 'add_gateways' ) );
 		add_action( 'woocommerce_blocks_payment_method_type_registration', array( self::class, 'register_blocks' ) );
 		add_action( 'outlinepay_token_rejected', array( Settings::class, 'mark_revoked' ) );
-		add_action( 'add_option_woocommerce_outlinepay_card_settings', array( Settings::class, 'sync_collapsed_toggle' ), 10, 2 );
-		add_action( 'update_option_woocommerce_outlinepay_card_settings', array( Settings::class, 'sync_collapsed_toggle' ), 10, 2 );
+		add_filter( 'pre_update_option_woocommerce_outlinepay_card_settings', array( Settings::class, 'sync_collapsed_toggle' ), 10, 2 );
+		add_action( 'add_option_woocommerce_outlinepay_card_settings', array( Settings::class, 'sync_collapsed_toggle_added' ), 10, 2 );
 		add_filter( 'wc_get_price_decimals', array( Settings::class, 'price_decimals' ) );
 		// Before any gateway is asked: a store connected before 0.5.0 keeps its checkout.
 		Setup::upgrade();
