@@ -17,8 +17,15 @@ class UpdaterTest extends TestCase {
 		parent::setUp();
 		$this->transients = array();
 
+		Functions\when( 'determine_locale' )->justReturn( 'en_US' );
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 		Functions\when( 'plugin_basename' )->justReturn( self::PLUGIN_BASENAME );
+		Functions\when( 'wp_strip_all_tags' )->alias(
+			static function ( $text ) {
+				$cleaned = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $text );
+				return trim( strip_tags( (string) $cleaned ) );
+			}
+		);
 		Functions\when( 'add_query_arg' )->alias(
 			static function ( $key, $value, $url ) {
 				$sep = false === strpos( $url, '?' ) ? '?' : '&';
@@ -224,7 +231,13 @@ class UpdaterTest extends TestCase {
 		$this->assertFalse( Updater::filter_update( false, array(), self::PLUGIN_BASENAME, array() ) );
 		$this->assertFalse( Updater::filter_update( false, array(), self::PLUGIN_BASENAME, array() ) );
 		$this->assertSame( 1, $calls );
-		$this->assertSame( array( 'error' => true ), $this->transients['outlinepay_update_manifest_en']['value'] );
+		$this->assertSame(
+			array(
+				'error'  => true,
+				'source' => Updater::DEFAULT_MANIFEST_URL,
+			),
+			$this->transients['outlinepay_update_manifest_en']['value']
+		);
 		$this->assertSame( Updater::FAILURE_TTL, $this->transients['outlinepay_update_manifest_en']['ttl'] );
 	}
 
@@ -338,6 +351,14 @@ class UpdaterTest extends TestCase {
 			'user only in url'    => array( 'https://user@github.com/outlinepay.zip' ),
 			'non-standard port'   => array( 'https://github.com:8443/outlinepay.zip' ),
 			'javascript scheme'   => array( 'javascript:alert(1)' ),
+			'crlf injection'      => array( "https://github.com/outlinepay.zip\r\nX-Injected: 1" ),
+			'nul byte'            => array( "https://github.com/outlinepay.zip\x00.txt" ),
+			'space in url'        => array( 'https://github.com/outlinepay 0.8.0.zip' ),
+			'leading space'       => array( ' https://github.com/outlinepay.zip' ),
+			'del char'            => array( "https://github.com/outlinepay\x7f.zip" ),
+			'fragment'            => array( 'https://github.com/outlinepay.zip#frag' ),
+			'missing path'        => array( 'https://github.com' ),
+			'root path only'      => array( 'https://github.com/' ),
 		);
 	}
 
@@ -348,6 +369,35 @@ class UpdaterTest extends TestCase {
 		$this->assertFalse( Updater::is_allowed_package_url( 'http://localhost:4000/releases/outlinepay.zip', $override ) );
 		$this->assertFalse( Updater::is_allowed_package_url( 'https://localhost:3000/releases/outlinepay.zip', $override ) );
 		$this->assertFalse( Updater::is_allowed_package_url( 'http://evil.example:3000/releases/outlinepay.zip', $override ) );
+		$this->assertFalse( Updater::is_allowed_package_url( 'http://localhost:3000/releases/outlinepay.zip', 'http://localhost:3000/manifest.json#frag' ) );
+		$this->assertFalse( Updater::is_allowed_package_url( 'http://localhost:3000/releases/outlinepay.zip', "http://localhost:3000/manifest.json\r\n" ) );
+	}
+
+	public function test_is_allowed_package_url_normalizes_override_default_ports() {
+		$this->assertTrue(
+			Updater::is_allowed_package_url(
+				'http://localhost:80/releases/outlinepay.zip',
+				'http://localhost/plugin/updates/woocommerce.json'
+			)
+		);
+		$this->assertTrue(
+			Updater::is_allowed_package_url(
+				'http://localhost/releases/outlinepay.zip',
+				'http://localhost:80/plugin/updates/woocommerce.json'
+			)
+		);
+		$this->assertTrue(
+			Updater::is_allowed_package_url(
+				'https://staging.example:443/releases/outlinepay.zip',
+				'https://staging.example/plugin/updates/woocommerce.json'
+			)
+		);
+		$this->assertTrue(
+			Updater::is_allowed_package_url(
+				'https://staging.example/releases/outlinepay.zip',
+				'https://staging.example:443/plugin/updates/woocommerce.json'
+			)
+		);
 	}
 
 	public function test_parse_manifest_rejects_bad_versions_and_mismatched_slugs() {
@@ -381,5 +431,93 @@ class UpdaterTest extends TestCase {
 		$this->assertSame( 'https://outlinepay.com', $parsed['url'] );
 		$this->assertSame( 'https://outlinepay.com', $parsed['author_profile'] );
 		$this->assertSame( 'https://outlinepay.com', $parsed['homepage'] );
+
+		$raw_quotes = json_encode(
+			self::sample_manifest(
+				array(
+					'url'            => 'https://outlinepay.com/"onclick="alert(1)',
+					'author_profile' => "https://outlinepay.com/'><script>",
+					'homepage'       => "https://outlinepay.com/path\r\nHeader: bad",
+				)
+			)
+		);
+
+		$parsed_quotes = Updater::parse_manifest( $raw_quotes );
+		$this->assertIsArray( $parsed_quotes );
+		$this->assertSame( 'https://outlinepay.com', $parsed_quotes['url'] );
+		$this->assertSame( 'https://outlinepay.com', $parsed_quotes['author_profile'] );
+		$this->assertSame( 'https://outlinepay.com', $parsed_quotes['homepage'] );
+	}
+
+	public function test_parse_manifest_strips_html_from_metadata_fields() {
+		$raw = json_encode(
+			self::sample_manifest(
+				array(
+					'name'         => '<b>OutlinePay</b><script>alert(1)</script>',
+					'author'       => '<a href="https://evil.example">OutlinePay</a><script>xss()</script>',
+					'tested'       => '<span>6.7</span>',
+					'requires'     => '<em>6.2</em>',
+					'requires_php' => '<b>7.4</b>',
+					'last_updated' => '2026-12-12<img src=x onerror=alert(1)>',
+				)
+			)
+		);
+
+		$parsed = Updater::parse_manifest( $raw );
+		$this->assertIsArray( $parsed );
+		$this->assertSame( 'OutlinePay', $parsed['name'] );
+		$this->assertSame( 'OutlinePay', $parsed['author'] );
+		$this->assertSame( '6.7', $parsed['tested'] );
+		$this->assertSame( '6.2', $parsed['requires'] );
+		$this->assertSame( '7.4', $parsed['requires_php'] );
+		$this->assertSame( '2026-12-12', $parsed['last_updated'] );
+	}
+
+	public function test_cache_invalidates_when_manifest_source_changes() {
+		$requests = array();
+		self::stub_http_response( 200, json_encode( self::sample_manifest() ), $requests );
+
+		$first = Updater::fetch_manifest();
+		$this->assertIsArray( $first );
+		$this->assertCount( 1, $requests );
+
+		$override = 'http://localhost:3000/plugin/updates/woocommerce.json';
+		self::stub_http_response(
+			200,
+			json_encode(
+				self::sample_manifest(
+					array(
+						'version' => '0.9.0',
+						'package' => 'http://localhost:3000/releases/outlinepay-0.9.0.zip',
+					)
+				)
+			),
+			$requests
+		);
+
+		$second = Updater::fetch_manifest( $override );
+		$this->assertIsArray( $second );
+		$this->assertSame( '0.9.0', $second['version'] );
+		$this->assertCount( 2, $requests );
+		$this->assertSame( $override . '?locale=en', $requests[1]['url'] );
+	}
+
+	public function test_incomplete_cached_manifest_is_treated_as_cache_miss() {
+		$this->transients['outlinepay_update_manifest_en'] = array(
+			'value' => array(
+				'source'  => Updater::DEFAULT_MANIFEST_URL,
+				'version' => '0.8.0',
+				'package' => 'https://github.com/outlinepay/outlinepay-woocommerce/releases/download/v0.8.0/outlinepay.zip',
+			),
+			'ttl'   => Updater::CACHE_TTL,
+		);
+
+		$requests = array();
+		self::stub_http_response( 200, json_encode( self::sample_manifest( array( 'version' => '0.8.1' ) ) ), $requests );
+
+		$manifest = Updater::fetch_manifest();
+		$this->assertIsArray( $manifest );
+		$this->assertSame( '0.8.1', $manifest['version'] );
+		$this->assertCount( 1, $requests );
 	}
 }

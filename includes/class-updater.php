@@ -178,25 +178,26 @@ final class Updater {
 	/**
 	 * Fetches and caches the validated update manifest for the active locale.
 	 *
+	 * @param string|null $override_url Optional override URL for testing.
 	 * @return array|null
 	 */
-	public static function fetch_manifest() {
-		$locale    = self::current_locale();
-		$cache_key = self::TRANSIENT_PREFIX . $locale;
-		$cached    = get_site_transient( $cache_key );
+	public static function fetch_manifest( $override_url = null ) {
+		$locale             = self::current_locale();
+		$cache_key          = self::TRANSIENT_PREFIX . $locale;
+		$effective_override = null !== $override_url ? $override_url : self::override_url();
+		$manifest_url       = self::configured_manifest_url( $effective_override );
+		$cached             = get_site_transient( $cache_key );
 
-		if ( is_array( $cached ) ) {
+		if ( is_array( $cached ) && isset( $cached['source'] ) && $manifest_url === $cached['source'] ) {
 			if ( ! empty( $cached['error'] ) ) {
 				return null;
 			}
-			if ( isset( $cached['version'], $cached['package'] ) && self::is_allowed_package_url( $cached['package'] ) ) {
+			if ( self::is_valid_cached_manifest( $cached, $effective_override ) ) {
 				return $cached;
 			}
 		}
 
-		$override_url = self::override_url();
-		$manifest_url = self::configured_manifest_url( $override_url );
-		$request_url  = add_query_arg( 'locale', $locale, $manifest_url );
+		$request_url = add_query_arg( 'locale', $locale, $manifest_url );
 
 		$response = wp_remote_get(
 			$request_url,
@@ -210,17 +211,33 @@ final class Updater {
 		);
 
 		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-			set_site_transient( $cache_key, array( 'error' => true ), self::FAILURE_TTL );
+			set_site_transient(
+				$cache_key,
+				array(
+					'error'  => true,
+					'source' => $manifest_url,
+				),
+				self::FAILURE_TTL
+			);
 			return null;
 		}
 
-		$manifest = self::parse_manifest( wp_remote_retrieve_body( $response ), $override_url );
+		$manifest = self::parse_manifest( wp_remote_retrieve_body( $response ), $effective_override );
 		if ( null === $manifest ) {
-			set_site_transient( $cache_key, array( 'error' => true ), self::FAILURE_TTL );
+			set_site_transient(
+				$cache_key,
+				array(
+					'error'  => true,
+					'source' => $manifest_url,
+				),
+				self::FAILURE_TTL
+			);
 			return null;
 		}
 
-		set_site_transient( $cache_key, $manifest, self::CACHE_TTL );
+		$cached_entry           = $manifest;
+		$cached_entry['source'] = $manifest_url;
+		set_site_transient( $cache_key, $cached_entry, self::CACHE_TTL );
 		return $manifest;
 	}
 
@@ -250,7 +267,7 @@ final class Updater {
 			return null;
 		}
 
-		$package = isset( $data['package'] ) && is_string( $data['package'] ) ? trim( $data['package'] ) : '';
+		$package = isset( $data['package'] ) && is_string( $data['package'] ) ? $data['package'] : '';
 		if ( ! self::is_allowed_package_url( $package, $override_url ) ) {
 			return null;
 		}
@@ -291,24 +308,25 @@ final class Updater {
 	 * @return bool
 	 */
 	public static function is_allowed_package_url( $url, $override_url = null ) {
-		if ( ! is_string( $url ) || '' === trim( $url ) ) {
+		if ( ! is_string( $url ) || '' === $url || preg_match( '/[\x00-\x20\x7f]/', $url ) ) {
 			return false;
 		}
 
 		$parts = wp_parse_url( $url );
-		if ( ! is_array( $parts ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+		if ( ! is_array( $parts ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || isset( $parts['fragment'] ) ) {
 			return false;
 		}
 
 		$scheme = isset( $parts['scheme'] ) ? strtolower( (string) $parts['scheme'] ) : '';
 		$host   = isset( $parts['host'] ) ? strtolower( (string) $parts['host'] ) : '';
+		$path   = isset( $parts['path'] ) ? (string) $parts['path'] : '';
 		$port   = isset( $parts['port'] ) ? (int) $parts['port'] : null;
 
-		if ( '' === $scheme || '' === $host ) {
+		if ( '' === $scheme || '' === $host || '' === $path || '/' === $path ) {
 			return false;
 		}
 
-		if ( 'https' === $scheme && in_array( $host, self::ALLOWED_PACKAGE_HOSTS, true ) && ( null === $port || 443 === $port ) ) {
+		if ( 'https' === $scheme && in_array( $host, self::ALLOWED_PACKAGE_HOSTS, true ) && 443 === self::normalized_port( $scheme, $port ) ) {
 			return true;
 		}
 
@@ -319,7 +337,10 @@ final class Updater {
 			$override_host   = strtolower( (string) $override_parts['host'] );
 			$override_port   = isset( $override_parts['port'] ) ? (int) $override_parts['port'] : null;
 
-			if ( $scheme === $override_scheme && $host === $override_host && $port === $override_port ) {
+			if ( $scheme === $override_scheme
+				&& $host === $override_host
+				&& self::normalized_port( $scheme, $port ) === self::normalized_port( $override_scheme, $override_port )
+			) {
 				return true;
 			}
 		}
@@ -334,12 +355,12 @@ final class Updater {
 	 * @return bool
 	 */
 	private static function is_valid_override_url( $url ) {
-		if ( ! is_string( $url ) || '' === trim( $url ) ) {
+		if ( ! is_string( $url ) || '' === $url || preg_match( '/[\x00-\x20\x7f]/', $url ) ) {
 			return false;
 		}
 
 		$parts = wp_parse_url( $url );
-		if ( ! is_array( $parts ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+		if ( ! is_array( $parts ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || isset( $parts['fragment'] ) ) {
 			return false;
 		}
 
@@ -350,6 +371,67 @@ final class Updater {
 	}
 
 	/**
+	 * Normalizes an omitted port to the scheme default (80 for http, 443 for https).
+	 *
+	 * @param string   $scheme Lowercased URL scheme.
+	 * @param int|null $port   Explicit port or null.
+	 * @return int
+	 */
+	private static function normalized_port( $scheme, $port ) {
+		if ( null !== $port ) {
+			return (int) $port;
+		}
+		return 'https' === $scheme ? 443 : 80;
+	}
+
+	/**
+	 * Validates a cached manifest entry has every required key and a trusted package URL.
+	 *
+	 * @param array       $cached       Cached transient array.
+	 * @param string|null $override_url Optional override URL.
+	 * @return bool
+	 */
+	private static function is_valid_cached_manifest( array $cached, $override_url = null ) {
+		$string_keys = array(
+			'slug',
+			'name',
+			'version',
+			'url',
+			'package',
+			'tested',
+			'requires',
+			'requires_php',
+			'author',
+			'author_profile',
+			'homepage',
+			'last_updated',
+		);
+
+		foreach ( $string_keys as $key ) {
+			if ( ! isset( $cached[ $key ] ) || ! is_string( $cached[ $key ] ) ) {
+				return false;
+			}
+		}
+
+		if ( self::PLUGIN_SLUG !== $cached['slug'] ) {
+			return false;
+		}
+
+		if ( ! isset( $cached['sections'] ) || ! is_array( $cached['sections'] ) ) {
+			return false;
+		}
+
+		if ( ! isset( $cached['sections']['description'], $cached['sections']['changelog'] )
+			|| ! is_string( $cached['sections']['description'] )
+			|| ! is_string( $cached['sections']['changelog'] )
+		) {
+			return false;
+		}
+
+		return self::is_allowed_package_url( $cached['package'], $override_url );
+	}
+
+	/**
 	 * Validates a safe https:// URL, falling back to a trusted default.
 	 *
 	 * @param mixed  $url      Candidate URL.
@@ -357,7 +439,7 @@ final class Updater {
 	 * @return string
 	 */
 	private static function sanitize_https_url( $url, $fallback = 'https://outlinepay.com' ) {
-		if ( ! is_string( $url ) || '' === trim( $url ) ) {
+		if ( ! is_string( $url ) || '' === $url || preg_match( '/[\x00-\x20\x7f<>"\']/', $url ) ) {
 			return $fallback;
 		}
 
@@ -373,7 +455,7 @@ final class Updater {
 			return $fallback;
 		}
 
-		return trim( $url );
+		return $url;
 	}
 
 	/**
@@ -389,11 +471,29 @@ final class Updater {
 		if ( function_exists( 'wp_kses_post' ) ) {
 			return wp_kses_post( $html );
 		}
-		return wp_strip_all_tags( $html );
+		return self::strip_tags_safe( $html );
 	}
 
 	/**
-	 * Reads a trimmed string key from an array or returns a fallback.
+	 * Strips all HTML tags, using wp_strip_all_tags when available.
+	 *
+	 * @param mixed $value Candidate string.
+	 * @return string
+	 */
+	private static function strip_tags_safe( $value ) {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+		if ( function_exists( 'wp_strip_all_tags' ) ) {
+			return trim( wp_strip_all_tags( $value ) );
+		}
+		$cleaned = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', $value );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Fallback when called outside WordPress.
+		return trim( strip_tags( (string) $cleaned ) );
+	}
+
+	/**
+	 * Reads a trimmed plain-text string key from an array or returns a fallback.
 	 *
 	 * @param array  $data     Source array.
 	 * @param string $key      Key name.
@@ -404,7 +504,7 @@ final class Updater {
 		if ( ! isset( $data[ $key ] ) || ! is_string( $data[ $key ] ) ) {
 			return $fallback;
 		}
-		$value = trim( $data[ $key ] );
+		$value = self::strip_tags_safe( $data[ $key ] );
 		return '' !== $value ? $value : $fallback;
 	}
 }
