@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: OutlinePay for WooCommerce 0.7.9\n"
+"Project-Id-Version: OutlinePay for WooCommerce 0.8.0\n"
 "Report-Msgid-Bugs-To: https://outlinepay.com\n"
 "POT-Creation-Date: 2026-12-07T04:00:00+00:00\n"
 "PO-Revision-Date: 2026-12-06 01:28-0500\n"
