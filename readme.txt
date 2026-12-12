@@ -10,7 +10,7 @@ Stable tag: 0.7.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Take Korean payment methods in WooCommerce through your payment provider, connected by OutlinePay.
+Take online payments in WooCommerce through a supported local payment provider. Currently available in South Korea (KRW).
 
 == Description ==
 

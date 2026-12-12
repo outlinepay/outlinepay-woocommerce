@@ -27,12 +27,8 @@ msgstr "https://outlinepay.com"
 
 #. Description of the plugin
 #: outlinepay-for-woocommerce.php
-msgid ""
-"Accept Korean payment methods (cards, bank transfer, virtual accounts, "
-"wallets) through your payment provider, connected by OutlinePay."
-msgstr ""
-"OutlinePay로 연결된 결제대행사를 통해 한국 결제수단(카드, 계좌이체, 가상계"
-"좌, 간편결제)을 받습니다."
+msgid "Take online payments in WooCommerce through a supported local payment provider. Currently available in South Korea (KRW)."
+msgstr "지원되는 현지 결제대행사를 통해 WooCommerce에서 온라인 결제를 받습니다. 현재 대한민국(KRW)에서 이용할 수 있습니다."
 
 #. Author of the plugin
 #: outlinepay-for-woocommerce.php includes/class-abilities.php:58

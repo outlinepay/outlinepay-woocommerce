@@ -27,7 +27,7 @@ msgstr ""
 
 #. Description of the plugin
 #: outlinepay-for-woocommerce.php
-msgid "Accept Korean payment methods (cards, bank transfer, virtual accounts, wallets) through your payment provider, connected by OutlinePay."
+msgid "Take online payments in WooCommerce through a supported local payment provider. Currently available in South Korea (KRW)."
 msgstr ""
 
 #. Author of the plugin

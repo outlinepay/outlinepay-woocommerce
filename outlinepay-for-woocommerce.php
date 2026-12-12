@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          OutlinePay for WooCommerce
  * Plugin URI:           https://outlinepay.com
- * Description:          Accept Korean payment methods (cards, bank transfer, virtual accounts, wallets) through your payment provider, connected by OutlinePay.
+ * Description:          Take online payments in WooCommerce through a supported local payment provider. Currently available in South Korea (KRW).
  * Version:              0.7.9
  * Requires at least:    6.2
  * Requires PHP:         7.4

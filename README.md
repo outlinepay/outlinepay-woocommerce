@@ -1,6 +1,6 @@
 # OutlinePay for WooCommerce
 
-WooCommerce payment gateway that takes Korean payment methods through the merchant's payment provider, connected by OutlinePay. The wp.org listing text is in `readme.txt`.
+Take online payments in WooCommerce through a supported local payment provider. Currently available in South Korea (KRW). The wp.org listing text is in `readme.txt`.
 
 OutlinePay is operated by Arandu Payments LLC.
 
