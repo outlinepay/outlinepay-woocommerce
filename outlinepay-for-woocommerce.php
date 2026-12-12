@@ -9,6 +9,7 @@
  * Requires Plugins:     woocommerce
  * Author:               OutlinePay
  * Author URI:           https://outlinepay.com
+ * Update URI:           https://checkout.outlinepay.com/plugin/updates/woocommerce
  * License:              GPL-2.0-or-later
  * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:          outlinepay-for-woocommerce

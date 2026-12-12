@@ -21,6 +21,7 @@ final class Plugin {
 	 */
 	public static function boot() {
 		add_action( 'init', array( self::class, 'load_textdomain' ) );
+		Updater::register();
 
 		if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Payment_Gateway' ) ) {
 			add_action( 'admin_notices', array( self::class, 'missing_woocommerce_notice' ) );

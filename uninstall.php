@@ -27,6 +27,7 @@ if ( OutlinePay\WooCommerce\Credentials::present() && ! OutlinePay\WooCommerce\S
 
 OutlinePay\WooCommerce\Settings::clear_connection();
 OutlinePay\WooCommerce\Scheduler::unschedule_all();
+OutlinePay\WooCommerce\Updater::clear_cache();
 
 delete_option( OutlinePay\WooCommerce\Self_Check::OPTION_EMAIL );
 delete_option( OutlinePay\WooCommerce\Scheduler::OPTION_DAILY_AT );
