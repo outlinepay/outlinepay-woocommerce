@@ -152,6 +152,7 @@ class UpdaterTest extends TestCase {
 		$this->assertCount( 1, $requests );
 		$this->assertSame( Updater::DEFAULT_MANIFEST_URL . '?locale=en', $requests[0]['url'] );
 		$this->assertSame( Updater::REQUEST_TIMEOUT, $requests[0]['args']['timeout'] );
+		$this->assertSame( 0, $requests[0]['args']['redirection'] );
 
 		Updater::clear_cache();
 		self::stub_http_response( 200, json_encode( self::sample_manifest( array( 'version' => '0.7.9' ) ) ), $requests );
@@ -326,6 +327,7 @@ class UpdaterTest extends TestCase {
 		return array(
 			'checkout.outlinepay.com'     => array( 'https://checkout.outlinepay.com/releases/outlinepay-0.8.0.zip' ),
 			'github.com'                  => array( 'https://github.com/outlinepay/outlinepay-woocommerce/releases/download/v0.8.0/outlinepay.zip' ),
+			'github mixed case repo'      => array( 'https://GITHUB.COM/OutlinePay/OutlinePay-WooCommerce/releases/download/v0.8.0/outlinepay.zip' ),
 			'objects.githubusercontent'   => array( 'https://objects.githubusercontent.com/github-production-release-asset-123/outlinepay.zip' ),
 			'downloads.wordpress.org'     => array( 'https://downloads.wordpress.org/plugin/outlinepay-for-woocommerce.0.8.0.zip' ),
 			'uppercase host normalized'   => array( 'HTTPS://GITHUB.COM/outlinepay/outlinepay-woocommerce/releases/download/v0.8.0/outlinepay.zip' ),
@@ -357,8 +359,14 @@ class UpdaterTest extends TestCase {
 			'leading space'       => array( ' https://github.com/outlinepay.zip' ),
 			'del char'            => array( "https://github.com/outlinepay\x7f.zip" ),
 			'fragment'            => array( 'https://github.com/outlinepay.zip#frag' ),
-			'missing path'        => array( 'https://github.com' ),
-			'root path only'      => array( 'https://github.com/' ),
+			'missing path'                => array( 'https://github.com' ),
+			'root path only'              => array( 'https://github.com/' ),
+			'github other owner'          => array( 'https://github.com/other/repo/releases/download/v1.0.0/evil.zip' ),
+			'github other repo'           => array( 'https://github.com/outlinepay/other-repo/releases/download/v1.0.0/evil.zip' ),
+			'github repo prefix lookalike' => array( 'https://github.com/outlinepay/outlinepay-woocommerce-evil/releases/download/v1.0.0/evil.zip' ),
+			'github repo root only'       => array( 'https://github.com/outlinepay/outlinepay-woocommerce/' ),
+			'github path traversal'       => array( 'https://github.com/outlinepay/outlinepay-woocommerce/../../other/repo/evil.zip' ),
+			'github encoded traversal'    => array( 'https://github.com/outlinepay/outlinepay-woocommerce/%2e%2e/%2e%2e/other/repo/evil.zip' ),
 		);
 	}
 

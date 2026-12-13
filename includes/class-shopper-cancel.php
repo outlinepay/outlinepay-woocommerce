@@ -246,11 +246,14 @@ final class Shopper_Cancel {
 		$nonce    = isset( $_POST[ self::NONCE ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::NONCE ] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
-		$result = self::cancel( $order_id, get_current_user_id(), $nonce );
+		$user_id = (int) get_current_user_id();
+		$result  = self::cancel( $order_id, $user_id, $nonce );
 		wc_add_notice( $result['message'], $result['type'] );
 
 		$order = wc_get_order( $order_id );
-		$back  = $order instanceof \WC_Order && (int) $order->get_customer_id() === get_current_user_id() ? $order->get_view_order_url() : wc_get_page_permalink( 'myaccount' );
+		$back  = $user_id > 0 && $order instanceof \WC_Order && (int) $order->get_customer_id() === $user_id
+			? $order->get_view_order_url()
+			: wc_get_page_permalink( 'myaccount' );
 		wp_safe_redirect( $back );
 		exit;
 	}

@@ -20,6 +20,11 @@ class Gateway extends \WC_Payment_Gateway {
 	const PRODUCT_NAME_MAX = 40;
 
 	/**
+	 * Most bytes in a checkout redirect URL.
+	 */
+	const MAX_REDIRECT_URL = 2048;
+
+	/**
 	 * Test seam for the API client.
 	 *
 	 * @var callable|null
@@ -374,7 +379,7 @@ class Gateway extends \WC_Payment_Gateway {
 			}
 		} else {
 			$redirect = isset( $payment['redirect_url'] ) && is_string( $payment['redirect_url'] ) ? $payment['redirect_url'] : '';
-			if ( ! preg_match( '#^https?://#i', $redirect ) ) {
+			if ( ! self::safe_redirect_url( $redirect ) ) {
 				Logger::error( 'Payment answer missing id or redirect', array( 'order_id' => $order->get_id() ) );
 				Order_Sync::note_refused( $order, 'bad_answer', $this->outlinepay_method );
 				return $this->refuse( __( 'The payment could not be started. Try again in a moment.', 'outlinepay-for-woocommerce' ) );
@@ -431,6 +436,42 @@ class Gateway extends \WC_Payment_Gateway {
 			'result'   => 'success',
 			'redirect' => $redirect,
 		);
+	}
+
+	/**
+	 * True when a checkout redirect URL is safe to send the shopper to:
+	 * absolute https:// with a host and no control characters, whitespace,
+	 * quotes, backslashes or embedded credentials. Plain http:// is allowed
+	 * only when its host matches a configured http:// OutlinePay API base.
+	 *
+	 * @param mixed       $url      Candidate redirect URL.
+	 * @param string|null $api_base Optional API base override for testing.
+	 * @return bool
+	 */
+	public static function safe_redirect_url( $url, $api_base = null ) {
+		if ( ! is_string( $url ) || '' === $url || strlen( $url ) > self::MAX_REDIRECT_URL ) {
+			return false;
+		}
+		if ( preg_match( '/[\x00-\x20\x7F"\'<>\\\\`\s]/', $url ) ) {
+			return false;
+		}
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+			return false;
+		}
+		$scheme = strtolower( (string) $parts['scheme'] );
+		if ( 'https' === $scheme ) {
+			return true;
+		}
+		if ( 'http' !== $scheme ) {
+			return false;
+		}
+		$base = wp_parse_url( null !== $api_base ? $api_base : Api_Client::configured_base() );
+		return is_array( $base )
+			&& ! empty( $base['scheme'] )
+			&& 'http' === strtolower( (string) $base['scheme'] )
+			&& ! empty( $base['host'] )
+			&& strtolower( (string) $base['host'] ) === strtolower( (string) $parts['host'] );
 	}
 
 	/**

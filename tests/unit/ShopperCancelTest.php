@@ -279,6 +279,77 @@ class ShopperCancelTest extends RefundTestCase {
 		$this->assertSame( 'processing', $this->order->status );
 	}
 
+	public function test_handle_post_redirects_logged_out_visitor_posting_guest_order_to_my_account() {
+		$this->order->customer_id = 0;
+
+		Functions\when( 'get_current_user_id' )->justReturn( 0 );
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'absint' )->alias( 'intval' );
+		Functions\when( 'wc_add_notice' )->justReturn( null );
+		Functions\when( 'wc_get_page_permalink' )->justReturn( 'https://shop.example/my-account/' );
+		Functions\when( 'wp_safe_redirect' )->alias(
+			static function ( $url ) {
+				throw new \RuntimeException( 'redirect:' . $url );
+			}
+		);
+
+		$prev_method = isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : null;
+		$prev_post   = $_POST;
+		try {
+			$_SERVER['REQUEST_METHOD']   = 'POST';
+			$_POST[ Shopper_Cancel::FIELD ] = '42';
+			$_POST[ Shopper_Cancel::NONCE ] = 'invalid';
+
+			try {
+				Shopper_Cancel::handle_post();
+				$this->fail( 'Expected redirect' );
+			} catch ( \RuntimeException $e ) {
+				$this->assertSame( 'redirect:https://shop.example/my-account/', $e->getMessage() );
+			}
+		} finally {
+			if ( null === $prev_method ) {
+				unset( $_SERVER['REQUEST_METHOD'] );
+			} else {
+				$_SERVER['REQUEST_METHOD'] = $prev_method;
+			}
+			$_POST = $prev_post;
+		}
+	}
+
+	public function test_handle_post_redirects_logged_in_owner_back_to_order_page() {
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'absint' )->alias( 'intval' );
+		Functions\when( 'wc_add_notice' )->justReturn( null );
+		Functions\when( 'wc_get_page_permalink' )->justReturn( 'https://shop.example/my-account/' );
+		Functions\when( 'wp_safe_redirect' )->alias(
+			static function ( $url ) {
+				throw new \RuntimeException( 'redirect:' . $url );
+			}
+		);
+
+		$prev_method = isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : null;
+		$prev_post   = $_POST;
+		try {
+			$_SERVER['REQUEST_METHOD']      = 'POST';
+			$_POST[ Shopper_Cancel::FIELD ] = '42';
+			$_POST[ Shopper_Cancel::NONCE ] = 'invalid';
+
+			try {
+				Shopper_Cancel::handle_post();
+				$this->fail( 'Expected redirect' );
+			} catch ( \RuntimeException $e ) {
+				$this->assertSame( 'redirect:https://shop.example/my-account/view-order/42/', $e->getMessage() );
+			}
+		} finally {
+			if ( null === $prev_method ) {
+				unset( $_SERVER['REQUEST_METHOD'] );
+			} else {
+				$_SERVER['REQUEST_METHOD'] = $prev_method;
+			}
+			$_POST = $prev_post;
+		}
+	}
+
 	public function test_a_confirmed_cancel_refunds_in_full_and_cancels_the_order() {
 		$this->answers[] = self::json( 200, self::refund( array( 'requested_by' => 'shopper', 'refund_id' => 'shopper-cancel-42' ) ) );
 

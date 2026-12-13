@@ -234,11 +234,21 @@ class LaunchPageTest extends TestCase {
 		$this->assertStringContainsString( '<input type="hidden" name="AMOUNT" value="25000">', $html );
 		$this->assertStringContainsString( '<input type="hidden" name="PRODUCTNAME" value="쿠키 상점 #42">', $html );
 		$this->assertStringContainsString( '<meta charset="UTF-8">', $html );
+		$this->assertStringContainsString( '<meta name="referrer" content="no-referrer">', $html );
 		$this->assertStringContainsString( 'window.open("", "outlinepay_pay"', $html );
 		$this->assertStringContainsString( 'form.setAttribute("target", "_self")', $html );
 		$this->assertStringNotContainsString( 'form.target =', $html );
 		$this->assertSame( 1, substr_count( $html, '<script' ), 'only the page\'s own inline script' );
 		$this->assertStringNotContainsString( '<script src', $html );
+	}
+
+	public function test_launch_page_emits_referrer_cache_and_frame_headers() {
+		$headers = Launch_Page::response_headers();
+
+		$this->assertContains( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private', $headers );
+		$this->assertContains( 'X-Frame-Options: DENY', $headers );
+		$this->assertContains( 'X-Robots-Tag: noindex, nofollow', $headers );
+		$this->assertContains( 'Referrer-Policy: no-referrer', $headers );
 	}
 
 	public function test_the_window_opens_at_least_900_by_650() {

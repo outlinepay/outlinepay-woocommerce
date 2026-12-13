@@ -342,4 +342,32 @@ class OrderSyncApplyTest extends TestCase {
 
 		$this->assertSame( 1, $flushed );
 	}
+
+	/**
+	 * @dataProvider closed_paid_order_sync_cases
+	 */
+	public function test_refunded_or_shopper_cancelled_order_is_not_reopened_by_late_sync( $status, $date_paid, array $payment_overrides ) {
+		$this->order->status    = $status;
+		$this->order->date_paid = $date_paid;
+
+		Order_Sync::apply( $this->order, $this->payment( $payment_overrides ) );
+
+		$this->assertSame( $status, $this->order->status );
+		$this->assertSame( 0, $this->order->completed_calls );
+		$this->assertArrayNotHasKey( Order_Sync::META_HOLD, $this->order->meta );
+	}
+
+	public function closed_paid_order_sync_cases() {
+		return array(
+			'refunded + paid'                   => array( 'refunded', '2026-10-14T10:00:00+00:00', array( 'status' => 'paid' ) ),
+			'refunded without date_paid + paid' => array( 'refunded', null, array( 'status' => 'paid' ) ),
+			'refunded + awaiting_deposit'       => array( 'refunded', '2026-10-14T10:00:00+00:00', array( 'status' => 'awaiting_deposit', 'virtual_account' => array( 'account_number' => '9123' ) ) ),
+			'refunded + needs_review'           => array( 'refunded', '2026-10-14T10:00:00+00:00', array( 'status' => 'needs_review' ) ),
+			'refunded + mismatched amount'      => array( 'refunded', '2026-10-14T10:00:00+00:00', array( 'status' => 'paid', 'amount' => 1 ) ),
+			'cancelled paid + paid'             => array( 'cancelled', '2026-10-14T10:00:00+00:00', array( 'status' => 'paid' ) ),
+			'cancelled paid + awaiting_deposit' => array( 'cancelled', '2026-10-14T10:00:00+00:00', array( 'status' => 'awaiting_deposit', 'virtual_account' => array( 'account_number' => '9123' ) ) ),
+			'cancelled paid + needs_review'     => array( 'cancelled', '2026-10-14T10:00:00+00:00', array( 'status' => 'needs_review' ) ),
+			'cancelled paid + mismatched'       => array( 'cancelled', '2026-10-14T10:00:00+00:00', array( 'status' => 'paid', 'amount' => 1 ) ),
+		);
+	}
 }

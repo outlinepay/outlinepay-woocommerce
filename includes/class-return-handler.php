@@ -42,6 +42,39 @@ final class Return_Handler {
 	}
 
 	/**
+	 * True when the payment id belongs to an attempt this store opened for the order.
+	 *
+	 * @param \WC_Order $order      Order.
+	 * @param string    $payment_id Payment id.
+	 * @return bool
+	 */
+	public static function payment_belongs_to_order( $order, $payment_id ) {
+		if ( ! $order instanceof \WC_Order || ! Api_Client::valid_payment_id( $payment_id ) ) {
+			return false;
+		}
+		if ( in_array( $payment_id, Order_Sync::attempts( $order ), true ) ) {
+			return true;
+		}
+		$stored_id = $order->get_meta( Order_Sync::META_PAYMENT_ID );
+		return is_string( $stored_id ) && '' !== $stored_id && hash_equals( $stored_id, $payment_id );
+	}
+
+	/**
+	 * HTTP headers sent with the standalone return page.
+	 *
+	 * @return string[]
+	 */
+	public static function response_headers() {
+		return array(
+			'Content-Type: text/html; charset=UTF-8',
+			'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private',
+			'X-Frame-Options: DENY',
+			'X-Robots-Tag: noindex, nofollow',
+			'Referrer-Policy: no-referrer',
+		);
+	}
+
+	/**
 	 * Reads the return, syncs the order and redirects the shopper.
 	 *
 	 * @return void
@@ -59,6 +92,10 @@ final class Return_Handler {
 
 		$order = wc_get_order( wc_get_order_id_by_order_key( $key ) );
 		if ( ! $order instanceof \WC_Order || ! self::key_matches( $order->get_order_key(), $key ) || ! Order_Sync::is_ours( $order ) ) {
+			self::reject();
+		}
+
+		if ( ! self::payment_belongs_to_order( $order, $pid ) ) {
 			self::reject();
 		}
 
@@ -103,8 +140,9 @@ final class Return_Handler {
 	private static function finish( $url ) {
 		$url = wp_validate_redirect( $url, home_url( '/' ) );
 		nocache_headers();
-		header( 'Content-Type: text/html; charset=UTF-8' );
-		header( 'X-Robots-Tag: noindex, nofollow' );
+		foreach ( self::response_headers() as $header ) {
+			header( $header );
+		}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- finish_page() escapes every value it prints.
 		echo self::finish_page( $url );
 		exit;
@@ -126,6 +164,7 @@ final class Return_Handler {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <meta http-equiv="refresh" content="2;url=' . esc_url( $url ) . '">
 <title>' . esc_html__( 'Payment', 'outlinepay-for-woocommerce' ) . '</title>
 <style>:root{color-scheme:light dark}body{margin:0;padding:48px 16px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center}a{color:inherit}</style>

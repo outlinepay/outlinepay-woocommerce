@@ -320,19 +320,20 @@ final class Order_Sync {
 	}
 
 	/**
-	 * True when the order is paid, or another gateway took the money already
+	 * True when the order is paid, was paid earlier (including refunded or
+	 * shopper-cancelled orders), or another gateway took the money already
 	 * (a 3-D Secure redirect that finished, a webhook) without the status
-	 * showing it yet: its paid date or transaction id gives it away.
+	 * showing it yet.
 	 *
 	 * @param \WC_Order $order Order.
 	 * @return bool
 	 */
 	private static function counts_as_paid( $order ) {
-		if ( $order->is_paid() ) {
+		if ( $order->is_paid() || $order->get_date_paid() || $order->has_status( 'refunded' ) ) {
 			return true;
 		}
 		$other_gateway = null === Settings::method_for_gateway( $order->get_payment_method() );
-		return $other_gateway && ( $order->get_date_paid() || '' !== (string) $order->get_transaction_id() );
+		return $other_gateway && '' !== (string) $order->get_transaction_id();
 	}
 
 	/**

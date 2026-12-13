@@ -397,6 +397,21 @@ final class Launch_Page {
 	}
 
 	/**
+	 * HTTP headers sent with the standalone launch page.
+	 *
+	 * @return string[]
+	 */
+	public static function response_headers() {
+		return array(
+			'Content-Type: text/html; charset=UTF-8',
+			'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private',
+			'X-Frame-Options: DENY',
+			'X-Robots-Tag: noindex, nofollow',
+			'Referrer-Policy: no-referrer',
+		);
+	}
+
+	/**
 	 * Shows the launch page, or refuses the link.
 	 *
 	 * @return void
@@ -429,10 +444,9 @@ final class Launch_Page {
 		);
 
 		nocache_headers();
-		header( 'Content-Type: text/html; charset=UTF-8' );
-		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
-		header( 'X-Frame-Options: DENY' );
-		header( 'X-Robots-Tag: noindex, nofollow' );
+		foreach ( self::response_headers() as $header ) {
+			header( $header );
+		}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render() escapes every value it prints.
 		echo self::render( $launch, $page );
 		exit;
@@ -490,6 +504,7 @@ final class Launch_Page {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>' . esc_html__( 'Payment', 'outlinepay-for-woocommerce' ) . ' - ' . esc_html( $page['store'] ) . '</title>
 <style>
 :root{--bg:#f6f7f7;--card:#fff;--text:#1d2327;--muted:#50575e;--line:#dcdcde;--accent:#1d2327;--accent-text:#fff;--warn:#b32d2e;color-scheme:light dark}

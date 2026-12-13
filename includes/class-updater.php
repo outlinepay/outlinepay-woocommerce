@@ -27,6 +27,7 @@ final class Updater {
 		'objects.githubusercontent.com',
 		'downloads.wordpress.org',
 	);
+	const ALLOWED_GITHUB_PREFIX = '/outlinepay/outlinepay-woocommerce/';
 
 	/**
 	 * Registers update and plugin information hooks.
@@ -202,8 +203,9 @@ final class Updater {
 		$response = wp_remote_get(
 			$request_url,
 			array(
-				'timeout' => self::REQUEST_TIMEOUT,
-				'headers' => array(
+				'timeout'     => self::REQUEST_TIMEOUT,
+				'redirection' => 0,
+				'headers'     => array(
 					'Accept'     => 'application/json',
 					'User-Agent' => 'OutlinePay-WooCommerce/' . OUTLINEPAY_VERSION,
 				),
@@ -327,6 +329,9 @@ final class Updater {
 		}
 
 		if ( 'https' === $scheme && in_array( $host, self::ALLOWED_PACKAGE_HOSTS, true ) && 443 === self::normalized_port( $scheme, $port ) ) {
+			if ( 'github.com' === $host && ! self::is_allowed_github_path( $path ) ) {
+				return false;
+			}
 			return true;
 		}
 
@@ -346,6 +351,33 @@ final class Updater {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Checks whether a github.com path stays inside the OutlinePay plugin repository.
+	 *
+	 * @param string $path URL path component.
+	 * @return bool
+	 */
+	private static function is_allowed_github_path( $path ) {
+		$lower = strtolower( $path );
+		if ( 0 !== strpos( $lower, self::ALLOWED_GITHUB_PREFIX ) || strlen( $lower ) <= strlen( self::ALLOWED_GITHUB_PREFIX ) ) {
+			return false;
+		}
+		$decoded = rawurldecode( $lower );
+		if ( false !== strpos( $decoded, '..' ) || false !== strpos( $decoded, '\\' ) ) {
+			return false;
+		}
+		$segments = explode( '/', trim( $decoded, '/' ) );
+		if ( count( $segments ) < 3 || 'outlinepay' !== $segments[0] || 'outlinepay-woocommerce' !== $segments[1] ) {
+			return false;
+		}
+		foreach ( $segments as $segment ) {
+			if ( '.' === $segment || '..' === $segment ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

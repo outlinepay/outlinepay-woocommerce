@@ -263,6 +263,47 @@ class GatewayLaunchTest extends RefundTestCase {
 		$this->assertStringContainsString( 'missing id or redirect', implode( "\n", $this->log_lines ) );
 	}
 
+	/**
+	 * @dataProvider redirect_url_cases
+	 */
+	public function test_safe_redirect_url_enforces_strict_https_validation( $url, $expected, $api_base = null ) {
+		$this->assertSame( $expected, Gateway::safe_redirect_url( $url, $api_base ) );
+	}
+
+	public function redirect_url_cases() {
+		return array(
+			'https url'               => array( 'https://pay.example.test/window/abc?x=1', true ),
+			'uppercase https'         => array( 'HTTPS://pay.example.test/window/abc', true ),
+			'external http'           => array( 'http://pay.example.test/window/abc', false ),
+			'http on https api host'  => array( 'http://api.outlinepay.com/window/abc', false, 'https://api.outlinepay.com/plugin/v1' ),
+			'local http api host'     => array( 'http://localhost:3000/window/abc', true, 'http://localhost:3000/plugin/v1' ),
+			'http other host'         => array( 'http://evil.example/window/abc', false, 'http://localhost:3000/plugin/v1' ),
+			'userinfo user:pass'      => array( 'https://user:pass@pay.example.test/window', false ),
+			'userinfo user only'      => array( 'https://user@pay.example.test/window', false ),
+			'missing host'            => array( 'https:///no-host', false ),
+			'whitespace'              => array( 'https://pay.example.test/win dow', false ),
+			'control char'            => array( "https://pay.example.test/window\r\nX: 1", false ),
+			'double quote'            => array( 'https://pay.example.test/"onclick=1', false ),
+			'single quote'            => array( "https://pay.example.test/'onclick=1", false ),
+			'backslash'               => array( 'https://pay.example.test\\evil', false ),
+			'oversized url'           => array( 'https://pay.example.test/' . str_repeat( 'a', 2048 ), false ),
+			'javascript scheme'       => array( 'javascript:alert(1)', false ),
+			'empty'                   => array( '', false ),
+		);
+	}
+
+	public function test_process_payment_rejects_plain_http_or_userinfo_redirect_url() {
+		$this->answers[] = self::opened( array( 'redirect_url' => 'http://pay.example.test/window/abc' ) );
+		$http_result     = $this->gateway->process_payment( 42 );
+		$this->assertSame( 'failure', $http_result['result'] );
+		$this->assertArrayNotHasKey( Order_Sync::META_PAYMENT_ID, $this->order->meta );
+
+		$this->answers[] = self::opened( array( 'redirect_url' => 'https://user:pass@pay.example.test/window/abc' ) );
+		$user_result     = $this->gateway->process_payment( 42 );
+		$this->assertSame( 'failure', $user_result['result'] );
+		$this->assertArrayNotHasKey( Order_Sync::META_PAYMENT_ID, $this->order->meta );
+	}
+
 	public function test_the_product_name_is_cut_to_forty_characters_not_bytes() {
 		$store = str_repeat( '가나다라마바사아자차', 5 );
 		$name  = Gateway::product_name( $store, '1234' );
