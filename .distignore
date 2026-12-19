@@ -12,3 +12,6 @@
 /phpunit.xml.dist
 /.phpunit.result.cache
 /README.md
+/.wordpress-org
+/bin
+/dist

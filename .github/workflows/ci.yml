@@ -45,3 +45,43 @@ jobs:
           cmp -s /tmp/check.mo languages/outlinepay-for-woocommerce-ko_KR.mo
           test -z "$(msgattrib --untranslated --no-obsolete languages/outlinepay-for-woocommerce-ko_KR.po | grep '^msgid ' | grep -v '^msgid ""$')"
           test -z "$(msgattrib --fuzzy --no-obsolete languages/outlinepay-for-woocommerce-ko_KR.po | grep '^msgid ' | grep -v '^msgid ""$')"
+
+      - name: Version consistency
+        if: matrix.php == '8.3'
+        run: |
+          header_ver="$(sed -n 's/^ \* Version:[[:space:]]*//p' outlinepay-for-woocommerce.php | head -n 1 | tr -d '[:space:]')"
+          const_ver="$(sed -n "s/^define( 'OUTLINEPAY_VERSION', '\\([^']*\\)' );/\\1/p" outlinepay-for-woocommerce.php | head -n 1)"
+          uninstall_ver="$(sed -n "s/^[[:space:]]*define( 'OUTLINEPAY_VERSION', '\\([^']*\\)' );/\\1/p" uninstall.php | head -n 1)"
+          readme_ver="$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | head -n 1 | tr -d '[:space:]')"
+          echo "header=$header_ver const=$const_ver uninstall=$uninstall_ver readme=$readme_ver"
+          test -n "$header_ver"
+          test "$header_ver" = "$const_ver"
+          test "$header_ver" = "$uninstall_ver"
+          test "$header_ver" = "$readme_ver"
+
+  plugin-check:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and unpack release zip
+        id: pcp-config
+        run: |
+          zip_path="$(./bin/build-zip.sh /tmp/dist)"
+          mkdir -p ./build-pcp
+          unzip -q "$zip_path" -d ./build-pcp
+          if [[ -f ./build-pcp/outlinepay-for-woocommerce/includes/class-updater.php ]]; then
+            echo "ignore_codes=plugin_updater_detected" >> "$GITHUB_OUTPUT"
+          else
+            echo "ignore_codes=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: './build-pcp/outlinepay-for-woocommerce'
+          categories: |
+            plugin_repo
+            security
+          ignore-codes: ${{ steps.pcp-config.outputs.ignore_codes }}

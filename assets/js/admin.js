@@ -123,4 +123,14 @@
 			markChecked( event.target );
 		} );
 	}
+
+	var confirmForms = document.querySelectorAll( 'form[data-outlinepay-confirm]' );
+	for ( var c = 0; c < confirmForms.length; c++ ) {
+		confirmForms[ c ].addEventListener( 'submit', function ( event ) {
+			var message = event.currentTarget.getAttribute( 'data-outlinepay-confirm' );
+			if ( message && ! window.confirm( message ) ) {
+				event.preventDefault();
+			}
+		} );
+	}
 } )();

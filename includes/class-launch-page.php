@@ -21,6 +21,7 @@ defined( 'ABSPATH' ) || exit;
 final class Launch_Page {
 
 	const ENDPOINT       = 'outlinepay_launch';
+	const ASSET_HANDLE   = 'outlinepay-launch';
 	const WINDOW_NAME    = 'outlinepay_pay';
 	const DEFAULT_WIDTH  = 548;
 	const DEFAULT_HEIGHT = 550;
@@ -433,6 +434,7 @@ final class Launch_Page {
 		}
 		list( $order, $launch ) = $found;
 
+		$assets         = self::render_assets();
 		$gateway_method = Settings::method_for_gateway( $order->get_payment_method() );
 		$page           = array(
 			'store'        => self::store_name(),
@@ -441,6 +443,8 @@ final class Launch_Page {
 			'method_label' => null === $gateway_method ? '' : Settings::method_name( $gateway_method ),
 			'back_url'     => $order->get_checkout_payment_url(),
 			'lang'         => get_bloginfo( 'language' ),
+			'head_html'    => $assets['head_html'],
+			'foot_html'    => $assets['foot_html'],
 		);
 
 		nocache_headers();
@@ -450,6 +454,41 @@ final class Launch_Page {
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render() escapes every value it prints.
 		echo self::render( $launch, $page );
 		exit;
+	}
+
+	/**
+	 * Registers and renders the launch page's stylesheet and script tags via
+	 * WordPress's style and script queues.
+	 *
+	 * @return array array( 'head_html' => string, 'foot_html' => string ).
+	 */
+	private static function render_assets() {
+		wp_register_style(
+			self::ASSET_HANDLE,
+			plugins_url( 'assets/css/launch.css', OUTLINEPAY_PLUGIN_FILE ),
+			array(),
+			OUTLINEPAY_VERSION
+		);
+		wp_register_script(
+			self::ASSET_HANDLE,
+			plugins_url( 'assets/js/launch.js', OUTLINEPAY_PLUGIN_FILE ),
+			array(),
+			OUTLINEPAY_VERSION,
+			true
+		);
+
+		ob_start();
+		wp_styles()->do_items( array( self::ASSET_HANDLE ) );
+		$head_html = (string) ob_get_clean();
+
+		ob_start();
+		wp_scripts()->do_items( array( self::ASSET_HANDLE ) );
+		$foot_html = (string) ob_get_clean();
+
+		return array(
+			'head_html' => $head_html,
+			'foot_html' => $foot_html,
+		);
 	}
 
 	/**
@@ -476,12 +515,14 @@ final class Launch_Page {
 	 * The launch page. Every value is escaped here.
 	 *
 	 * @param array $launch Launch record (see normalise()).
-	 * @param array $page   store, order_number, amount_html, method_label, back_url, lang.
+	 * @param array $page   store, order_number, amount_html, method_label, back_url, lang, optional head_html, foot_html.
 	 * @return string
 	 */
 	public static function render( array $launch, array $page ) {
-		$lang    = isset( $page['lang'] ) && '' !== $page['lang'] ? $page['lang'] : 'en';
-		$charset = '' !== $launch['accept_charset'] ? ' accept-charset="' . esc_attr( $launch['accept_charset'] ) . '"' : '';
+		$lang      = isset( $page['lang'] ) && '' !== $page['lang'] ? $page['lang'] : 'en';
+		$charset   = '' !== $launch['accept_charset'] ? ' accept-charset="' . esc_attr( $launch['accept_charset'] ) . '"' : '';
+		$head_html = isset( $page['head_html'] ) ? (string) $page['head_html'] : '';
+		$foot_html = isset( $page['foot_html'] ) ? (string) $page['foot_html'] : '';
 
 		$inputs = '';
 		foreach ( $launch['fields'] as $pair ) {
@@ -506,24 +547,7 @@ final class Launch_Page {
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>' . esc_html__( 'Payment', 'outlinepay-for-woocommerce' ) . ' - ' . esc_html( $page['store'] ) . '</title>
-<style>
-:root{--bg:#f6f7f7;--card:#fff;--text:#1d2327;--muted:#50575e;--line:#dcdcde;--accent:#1d2327;--accent-text:#fff;--warn:#b32d2e;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1e2023;--text:#f0f0f1;--muted:#a7aaad;--line:#3c434a;--accent:#f0f0f1;--accent-text:#141517;--warn:#f86368}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-main{max-width:420px;margin:48px auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px}
-h1{font-size:20px;margin:0 0 16px;overflow-wrap:anywhere}
-dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 24px}
-dt{color:var(--muted)}
-dd{margin:0;text-align:right;overflow-wrap:anywhere}
-button{width:100%;padding:12px 16px;border:0;border-radius:6px;background:var(--accent);color:var(--accent-text);font:inherit;font-weight:600;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-p{margin:16px 0 0;color:var(--muted);font-size:14px}
-#outlinepay-closed{color:var(--warn)}
-a{color:inherit}
-</style>
-</head>
+' . $head_html . '</head>
 <body>
 <main>
 <div class="card">
@@ -537,85 +561,7 @@ a{color:inherit}
 <p id="outlinepay-closed" hidden>' . esc_html__( 'The payment window was closed. Pay again or go back.', 'outlinepay-for-woocommerce' ) . ' <a href="' . esc_url( $page['back_url'] ) . '">' . esc_html__( 'Back to the order', 'outlinepay-for-woocommerce' ) . '</a></p>
 </div>
 </main>
-<script>
-(function () {
-	var form = document.getElementById("outlinepay-launch");
-	var button = document.getElementById("outlinepay-pay");
-	var closed = document.getElementById("outlinepay-closed");
-	var label = button.textContent;
-	var timer = null;
-	var isMobile = window.matchMedia && window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-	// The size the store asks for, no larger than the screen.
-	function fit(size, available) {
-		size = parseInt(size, 10);
-		return available > 0 ? Math.min(size, available) : size;
-	}
-	window.addEventListener("pageshow", function (event) {
-		if (event.persisted) {
-			button.disabled = false;
-			button.textContent = label;
-		}
-	});
-	form.addEventListener("submit", function () {
-		if (isMobile) {
-			form.setAttribute("target", "_self");
-			setTimeout(function () {
-				button.disabled = true;
-				button.textContent = button.getAttribute("data-opening");
-			}, 0);
-			return;
-		}
-		var display = window.screen || {};
-		var features = "width=" + fit(form.getAttribute("data-width"), display.availWidth) + ",height=" + fit(form.getAttribute("data-height"), display.availHeight);
-		var popup = window.open("", "' . self::WINDOW_NAME . '", features);
-		if (!popup) {
-			form.setAttribute("target", "_self");
-			return;
-		}
-		form.setAttribute("target", "' . self::WINDOW_NAME . '");
-		closed.hidden = true;
-		if (timer) {
-			clearInterval(timer);
-		}
-		// After the submit: a button disabled during it would not post the form.
-		setTimeout(function () {
-			button.disabled = true;
-			button.textContent = button.getAttribute("data-busy");
-		}, 0);
-		timer = setInterval(function () {
-			if (popup.closed) {
-				clearInterval(timer);
-				timer = null;
-				button.disabled = false;
-				button.textContent = label;
-				closed.hidden = false;
-			}
-		}, 1000);
-	});
-	if (isMobile) {
-		var paymentId = form.getAttribute("data-payment-id") || "";
-		var storageKey = paymentId ? "outlinepay_launched_" + paymentId : "";
-		var canAutoSubmit = false;
-		if (storageKey) {
-			try {
-				if (window.sessionStorage.getItem(storageKey) !== "1") {
-					window.sessionStorage.setItem(storageKey, "1");
-					canAutoSubmit = true;
-				}
-			} catch (e) {
-				canAutoSubmit = false;
-			}
-		}
-		if (canAutoSubmit) {
-			form.setAttribute("target", "_self");
-			button.disabled = true;
-			button.textContent = button.getAttribute("data-opening");
-			HTMLFormElement.prototype.submit.call(form);
-		}
-	}
-})();
-</script>
-</body>
+' . $foot_html . '</body>
 </html>
 ';
 	}

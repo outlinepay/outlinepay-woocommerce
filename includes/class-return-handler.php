@@ -17,6 +17,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Return_Handler {
 
+	const ASSET_HANDLE = 'outlinepay-return';
+
 	/**
 	 * Hooks the endpoint.
 	 *
@@ -138,14 +140,74 @@ final class Return_Handler {
 	 * @return void
 	 */
 	private static function finish( $url ) {
-		$url = wp_validate_redirect( $url, home_url( '/' ) );
+		$url    = wp_validate_redirect( $url, home_url( '/' ) );
+		$assets = self::render_assets();
 		nocache_headers();
 		foreach ( self::response_headers() as $header ) {
 			header( $header );
 		}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- finish_page() escapes every value it prints.
-		echo self::finish_page( $url );
+		echo self::finish_page( $url, $assets['head_html'], $assets['foot_html'] );
 		exit;
+	}
+
+	/**
+	 * Inline stylesheet for the standalone return page.
+	 *
+	 * @return string
+	 */
+	public static function inline_css() {
+		return ':root{color-scheme:light dark}body{margin:0;padding:48px 16px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center}a{color:inherit}';
+	}
+
+	/**
+	 * Inline script for the standalone return page. Reads the destination URL
+	 * from the anchor element so no PHP value is interpolated into JavaScript.
+	 *
+	 * @return string
+	 */
+	public static function inline_js() {
+		return '(function () {'
+			. 'var link = document.getElementById("outlinepay-return-link");'
+			. 'var destination = link ? link.getAttribute("data-destination") : "";'
+			. 'if (!destination) { return; }'
+			. 'try {'
+			. 'var opener = window.opener;'
+			. 'if (opener && opener !== window && !opener.closed && opener.location.host === window.location.host) {'
+			. 'opener.location.href = destination;'
+			. 'window.close();'
+			. 'return;'
+			. '}'
+			. '} catch (e) {}'
+			. 'window.location.replace(destination);'
+			. '})();';
+	}
+
+	/**
+	 * Registers src-less style and script handles with inline code via WordPress
+	 * so the return page stays self-contained with zero external fetch race.
+	 *
+	 * @return array array( 'head_html' => string, 'foot_html' => string ).
+	 */
+	private static function render_assets() {
+		wp_register_style( self::ASSET_HANDLE, false, array(), OUTLINEPAY_VERSION );
+		wp_add_inline_style( self::ASSET_HANDLE, self::inline_css() );
+
+		wp_register_script( self::ASSET_HANDLE, false, array(), OUTLINEPAY_VERSION, true );
+		wp_add_inline_script( self::ASSET_HANDLE, self::inline_js() );
+
+		ob_start();
+		wp_styles()->do_items( array( self::ASSET_HANDLE ) );
+		$head_html = (string) ob_get_clean();
+
+		ob_start();
+		wp_scripts()->do_items( array( self::ASSET_HANDLE ) );
+		$foot_html = (string) ob_get_clean();
+
+		return array(
+			'head_html' => $head_html,
+			'foot_html' => $foot_html,
+		);
 	}
 
 	/**
@@ -153,11 +215,12 @@ final class Return_Handler {
 	 * window (same site only), else in place. A meta refresh and a link cover
 	 * browsers without JavaScript.
 	 *
-	 * @param string $url Destination.
+	 * @param string $url       Destination.
+	 * @param string $head_html Rendered style tags for head.
+	 * @param string $foot_html Rendered script tags for body end.
 	 * @return string
 	 */
-	public static function finish_page( $url ) {
-		$json = wp_json_encode( (string) $url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES );
+	public static function finish_page( $url, $head_html = '', $foot_html = '' ) {
 		return '<!DOCTYPE html>
 <html>
 <head>
@@ -167,25 +230,10 @@ final class Return_Handler {
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="refresh" content="2;url=' . esc_url( $url ) . '">
 <title>' . esc_html__( 'Payment', 'outlinepay-for-woocommerce' ) . '</title>
-<style>:root{color-scheme:light dark}body{margin:0;padding:48px 16px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center}a{color:inherit}</style>
-</head>
+' . $head_html . '</head>
 <body>
-<p><a href="' . esc_url( $url ) . '">' . esc_html__( 'Continue to the store', 'outlinepay-for-woocommerce' ) . '</a></p>
-<script>
-(function () {
-	var destination = ' . $json . ';
-	try {
-		var opener = window.opener;
-		if (opener && opener !== window && !opener.closed && opener.location.host === window.location.host) {
-			opener.location.href = destination;
-			window.close();
-			return;
-		}
-	} catch (e) {}
-	window.location.replace(destination);
-})();
-</script>
-</body>
+<p><a id="outlinepay-return-link" href="' . esc_url( $url ) . '" data-destination="' . Launch_Page::attr( $url ) . '">' . esc_html__( 'Continue to the store', 'outlinepay-for-woocommerce' ) . '</a></p>
+' . $foot_html . '</body>
 </html>
 ';
 	}

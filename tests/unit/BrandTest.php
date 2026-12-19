@@ -168,27 +168,48 @@ class BrandTest extends TestCase {
 
 	public function test_the_header_without_a_logo_is_a_word_mark() {
 		$html = $this->header();
-		$this->assertStringContainsString( '<h1 class="outlinepay-brand"><span class="outlinepay-wordmark" style="font-weight:700;font-size:1.15em">CookiePay</span></h1>', $html );
-		$this->assertStringContainsString( '>Powered by OutlinePay</p>', $html );
+		$this->assertStringContainsString( '<h1 class="outlinepay-brand"><span class="outlinepay-brand-bar" aria-hidden="true"></span><span class="outlinepay-wordmark">CookiePay</span></h1>', $html );
+		$this->assertStringContainsString( '<p class="outlinepay-powered">Powered by OutlinePay</p>', $html );
 		$this->assertStringNotContainsString( '<img', $html );
-		$this->assertStringNotContainsString( '<style>', $html, 'no accent, no button color' );
+		$this->assertStringNotContainsString( '<style', $html );
 	}
 
-	public function test_the_header_with_a_logo_shows_the_logo_and_the_accent() {
+	public function test_the_header_with_a_logo_renders_wordmark_and_never_remote_image() {
 		$this->brand( self::full() );
 		$html = $this->header();
-		$this->assertStringContainsString( '<img src="https://api.example/brands/cookiepay.png" alt="CookiePay" style="max-height:32px;width:auto;vertical-align:middle">', $html );
-		$this->assertStringNotContainsString( 'outlinepay-wordmark', $html );
-		$this->assertStringContainsString( '.outlinepay-admin .button-primary{background:#1b54b3;border-color:#1b54b3;color:#fff}', $html );
-		$this->assertStringContainsString( '>Powered by OutlinePay</p>', $html );
+		$this->assertStringContainsString( '<span class="outlinepay-wordmark">CookiePay</span>', $html );
+		$this->assertStringNotContainsString( '<img', $html );
+		$this->assertStringNotContainsString( '<style', $html );
+		$this->assertStringContainsString( '<p class="outlinepay-powered">Powered by OutlinePay</p>', $html );
+	}
+
+	public function test_enqueue_adds_accent_inline_style_when_connected() {
+		$this->brand( self::full() );
+		$enqueued_inline = array();
+		Functions\when( 'add_submenu_page' )->justReturn( 'woocommerce_page_outlinepay' );
+		Functions\when( 'plugins_url' )->returnArg();
+		Functions\when( 'wp_enqueue_script' )->justReturn( null );
+		Functions\when( 'wp_enqueue_style' )->justReturn( null );
+		Functions\when( 'wp_add_inline_style' )->alias(
+			static function ( $handle, $css ) use ( &$enqueued_inline ) {
+				$enqueued_inline[] = array( $handle, $css );
+			}
+		);
+		Admin_Page::menu();
+		Admin_Page::enqueue( 'woocommerce_page_outlinepay' );
+
+		$this->assertCount( 1, $enqueued_inline );
+		$this->assertSame( Admin_Page::SCRIPT, $enqueued_inline[0][0] );
+		$this->assertStringContainsString( '--outlinepay-accent:#1b54b3', $enqueued_inline[0][1] );
+		$this->assertStringContainsString( '.outlinepay-admin .button-primary{background:#1b54b3;border-color:#1b54b3;color:#fff}', $enqueued_inline[0][1] );
 	}
 
 	public function test_a_korean_admin_reads_the_korean_name_and_english_powered_by() {
 		$this->brand( self::full() );
 		$this->user_locale = 'ko_KR';
 		$html              = $this->header();
-		$this->assertStringContainsString( 'alt="쿠키페이"', $html );
-		$this->assertStringContainsString( '>Powered by OutlinePay</p>', $html );
+		$this->assertStringContainsString( '<span class="outlinepay-wordmark">쿠키페이</span>', $html );
+		$this->assertStringContainsString( '<p class="outlinepay-powered">Powered by OutlinePay</p>', $html );
 	}
 
 	public function test_the_header_escapes_the_record() {
@@ -215,7 +236,7 @@ class BrandTest extends TestCase {
 		$this->brand( array( 'name' => 'A"B', 'logo_url' => 'https://api.example/a.png?x="><script>' ) );
 		$html = $this->header();
 		$this->assertStringNotContainsString( '<script>', $html );
-		$this->assertStringContainsString( 'alt="A&quot;B"', $html );
+		$this->assertStringContainsString( '<span class="outlinepay-wordmark">A&quot;B</span>', $html );
 	}
 
 	public function test_the_payments_row_names_the_connected_provider() {

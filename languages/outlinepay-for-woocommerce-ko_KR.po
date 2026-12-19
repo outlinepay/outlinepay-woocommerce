@@ -125,7 +125,7 @@ msgstr ""
 msgid "Yes, my store moved here"
 msgstr "네, 스토어를 이 주소로 옮겼습니다"
 
-#: includes/class-admin-page.php:349
+#: includes/class-admin-page.php:349 includes/class-shopper-cancel.php:83
 msgid "Cancel"
 msgstr "취소"
 
@@ -1909,3 +1909,13 @@ msgstr "결제"
 #: includes/class-switch-guard.php:163
 msgid "This order is already paid. You do not need to pay again."
 msgstr "이미 결제된 주문입니다. 다시 결제하지 않으셔도 됩니다."
+
+#: includes/class-shopper-cancel.php:92
+msgid "Order cancelled by customer."
+msgstr "고객이 주문을 취소했습니다."
+
+#. translators: %s: order number.
+#: includes/class-shopper-cancel.php:198
+#, php-format
+msgid "Cancel order %s"
+msgstr "주문 %s 취소"

@@ -235,11 +235,26 @@ class LaunchPageTest extends TestCase {
 		$this->assertStringContainsString( '<input type="hidden" name="PRODUCTNAME" value="쿠키 상점 #42">', $html );
 		$this->assertStringContainsString( '<meta charset="UTF-8">', $html );
 		$this->assertStringContainsString( '<meta name="referrer" content="no-referrer">', $html );
-		$this->assertStringContainsString( 'window.open("", "outlinepay_pay"', $html );
-		$this->assertStringContainsString( 'form.setAttribute("target", "_self")', $html );
-		$this->assertStringNotContainsString( 'form.target =', $html );
-		$this->assertSame( 1, substr_count( $html, '<script' ), 'only the page\'s own inline script' );
-		$this->assertStringNotContainsString( '<script src', $html );
+		$this->assertStringNotContainsString( '<script', $html, 'script is registered and injected by handle()' );
+		$this->assertStringNotContainsString( '<style', $html, 'style is registered and injected by handle()' );
+
+		$with_assets = Launch_Page::render(
+			$this->store_launch(),
+			self::page(
+				array(
+					'head_html' => '<link rel="stylesheet" href="launch.css">' . "\n",
+					'foot_html' => '<script src="launch.js"></script>' . "\n",
+				)
+			)
+		);
+		$this->assertStringContainsString( '<link rel="stylesheet" href="launch.css">', $with_assets );
+		$this->assertStringContainsString( '<script src="launch.js"></script>', $with_assets );
+
+		$script = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/launch.js' );
+		$this->assertStringContainsString( "form.getAttribute( 'target' ) || 'outlinepay_pay'", $script );
+		$this->assertStringContainsString( "window.open( '', targetName, features )", $script );
+		$this->assertStringContainsString( "form.setAttribute( 'target', '_self' )", $script );
+		$this->assertStringNotContainsString( 'form.target =', $script );
 	}
 
 	public function test_launch_page_emits_referrer_cache_and_frame_headers() {
@@ -265,11 +280,11 @@ class LaunchPageTest extends TestCase {
 	}
 
 	public function test_the_script_caps_the_window_at_the_screen() {
-		$html = Launch_Page::render( $this->store_launch(), self::page() );
+		$script = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/launch.js' );
 
-		$this->assertStringContainsString( 'return available > 0 ? Math.min(size, available) : size;', $html );
-		$this->assertStringContainsString( '"width=" + fit(form.getAttribute("data-width"), display.availWidth)', $html );
-		$this->assertStringContainsString( '",height=" + fit(form.getAttribute("data-height"), display.availHeight)', $html );
+		$this->assertStringContainsString( 'return available > 0 ? Math.min( size, available ) : size;', $script );
+		$this->assertStringContainsString( "'width=' + fit( form.getAttribute( 'data-width' ), display.availWidth )", $script );
+		$this->assertStringContainsString( "',height=' + fit( form.getAttribute( 'data-height' ), display.availHeight )", $script );
 	}
 
 	public function test_field_names_and_values_are_escaped_exactly() {
@@ -303,26 +318,29 @@ class LaunchPageTest extends TestCase {
 		$this->assertStringContainsString( 'Pay again or go back. <a href="' . $back . '">Back to the order</a>', $html );
 		$this->assertStringNotContainsString( 'Back to checkout', $html );
 		$this->assertStringContainsString( 'data-busy="Finish the payment in the window"', $html );
-		$this->assertStringContainsString( 'button.textContent = button.getAttribute("data-busy");', $html );
-		$this->assertStringContainsString( 'button.textContent = label;', $html, 'the label comes back when the window closes' );
-		$this->assertStringContainsString( 'button:disabled{opacity:.5;cursor:default}', $html );
+		$script = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/launch.js' );
+		$style  = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/launch.css' );
+		$this->assertStringContainsString( "button.textContent = button.getAttribute( 'data-busy' );", $script );
+		$this->assertStringContainsString( 'button.textContent = label;', $script, 'the label comes back when the window closes' );
+		$this->assertStringContainsString( 'button:disabled {', $style );
 	}
 
 	public function test_mobile_auto_submit_and_session_storage_back_button_guard() {
-		$html = Launch_Page::render( $this->store_launch(), self::page() );
+		$html   = Launch_Page::render( $this->store_launch(), self::page() );
+		$script = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/launch.js' );
 
 		$this->assertStringContainsString( 'data-payment-id="ppay_abc"', $html );
 		$this->assertStringContainsString( 'data-opening="Opening payment page..."', $html );
-		$this->assertStringContainsString( 'window.matchMedia && window.matchMedia("(max-width: 767px), (pointer: coarse)").matches', $html );
-		$this->assertStringContainsString( 'var canAutoSubmit = false;', $html );
-		$this->assertStringContainsString( 'window.sessionStorage.getItem(storageKey) !== "1"', $html );
-		$this->assertStringContainsString( 'window.sessionStorage.setItem(storageKey, "1")', $html );
-		$this->assertStringContainsString( 'canAutoSubmit = true;', $html );
-		$this->assertStringContainsString( 'if (canAutoSubmit)', $html );
-		$this->assertStringContainsString( 'outlinepay_launched_', $html );
-		$this->assertStringContainsString( 'HTMLFormElement.prototype.submit.call(form);', $html );
-		$this->assertStringNotContainsString( 'form.submit();', $html );
-		$this->assertStringContainsString( 'window.addEventListener("pageshow"', $html );
+		$this->assertStringContainsString( "window.matchMedia && window.matchMedia( '(max-width: 767px), (pointer: coarse)' ).matches", $script );
+		$this->assertStringContainsString( 'var canAutoSubmit = false;', $script );
+		$this->assertStringContainsString( "window.sessionStorage.getItem( storageKey ) !== '1'", $script );
+		$this->assertStringContainsString( "window.sessionStorage.setItem( storageKey, '1' )", $script );
+		$this->assertStringContainsString( 'canAutoSubmit = true;', $script );
+		$this->assertStringContainsString( 'if ( canAutoSubmit )', $script );
+		$this->assertStringContainsString( 'outlinepay_launched_', $script );
+		$this->assertStringContainsString( 'HTMLFormElement.prototype.submit.call( form );', $script );
+		$this->assertStringNotContainsString( 'form.submit();', $script );
+		$this->assertStringContainsString( "window.addEventListener( 'pageshow'", $script );
 	}
 
 	public function test_store_details_are_escaped() {

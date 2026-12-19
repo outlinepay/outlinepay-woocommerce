@@ -1,9 +1,52 @@
 /**
- * OutlinePay page: payment methods grouped by contract, one card each.
- * Plain stylesheet, no build step. Colors follow the WordPress admin.
- * The selected states use :has() and, for older browsers, the is-checked
- * class that the page renders and admin.js keeps in step.
+ * OutlinePay page: provider wordmark header and payment methods grouped by
+ * contract, one card each. Plain stylesheet, no build step. Colors follow the
+ * WordPress admin. The selected states use :has() and, for older browsers, the
+ * is-checked class that the page renders and admin.js keeps in step.
  */
+.outlinepay-brand-header {
+	margin: 4px 0 14px;
+}
+
+.outlinepay-admin h1.outlinepay-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	line-height: 1.2;
+}
+
+.outlinepay-brand-bar {
+	display: inline-block;
+	width: 4px;
+	height: 24px;
+	border-radius: 999px;
+	background: var(--outlinepay-accent, #1b54b3);
+	flex-shrink: 0;
+}
+
+.outlinepay-wordmark {
+	font-size: 24px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	color: inherit;
+	word-break: keep-all;
+}
+
+.outlinepay-powered {
+	margin: 4px 0 0 14px;
+	font-size: 12px;
+	font-weight: 500;
+	color: #646970;
+}
+
+@media (prefers-color-scheme: dark) {
+	.outlinepay-powered {
+		color: #a7aaad;
+	}
+}
+
 .outlinepay-contracts {
 	display: grid;
 	gap: 16px;

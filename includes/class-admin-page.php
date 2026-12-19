@@ -135,6 +135,17 @@ final class Admin_Page {
 		}
 		wp_enqueue_script( self::SCRIPT, plugins_url( 'assets/js/admin.js', OUTLINEPAY_PLUGIN_FILE ), array(), OUTLINEPAY_VERSION, true );
 		wp_enqueue_style( self::SCRIPT, plugins_url( 'assets/css/admin.css', OUTLINEPAY_PLUGIN_FILE ), array(), OUTLINEPAY_VERSION );
+		if ( Brand::connected() ) {
+			// Accent color reflects the saved brand and refreshes on the next load if changed during render().
+			$accent = Brand::accent();
+			if ( null !== $accent ) {
+				$escaped_accent = esc_attr( $accent );
+				$inline_css     = '.outlinepay-admin{--outlinepay-accent:' . $escaped_accent . '}'
+					. '.outlinepay-admin .button-primary{background:' . $escaped_accent . ';border-color:' . $escaped_accent . ';color:#fff}'
+					. '.outlinepay-admin .button-primary:hover,.outlinepay-admin .button-primary:focus{background:' . $escaped_accent . ';border-color:' . $escaped_accent . ';color:#fff;filter:brightness(.92)}';
+				wp_add_inline_style( self::SCRIPT, $inline_css );
+			}
+		}
 	}
 
 	/**
@@ -866,9 +877,8 @@ final class Admin_Page {
 
 	/**
 	 * The page heading. Before connect: OutlinePay. Once connected: the
-	 * provider's logo, or its name as a word mark, and one line that says
-	 * OutlinePay runs the plugin. The accent, when set, colors this page's
-	 * primary buttons only.
+	 * provider's name as a styled typographic wordmark, and one line that says
+	 * OutlinePay runs the plugin.
 	 *
 	 * @return void
 	 */
@@ -877,22 +887,12 @@ final class Admin_Page {
 			echo '<h1>' . esc_html__( 'OutlinePay', 'outlinepay-for-woocommerce' ) . '</h1>';
 			return;
 		}
-		$name   = Brand::user_name();
-		$logo   = Brand::logo_url();
-		$accent = Brand::accent();
-		if ( null !== $accent ) {
-			// Validated #rrggbb (see Brand::accent), scoped to this page.
-			echo '<style>.outlinepay-admin .button-primary{background:' . esc_attr( $accent ) . ';border-color:' . esc_attr( $accent ) . ';color:#fff}.outlinepay-admin .button-primary:hover,.outlinepay-admin .button-primary:focus{background:' . esc_attr( $accent ) . ';border-color:' . esc_attr( $accent ) . ';color:#fff;filter:brightness(.92)}</style>';
-		}
-		echo '<h1 class="outlinepay-brand">';
-		if ( null !== $logo ) {
-			echo '<img src="' . esc_url( $logo ) . '" alt="' . esc_attr( $name ) . '" style="max-height:32px;width:auto;vertical-align:middle">';
-		} else {
-			echo '<span class="outlinepay-wordmark" style="font-weight:700;font-size:1.15em">' . esc_html( $name ) . '</span>';
-		}
-		echo '</h1>';
+		$name = Brand::user_name();
+		echo '<div class="outlinepay-brand-header">';
+		echo '<h1 class="outlinepay-brand"><span class="outlinepay-brand-bar" aria-hidden="true"></span><span class="outlinepay-wordmark">' . esc_html( $name ) . '</span></h1>';
 		// English on every site: it names the software, like the plugin list does.
-		echo '<p class="outlinepay-powered" style="margin:2px 0 12px;color:#646970;font-size:12px">Powered by OutlinePay</p>';
+		echo '<p class="outlinepay-powered">Powered by OutlinePay</p>';
+		echo '</div>';
 		// WordPress moves admin notices here, below the powered-by line.
 		echo '<hr class="wp-header-end">';
 	}
@@ -1499,7 +1499,7 @@ final class Admin_Page {
 		echo '<div class="outlinepay-danger-zone">';
 		echo '<h2>' . esc_html__( 'Disconnect', 'outlinepay-for-woocommerce' ) . '</h2>';
 		echo '<p>' . esc_html__( 'Disconnecting turns off OutlinePay payments in this store. Reconnecting needs a new connect code from your payment provider.', 'outlinepay-for-woocommerce' ) . '</p>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'' . esc_js( __( 'Disconnect this store from OutlinePay?', 'outlinepay-for-woocommerce' ) ) . '\');">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-outlinepay-confirm="' . esc_attr__( 'Disconnect this store from OutlinePay?', 'outlinepay-for-woocommerce' ) . '">';
 		wp_nonce_field( 'outlinepay_disconnect' );
 		echo '<input type="hidden" name="action" value="outlinepay_disconnect">';
 		submit_button( __( 'Disconnect', 'outlinepay-for-woocommerce' ), 'secondary outlinepay-danger-button', 'submit', false );

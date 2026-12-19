@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 9.9
 WC tested up to: 11.2
-Stable tag: 0.8.1
+Stable tag: 0.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,7 +146,19 @@ CookiePay is the payment provider that takes the payment. The shopper clicks Pay
 
 CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 
+== Screenshots ==
+
+1. WooCommerce checkout with Korean payment methods, icons, and a one-line reassurance note.
+2. WooCommerce > OutlinePay settings page with the connected provider wordmark, payment method toggles, and self-check status.
+3. WooCommerce order screen with the provider order number copy bar, card approval number, and View card receipt link.
+4. Shopper order confirmation page showing the Virtual Account deposit card with a one-tap copy button.
+
 == Changelog ==
+
+= 0.8.2 =
+* Replaces the remote provider logo in WP-Admin with a styled typographic wordmark header and enqueues brand accent styles through WordPress.
+* Moves standalone payment page styles, scripts, and confirmation prompts to registered WordPress assets.
+* Uses this plugin's text domain for shopper cancellation labels and order notes, with Korean translations included.
 
 = 0.8.1 =
 * Improves checkout, order sync, and plugin update reliability.

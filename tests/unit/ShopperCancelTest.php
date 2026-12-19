@@ -174,6 +174,13 @@ class ShopperCancelTest extends RefundTestCase {
 	}
 
 	public function test_the_form_is_a_post_with_a_nonce_and_a_confirm() {
+		$enqueued = array();
+		Functions\when( 'plugins_url' )->returnArg();
+		Functions\when( 'wp_enqueue_script' )->alias(
+			static function ( $handle ) use ( &$enqueued ) {
+				$enqueued[] = $handle;
+			}
+		);
 		Functions\when( 'wp_nonce_field' )->alias(
 			static function ( $action, $name ) {
 				echo '<input type="hidden" name="' . $name . '" value="good-' . $action . '">';
@@ -184,8 +191,10 @@ class ShopperCancelTest extends RefundTestCase {
 		$html = ob_get_clean();
 		$this->assertStringContainsString( 'method="post"', $html );
 		$this->assertStringContainsString( 'name="_outlinepay_cancel_nonce" value="good-outlinepay_cancel_order_42"', $html );
-		$this->assertStringContainsString( 'Cancel this order? The full payment goes back to your card or account.', $html );
+		$this->assertStringContainsString( 'data-outlinepay-confirm="Cancel this order? The full payment goes back to your card or account."', $html );
+		$this->assertStringNotContainsString( 'onsubmit=', $html );
 		$this->assertStringContainsString( '>Cancel</button>', $html );
+		$this->assertSame( array( Shopper_Cancel::SCRIPT ), $enqueued );
 
 		$this->order->customer_id = 8;
 		ob_start();

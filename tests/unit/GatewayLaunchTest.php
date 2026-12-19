@@ -354,10 +354,14 @@ class GatewayLaunchTest extends RefundTestCase {
 				return str_replace( array( '&', "'" ), array( '&#038;', '&#039;' ), $url );
 			}
 		);
-		$html = Return_Handler::finish_page( 'https://shop.example/checkout/order-received/42/?key=wc_order_abc123&x="</script>' );
+		$html = Return_Handler::finish_page(
+			'https://shop.example/checkout/order-received/42/?key=wc_order_abc123&x="</script>',
+			'<style id="outlinepay-return-inline-css">' . Return_Handler::inline_css() . '</style>' . "\n",
+			'<script id="outlinepay-return-js-after">' . Return_Handler::inline_js() . '</script>' . "\n"
+		);
 
-		$bs = chr( 92 ); // A backslash: the JSON escapes <, >, & and " as unicode escapes.
-		$this->assertStringContainsString( 'var destination = "https://shop.example/checkout/order-received/42/?key=wc_order_abc123' . $bs . 'u0026x=' . $bs . 'u0022' . $bs . 'u003C/script' . $bs . 'u003E";', $html );
+		$this->assertStringContainsString( 'id="outlinepay-return-link"', $html );
+		$this->assertStringContainsString( 'data-destination="https://shop.example/checkout/order-received/42/?key=wc_order_abc123&amp;x=&quot;&lt;/script&gt;"', $html );
 		$this->assertStringContainsString( 'opener.location.host === window.location.host', $html );
 		$this->assertStringContainsString( 'window.close();', $html );
 		$this->assertStringContainsString( 'window.location.replace(destination);', $html );

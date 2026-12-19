@@ -9,8 +9,8 @@
  * the orders list links to the order page, and the order page carries a POST
  * form with a nonce. Only the customer who owns the order sees it.
  *
- * The label and the order note reuse WooCommerce's own wording (its text
- * domain), so shoppers and merchants read the same words as for any cancel.
+ * The label and the order note use this plugin's text domain so every string
+ * stays self-contained and translated with the plugin.
  *
  * @package OutlinePay\WooCommerce
  */
@@ -24,8 +24,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Shopper_Cancel {
 
-	const FIELD = 'outlinepay_cancel_order';
-	const NONCE = '_outlinepay_cancel_nonce';
+	const FIELD  = 'outlinepay_cancel_order';
+	const NONCE  = '_outlinepay_cancel_nonce';
+	const SCRIPT = 'outlinepay-shopper-cancel';
 
 	/**
 	 * Hooks the list action, the form and its handler.
@@ -74,21 +75,21 @@ final class Shopper_Cancel {
 	}
 
 	/**
-	 * WooCommerce's label for its cancel action, in WooCommerce's translation.
+	 * Label for the cancel action.
 	 *
 	 * @return string
 	 */
 	public static function label() {
-		return __( 'Cancel', 'woocommerce' ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own label, translated by WooCommerce.
+		return __( 'Cancel', 'outlinepay-for-woocommerce' );
 	}
 
 	/**
-	 * WooCommerce's order note for a cancel by the customer.
+	 * Order note for a cancel by the customer.
 	 *
 	 * @return string
 	 */
 	public static function core_cancel_note() {
-		return __( 'Order cancelled by customer.', 'woocommerce' ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own note, translated by WooCommerce.
+		return __( 'Order cancelled by customer.', 'outlinepay-for-woocommerce' );
 	}
 
 	/**
@@ -194,7 +195,7 @@ final class Shopper_Cancel {
 			'url'        => $order->get_view_order_url() . '#outlinepay-cancel',
 			'name'       => self::label(),
 			/* translators: %s: order number. */
-			'aria-label' => sprintf( __( 'Cancel order %s', 'woocommerce' ), $order->get_order_number() ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own label, translated by WooCommerce.
+			'aria-label' => sprintf( __( 'Cancel order %s', 'outlinepay-for-woocommerce' ), $order->get_order_number() ),
 		);
 		return $actions;
 	}
@@ -220,9 +221,18 @@ final class Shopper_Cancel {
 		if ( 'ok' !== $state ) {
 			return;
 		}
+		if ( function_exists( 'wp_enqueue_script' ) ) {
+			wp_enqueue_script(
+				self::SCRIPT,
+				plugins_url( 'assets/js/shopper-cancel.js', OUTLINEPAY_PLUGIN_FILE ),
+				array(),
+				OUTLINEPAY_VERSION,
+				true
+			);
+		}
 		$confirm = __( 'Cancel this order? The full payment goes back to your card or account.', 'outlinepay-for-woocommerce' );
 		echo '<section id="outlinepay-cancel" class="outlinepay-cancel">';
-		echo '<form method="post" action="' . esc_url( $order->get_view_order_url() ) . '" onsubmit="return window.confirm(\'' . esc_js( $confirm ) . '\');">';
+		echo '<form method="post" action="' . esc_url( $order->get_view_order_url() ) . '" data-outlinepay-confirm="' . esc_attr( $confirm ) . '">';
 		wp_nonce_field( self::nonce_action( $order->get_id() ), self::NONCE );
 		echo '<input type="hidden" name="' . esc_attr( self::FIELD ) . '" value="' . esc_attr( (string) $order->get_id() ) . '">';
 		$theme_class = function_exists( 'wc_wp_theme_get_element_class_name' ) ? (string) wc_wp_theme_get_element_class_name( 'button' ) : '';

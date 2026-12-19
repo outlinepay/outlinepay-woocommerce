@@ -116,7 +116,7 @@ msgstr ""
 msgid "Yes, my store moved here"
 msgstr ""
 
-#: includes/class-admin-page.php:349
+#: includes/class-admin-page.php:349 includes/class-shopper-cancel.php:83
 msgid "Cancel"
 msgstr ""
 
@@ -1710,4 +1710,14 @@ msgstr ""
 
 #: includes/class-switch-guard.php:163
 msgid "This order is already paid. You do not need to pay again."
+msgstr ""
+
+#: includes/class-shopper-cancel.php:92
+msgid "Order cancelled by customer."
+msgstr ""
+
+#. translators: %s: order number.
+#: includes/class-shopper-cancel.php:198
+#, php-format
+msgid "Cancel order %s"
 msgstr ""
