@@ -10,7 +10,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 if ( ! defined( 'OUTLINEPAY_VERSION' ) ) {
-	define( 'OUTLINEPAY_VERSION', '0.8.2' );
+	define( 'OUTLINEPAY_VERSION', '0.9.0' );
 }
 require_once __DIR__ . '/includes/autoload.php';
 
@@ -27,7 +27,8 @@ if ( OutlinePay\WooCommerce\Credentials::present() && ! OutlinePay\WooCommerce\S
 
 OutlinePay\WooCommerce\Settings::clear_connection();
 OutlinePay\WooCommerce\Scheduler::unschedule_all();
-OutlinePay\WooCommerce\Updater::clear_cache();
+delete_site_transient( 'outlinepay_update_manifest_en' );
+delete_site_transient( 'outlinepay_update_manifest_ko' );
 
 delete_option( OutlinePay\WooCommerce\Self_Check::OPTION_EMAIL );
 delete_option( OutlinePay\WooCommerce\Scheduler::OPTION_DAILY_AT );

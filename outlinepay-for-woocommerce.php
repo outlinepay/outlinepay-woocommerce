@@ -3,13 +3,12 @@
  * Plugin Name:          OutlinePay for WooCommerce
  * Plugin URI:           https://outlinepay.com
  * Description:          Take online payments in WooCommerce through a supported local payment provider. Currently available in South Korea (KRW).
- * Version:              0.8.2
+ * Version:              0.9.0
  * Requires at least:    6.2
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
  * Author:               OutlinePay
  * Author URI:           https://outlinepay.com
- * Update URI:           https://checkout.outlinepay.com/plugin/updates/woocommerce
  * License:              GPL-2.0-or-later
  * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:          outlinepay-for-woocommerce
@@ -29,7 +28,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OUTLINEPAY_VERSION', '0.8.2' );
+define( 'OUTLINEPAY_VERSION', '0.9.0' );
 define( 'OUTLINEPAY_PLUGIN_FILE', __FILE__ );
 define( 'OUTLINEPAY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 

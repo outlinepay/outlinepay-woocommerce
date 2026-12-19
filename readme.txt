@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 9.9
 WC tested up to: 11.2
-Stable tag: 0.8.2
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -156,6 +156,9 @@ CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 4. Shopper order confirmation page showing the Virtual Account deposit card with a one-tap copy button.
 
 == Changelog ==
+
+= 0.9.0 =
+* Plugin updates now come from WordPress.org.
 
 = 0.8.2 =
 * Replaces the remote provider logo in WP-Admin with a styled typographic wordmark header and enqueues brand accent styles through WordPress.
