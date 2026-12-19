@@ -24,6 +24,7 @@ ARCHIVE_DIR="$TMP_DIR/archive"
 STAGE_ROOT="$TMP_DIR/stage"
 STAGE_DIR="$STAGE_ROOT/$SLUG"
 mkdir -p "$ARCHIVE_DIR" "$STAGE_DIR" "$OUT_DIR"
+OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 
 git -C "$ROOT_DIR" archive HEAD | tar -x -C "$ARCHIVE_DIR"
 

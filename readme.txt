@@ -149,7 +149,7 @@ CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 == Screenshots ==
 
 1. WooCommerce checkout with Korean payment methods, icons, and a one-line reassurance note.
-2. WooCommerce > OutlinePay settings page with the connected provider wordmark, payment method toggles, and self-check status.
+2. WooCommerce > OutlinePay settings page with the connected provider wordmark, connection details, payment method toggles, and refund settings.
 3. WooCommerce order screen with the provider order number copy bar, card approval number, and View card receipt link.
 4. Shopper order confirmation page showing the Virtual Account deposit card with a one-tap copy button.
 

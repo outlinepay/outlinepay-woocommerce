@@ -72,7 +72,13 @@ jobs:
           mkdir -p ./build-pcp
           unzip -q "$zip_path" -d ./build-pcp
           if [[ -f ./build-pcp/outlinepay-for-woocommerce/includes/class-updater.php ]]; then
-            echo "ignore_codes=plugin_updater_detected" >> "$GITHUB_OUTPUT"
+            {
+              echo "ignore_codes<<EOF"
+              echo "plugin_updater_detected"
+              echo "plugin_header_restricted_fields"
+              echo "update_modification_detected"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
           else
             echo "ignore_codes=" >> "$GITHUB_OUTPUT"
           fi
