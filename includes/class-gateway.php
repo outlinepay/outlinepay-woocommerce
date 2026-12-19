@@ -150,7 +150,7 @@ class Gateway extends \WC_Payment_Gateway {
 		if ( '' === $url ) {
 			return '';
 		}
-		return '<img src="' . esc_url( $url ) . '" alt="" class="outlinepay-method-icon" width="24" height="24" aria-hidden="true" />';
+		return '<img src="' . esc_url( $url ) . '" alt="" class="outlinepay-method-icon" width="48" height="28" aria-hidden="true" />';
 	}
 
 	/**

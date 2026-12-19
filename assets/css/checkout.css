@@ -1,70 +1,80 @@
-/* OutlinePay checkout method icons, reassurance text, and virtual account card. */
+/* OutlinePay checkout method badges, reassurance text, virtual account card, and shopper cancel spacing. */
 
 .outlinepay-label {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
-	gap: 8px;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+}
+
+.wc-block-components-radio-control__label:has(> .outlinepay-label) {
+	flex: 1 1 auto;
+	display: block;
+	width: 100%;
 }
 
 .outlinepay-method-icon {
 	display: inline-block;
-	width: 24px;
-	height: 24px;
+	height: 28px;
+	width: auto;
+	max-width: none;
 	vertical-align: middle;
 	flex-shrink: 0;
-	border-radius: 5px;
 }
 
 .wc_payment_method .outlinepay-method-icon {
-	margin-left: 6px;
+	margin-left: 8px;
 }
 
 .outlinepay-method-description {
 	margin: 0;
 	font-size: 0.92em;
 	line-height: 1.45;
-	color: #50575e;
+	color: inherit;
 }
 
 .outlinepay-virtual-account {
 	margin: 24px 0;
-	padding: 20px 24px;
+	padding: 24px 26px;
 	background: #ffffff;
-	color: #1d2327;
-	border: 1px solid #c3c4c7;
-	border-left: 4px solid #0f766e;
-	border-radius: 8px;
+	color: #111827;
+	border: 1px solid #e2e5ea;
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
 }
 
 .outlinepay-va-title {
-	margin: 0 0 8px;
-	font-size: 1.25rem;
+	margin: 0 0 6px;
+	font-size: 1.2rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
 	line-height: 1.3;
-	color: #1d2327;
+	color: #111827;
 }
 
 .outlinepay-va-intro {
-	margin: 0 0 16px;
-	font-size: 0.95rem;
+	margin: 0 0 18px;
+	font-size: 0.93rem;
 	line-height: 1.5;
-	color: #50575e;
+	color: #55606f;
 }
 
 .outlinepay-va-account-box {
-	padding: 14px 16px;
-	margin-bottom: 16px;
-	background: #f6f7f7;
-	border: 1px solid #dcdcde;
-	border-radius: 6px;
+	padding: 16px 18px;
+	margin-bottom: 18px;
+	background: #f8fafc;
+	border: 1px solid #e2e5ea;
+	border-radius: 10px;
 }
 
 .outlinepay-va-account-label {
-	font-size: 0.82rem;
+	font-size: 0.75rem;
 	font-weight: 600;
 	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	color: #50575e;
-	margin-bottom: 6px;
+	letter-spacing: 0.06em;
+	color: #55606f;
+	margin-bottom: 8px;
 }
 
 .outlinepay-va-account-row {
@@ -80,8 +90,8 @@
 	font-variant-numeric: tabular-nums;
 	font-size: 1.35rem;
 	font-weight: 700;
-	letter-spacing: 0.03em;
-	color: #1d2327;
+	letter-spacing: 0.02em;
+	color: #111827;
 	background: transparent;
 	padding: 0;
 	user-select: all;
@@ -90,15 +100,16 @@
 
 .outlinepay-va-copy-btn {
 	flex-shrink: 0;
-	padding: 8px 14px;
-	font-size: 0.9rem;
+	padding: 9px 16px;
+	font-size: 0.875rem;
 	font-weight: 600;
 	line-height: 1.3;
 	color: #ffffff;
-	background: #1d2327;
-	border: 1px solid #1d2327;
-	border-radius: 5px;
+	background: #111827;
+	border: 1px solid #111827;
+	border-radius: 8px;
 	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .outlinepay-va-copy-btn:hover,
@@ -108,11 +119,16 @@
 	color: #ffffff;
 }
 
+.outlinepay-va-copy-btn:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
 .outlinepay-va-copy-status {
 	display: block;
-	margin-top: 6px;
+	margin-top: 8px;
 	min-height: 1.2em;
-	font-size: 0.85rem;
+	font-size: 0.84rem;
 	font-weight: 600;
 	color: #0f766e;
 }
@@ -122,20 +138,26 @@
 	padding: 0;
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-	gap: 12px 20px;
+	gap: 14px 24px;
 }
 
 .outlinepay-va-row dt {
-	margin: 0 0 2px;
-	font-size: 0.82rem;
+	margin: 0 0 4px;
+	font-size: 0.75rem;
 	font-weight: 600;
-	color: #50575e;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #55606f;
 }
 
 .outlinepay-va-row dd {
 	margin: 0;
-	font-size: 1rem;
+	font-size: 0.98rem;
 	font-weight: 600;
-	color: #1d2327;
+	color: #111827;
 	font-variant-numeric: tabular-nums;
+}
+
+.outlinepay-cancel {
+	margin: 20px 0;
 }

@@ -443,7 +443,7 @@ class AdminPageTest extends TestCase {
 		$html = $this->render_page( '' );
 
 		$this->assertStringContainsString( 'Still stuck? Contact your payment provider. Give them this code:', $html );
-		$this->assertStringNotContainsString( 'outlinepay-support-line" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 4px">Still stuck? <a', $html );
+		$this->assertStringNotContainsString( 'class="outlinepay-support-line">Still stuck? <a', $html );
 	}
 
 	public function test_provider_support_url_prefers_the_record_then_the_known_page() {
@@ -1228,9 +1228,10 @@ class AdminPageTest extends TestCase {
 		$this->assertStringContainsString( 'All checks passed', $html );
 		$this->assertStringContainsString( 'Last run 2026-10-23 10:00.', $html );
 		$this->assertStringContainsString( 'class="outlinepay-danger-zone"', $html );
-		$this->assertStringContainsString( '<th scope="row" style="width:200px">Payment provider</th><td>CookiePay</td>', $html );
-		$this->assertStringContainsString( '<th scope="row" style="width:200px">Plugin</th><td>OutlinePay for WooCommerce ' . OUTLINEPAY_VERSION . '</td>', $html );
+		$this->assertStringContainsString( '<div><dt>Payment provider</dt><dd>CookiePay</dd></div>', $html );
+		$this->assertStringContainsString( '<span>Plugin OutlinePay for WooCommerce ' . OUTLINEPAY_VERSION . '</span>', $html );
 		$this->assertStringContainsString( 'outlinepay-wordmark', $html );
+		$this->assertStringContainsString( '<span class="outlinepay-save-note" data-dirty-label="Unsaved changes" aria-live="polite">Changes apply after you save.</span>', $html );
 		$this->assertSame( array(), preg_grep( '#/self_checks$#', $this->requests ), 'no run on a plain visit' );
 
 		// Section order: Connection -> Payment methods -> Refunds -> Notifications -> Save changes -> Self-check -> Disconnect.
@@ -1501,7 +1502,7 @@ class AdminPageTest extends TestCase {
 		$this->assertStringContainsString( '<input type="hidden" name="outlinepay_offered[]" value="naverpay" disabled>', $html, 'disabled with its box' );
 		$this->assertStringContainsString( '<input type="hidden" name="outlinepay_offered[]" value="kakaopay">', $html );
 		$this->assertStringNotContainsString( 'outlinepay-contract-foot', $html );
-		$this->assertStringContainsString( '<span class="outlinepay-save-note">Changes apply after you save.</span></p>', $html );
+		$this->assertStringContainsString( '<span class="outlinepay-save-note" data-dirty-label="Unsaved changes" aria-live="polite">Changes apply after you save.</span>', $html );
 		$this->assertStringNotContainsString( 'outlinepay-contract-desc', $html, 'no description line when the server sent none' );
 		$this->assertStringContainsString( 'value="outlinepay_methods"', $html );
 	}
@@ -1538,7 +1539,7 @@ class AdminPageTest extends TestCase {
 		$this->assertSame( 1, substr_count( $html, 'outlinepay-contract-desc' ), 'contract 7 sent none' );
 	}
 
-	public function test_the_methods_section_without_contracts_is_the_flat_table() {
+	public function test_the_methods_section_without_contracts_uses_unified_method_rows_with_toggles() {
 		$this->options['outlinepay_methods'] = array( 'methods' => array( array( 'method' => 'card', 'label_ko' => '신용카드' ) ) );
 		Functions\when( 'wp_nonce_field' )->justReturn( '' );
 		Functions\when( 'submit_button' )->justReturn( '' );
@@ -1548,6 +1549,63 @@ class AdminPageTest extends TestCase {
 
 		$this->assertStringContainsString( 'You can hide any of them. To add a method, ask your payment provider.', $html );
 		$this->assertStringContainsString( 'id="outlinepay_shown_card"', $html );
+		$this->assertStringContainsString( 'class="outlinepay-toggle" role="switch"', $html );
+		$this->assertStringContainsString( '/assets/images/methods/card.svg', $html );
 		$this->assertStringNotContainsString( 'type="radio"', $html );
+		$this->assertStringNotContainsString( '<table', $html );
+	}
+
+	public function test_connection_and_refunds_cards_use_refunds_permitted_as_single_source_of_truth() {
+		$this->connected_store();
+		$this->options[ Setup::OPTION_DONE ]         = self::NOW;
+		$this->options['outlinepay_self_check_last'] = Self_Check::offline( Self_Check::local_checks( self::healthy_facts( 'KRW' ), self::NOW ), 'daily', self::NOW );
+		Functions\when( 'sanitize_key' )->returnArg();
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'wp_date' )->justReturn( '2026-10-23 10:00' );
+		Functions\when( 'checked' )->justReturn( '' );
+		Functions\when( 'wp_nonce_field' )->justReturn( '' );
+		Functions\when( 'submit_button' )->justReturn( '' );
+
+		// Even if refunds_enabled is true while permissions lacks refunds.create, both cards must report Off.
+		$this->options['outlinepay_installation']['refunds_enabled'] = true;
+		$this->options['outlinepay_installation']['permissions']     = array();
+		$this->answer = array(
+			'response' => array( 'code' => 200 ),
+			'body'     => json_encode(
+				array(
+					'status'          => 'connected',
+					'provider'        => 'cookiepay',
+					'currencies'      => array( 'KRW' ),
+					'refunds_enabled' => true,
+					'permissions'     => array(),
+					'data'            => array( array( 'method' => 'card', 'label_ko' => '신용카드' ) ),
+				)
+			),
+		);
+		ob_start();
+		Admin_Page::render();
+		$off_html = ob_get_clean();
+		$this->assertStringContainsString( '<div><dt>Refunds</dt><dd>Off</dd></div>', $off_html );
+		$this->assertStringContainsString( '<h2>Refunds and cancellations</h2><div class="outlinepay-card-pills"><span class="outlinepay-pill outlinepay-pill-neutral">Off</span></div>', $off_html );
+
+		// When permissions includes refunds.create, both cards report On.
+		$this->answer = array(
+			'response' => array( 'code' => 200 ),
+			'body'     => json_encode(
+				array(
+					'status'          => 'connected',
+					'provider'        => 'cookiepay',
+					'currencies'      => array( 'KRW' ),
+					'refunds_enabled' => false,
+					'permissions'     => array( Settings::REFUND_PERMISSION ),
+					'data'            => array( array( 'method' => 'card', 'label_ko' => '신용카드' ) ),
+				)
+			),
+		);
+		ob_start();
+		Admin_Page::render();
+		$on_html = ob_get_clean();
+		$this->assertStringContainsString( '<div><dt>Refunds</dt><dd>On</dd></div>', $on_html );
+		$this->assertStringContainsString( '<h2>Refunds and cancellations</h2><div class="outlinepay-card-pills"><span class="outlinepay-pill outlinepay-pill-ok">On</span></div>', $on_html );
 	}
 }

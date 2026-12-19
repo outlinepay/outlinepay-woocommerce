@@ -43,6 +43,7 @@
 		};
 		var Label = function () {
 			var children = [];
+			children.push( element.createElement( 'span', { key: 'title' }, title ) );
 			if ( icon ) {
 				children.push(
 					element.createElement( 'img', {
@@ -50,13 +51,12 @@
 						src: icon,
 						alt: '',
 						className: 'outlinepay-method-icon',
-						width: 24,
-						height: 24,
+						width: 48,
+						height: 28,
 						'aria-hidden': 'true',
 					} )
 				);
 			}
-			children.push( element.createElement( 'span', { key: 'title' }, title ) );
 			return element.createElement( 'span', { className: 'outlinepay-label' }, children );
 		};
 

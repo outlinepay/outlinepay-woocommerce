@@ -163,7 +163,10 @@ class BrandTest extends TestCase {
 	public function test_the_header_before_connect_is_outlinepay() {
 		$this->brand( self::full() );
 		$this->disconnect();
-		$this->assertSame( '<h1>OutlinePay</h1>', $this->header() );
+		$html = $this->header();
+		$this->assertStringContainsString( '<div class="outlinepay-brand-header"><div class="outlinepay-brand-left"><span class="outlinepay-brand-tile outlinepay-brand-tile-default" aria-hidden="true"></span><h1 class="outlinepay-brand"><span class="outlinepay-wordmark">OutlinePay</span></h1></div></div><hr class="wp-header-end">', $html );
+		$this->assertStringNotContainsString( 'Powered by OutlinePay', $html );
+		$this->assertStringNotContainsString( '<img', $html );
 	}
 
 	public function test_the_header_without_a_logo_is_a_word_mark() {
@@ -298,6 +301,7 @@ class BrandTest extends TestCase {
 	}
 
 	private function order_number( $order ) {
+		Functions\when( 'wp_enqueue_style' )->justReturn( null );
 		Functions\when( 'wp_enqueue_script' )->justReturn( null );
 		ob_start();
 		Order_Display::admin_order_number( $order );
@@ -306,18 +310,19 @@ class BrandTest extends TestCase {
 
 	public function test_a_paid_order_shows_the_provider_order_number_with_a_copy_button() {
 		$this->brand( self::full() );
+		Functions\expect( 'wp_enqueue_style' )->once()->with( 'outlinepay-admin', \Mockery::type( 'string' ), array(), OUTLINEPAY_VERSION );
 		Functions\expect( 'wp_enqueue_script' )->once()->with( 'outlinepay-admin', \Mockery::type( 'string' ), array(), OUTLINEPAY_VERSION, true );
 		ob_start();
 		Order_Display::admin_order_number( self::paid_order() );
 		$html = ob_get_clean();
 		$this->assertSame(
-			'<div class="outlinepay-order-number" style="clear:both;padding-top:12px">'
-			. '<p style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0">'
+			'<div class="outlinepay-order-number">'
+			. '<p class="outlinepay-order-number-row">'
 			. '<strong>CookiePay order number:</strong> '
-			. '<code id="outlinepay-order-number" style="user-select:all">ppay_test1</code>'
+			. '<code id="outlinepay-order-number" class="outlinepay-code-select">ppay_test1</code>'
 			. '<button type="button" class="button button-small" data-outlinepay-copy data-target="outlinepay-order-number" data-status="outlinepay-order-number-status" data-copied="Copied" data-manual="Selected. Press Ctrl+C to copy.">Copy</button>'
-			. '<span id="outlinepay-order-number-status" aria-live="polite"></span></p>'
-			. '<p style="margin:4px 0 0;color:#646970">To find this payment in the CookiePay admin, search by this order number.</p>'
+			. '<span id="outlinepay-order-number-status" class="outlinepay-copy-status" aria-live="polite"></span></p>'
+			. '<p class="outlinepay-order-number-hint">To find this payment in the CookiePay admin, search by this order number.</p>'
 			. '</div>',
 			$html
 		);

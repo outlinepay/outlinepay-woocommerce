@@ -36,8 +36,37 @@ final class Order_Display {
 		add_action( 'woocommerce_email_before_order_table', array( self::class, 'email' ), 10, 3 );
 		add_action( 'woocommerce_email_after_order_table', array( self::class, 'email_approval_number' ), 5, 4 );
 		add_action( 'woocommerce_email_after_order_table', array( self::class, 'email_receipt' ), 10, 4 );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_admin_assets' ) );
 		add_action( 'woocommerce_admin_order_data_after_payment_info', array( self::class, 'admin_test_mode' ), 5 );
 		add_action( 'woocommerce_admin_order_data_after_payment_info', array( self::class, 'admin_order_number' ), 10 );
+	}
+
+	/**
+	 * Enqueues admin styles on WooCommerce order edit screens (HPOS and legacy).
+	 *
+	 * @return void
+	 */
+	public static function enqueue_admin_assets() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || empty( $screen->id ) ) {
+			return;
+		}
+		$targets = array( 'shop_order' );
+		if ( function_exists( 'wc_get_page_screen_id' ) ) {
+			$targets[] = wc_get_page_screen_id( 'shop-order' );
+		}
+		if ( in_array( $screen->id, $targets, true ) ) {
+			self::enqueue_admin_style();
+		}
+	}
+
+	/**
+	 * Enqueues the plugin's admin stylesheet (idempotent).
+	 *
+	 * @return void
+	 */
+	private static function enqueue_admin_style() {
+		wp_enqueue_style( Admin_Page::SCRIPT, plugins_url( 'assets/css/admin.css', OUTLINEPAY_PLUGIN_FILE ), array(), OUTLINEPAY_VERSION );
 	}
 
 	/**
@@ -329,27 +358,28 @@ final class Order_Display {
 		if ( '' === $payment_id ) {
 			return;
 		}
+		self::enqueue_admin_style();
 		wp_enqueue_script( Admin_Page::SCRIPT, plugins_url( 'assets/js/admin.js', OUTLINEPAY_PLUGIN_FILE ), array(), OUTLINEPAY_VERSION, true );
 		$name = Brand::user_name();
-		echo '<div class="outlinepay-order-number" style="clear:both;padding-top:12px">';
-		echo '<p style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0">';
+		echo '<div class="outlinepay-order-number">';
+		echo '<p class="outlinepay-order-number-row">';
 		/* translators: %s: payment provider name, such as CookiePay. */
 		echo '<strong>' . esc_html( sprintf( __( '%s order number:', 'outlinepay-for-woocommerce' ), $name ) ) . '</strong> ';
-		echo '<code id="outlinepay-order-number" style="user-select:all">' . esc_html( $payment_id ) . '</code>';
+		echo '<code id="outlinepay-order-number" class="outlinepay-code-select">' . esc_html( $payment_id ) . '</code>';
 		echo '<button type="button" class="button button-small" data-outlinepay-copy data-target="outlinepay-order-number" data-status="outlinepay-order-number-status" data-copied="' . esc_attr__( 'Copied', 'outlinepay-for-woocommerce' ) . '" data-manual="' . esc_attr__( 'Selected. Press Ctrl+C to copy.', 'outlinepay-for-woocommerce' ) . '">' . esc_html__( 'Copy', 'outlinepay-for-woocommerce' ) . '</button>';
-		echo '<span id="outlinepay-order-number-status" aria-live="polite"></span></p>';
+		echo '<span id="outlinepay-order-number-status" class="outlinepay-copy-status" aria-live="polite"></span></p>';
 		if ( Brand::connected() ) {
 			/* translators: %s: payment provider name, such as CookiePay. */
-			echo '<p style="margin:4px 0 0;color:#646970">' . esc_html( sprintf( __( 'To find this payment in the %s admin, search by this order number.', 'outlinepay-for-woocommerce' ), $name ) ) . '</p>';
+			echo '<p class="outlinepay-order-number-hint">' . esc_html( sprintf( __( 'To find this payment in the %s admin, search by this order number.', 'outlinepay-for-woocommerce' ), $name ) ) . '</p>';
 		}
 		$approval = self::approval_number( $order );
 		$receipt  = self::receipt_link( $order );
 		if ( '' !== $approval && '' !== $receipt ) {
-			echo '<p class="outlinepay-approval-number" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0"><span><strong>' . esc_html__( 'Approval number:', 'outlinepay-for-woocommerce' ) . '</strong> <code style="user-select:all">' . esc_html( $approval ) . '</code></span> ' . $receipt . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url and esc_html in receipt_link().
+			echo '<p class="outlinepay-approval-number"><span><strong>' . esc_html__( 'Approval number:', 'outlinepay-for-woocommerce' ) . '</strong> <code class="outlinepay-code-select">' . esc_html( $approval ) . '</code></span> ' . $receipt . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url and esc_html in receipt_link().
 		} elseif ( '' !== $approval ) {
-			echo '<p class="outlinepay-approval-number" style="margin:4px 0 0"><strong>' . esc_html__( 'Approval number:', 'outlinepay-for-woocommerce' ) . '</strong> <code style="user-select:all">' . esc_html( $approval ) . '</code></p>';
+			echo '<p class="outlinepay-approval-number"><strong>' . esc_html__( 'Approval number:', 'outlinepay-for-woocommerce' ) . '</strong> <code class="outlinepay-code-select">' . esc_html( $approval ) . '</code></p>';
 		} elseif ( '' !== $receipt ) {
-			echo '<p class="outlinepay-receipt" style="margin:4px 0 0">' . $receipt . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url and esc_html in receipt_link().
+			echo '<p class="outlinepay-receipt">' . $receipt . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url and esc_html in receipt_link().
 		}
 		echo '</div>';
 	}
@@ -364,8 +394,9 @@ final class Order_Display {
 		if ( ! self::is_test_payment( $order ) ) {
 			return;
 		}
-		echo '<div class="outlinepay-test-payment" style="clear:both;background:#fcf9e8;border:1px solid #f0c36d;border-left:4px solid #dba617;padding:10px 12px;margin:10px 0;border-radius:3px">';
-		echo '<p style="margin:0"><strong>' . esc_html__( 'Test payment: Do not ship goods.', 'outlinepay-for-woocommerce' ) . '</strong><br>' . esc_html__( 'OutlinePay took this payment in test mode. It is not a real sale.', 'outlinepay-for-woocommerce' ) . '</p>';
+		self::enqueue_admin_style();
+		echo '<div class="outlinepay-test-payment">';
+		echo '<p class="outlinepay-test-payment-text"><strong>' . esc_html__( 'Test payment: Do not ship goods.', 'outlinepay-for-woocommerce' ) . '</strong><br>' . esc_html__( 'OutlinePay took this payment in test mode. It is not a real sale.', 'outlinepay-for-woocommerce' ) . '</p>';
 		echo '</div>';
 	}
 

@@ -108,13 +108,14 @@ class TestPaymentNoticeTest extends RefundTestCase {
 	}
 
 	public function test_admin_order_screen_shows_the_amber_test_payment_banner_only_for_test_orders() {
+		\Brain\Monkey\Functions\expect( 'wp_enqueue_style' )->once()->with( 'outlinepay-admin', \Mockery::type( 'string' ), array(), OUTLINEPAY_VERSION );
 		$this->order->meta[ Order_Sync::META_MODE ] = 'test';
 		ob_start();
 		Order_Display::admin_test_mode( $this->order );
 		$html = ob_get_clean();
 
-		$this->assertStringContainsString( 'background:#fcf9e8', $html );
-		$this->assertStringContainsString( 'border-left:4px solid #dba617', $html );
+		$this->assertStringContainsString( '<div class="outlinepay-test-payment">', $html );
+		$this->assertStringNotContainsString( 'style="', $html );
 		$this->assertStringContainsString( '<strong>Test payment: Do not ship goods.</strong>', $html );
 		$this->assertStringContainsString( 'OutlinePay took this payment in test mode. It is not a real sale.', $html );
 
@@ -122,6 +123,35 @@ class TestPaymentNoticeTest extends RefundTestCase {
 		ob_start();
 		Order_Display::admin_test_mode( $this->order );
 		$this->assertSame( '', ob_get_clean() );
+	}
+
+	public function test_admin_enqueue_assets_loads_admin_css_on_hpos_and_legacy_order_screens() {
+		\Brain\Monkey\Functions\when( 'wc_get_page_screen_id' )->justReturn( 'woocommerce_page_wc-orders' );
+		$enqueued = array();
+		\Brain\Monkey\Functions\when( 'wp_enqueue_style' )->alias(
+			static function ( $handle, $src, $deps, $ver ) use ( &$enqueued ) {
+				$enqueued[] = array( $handle, $src, $deps, $ver );
+			}
+		);
+
+		$screen_id = 'shop_order';
+		\Brain\Monkey\Functions\when( 'get_current_screen' )->alias(
+			static function () use ( &$screen_id ) {
+				return (object) array( 'id' => $screen_id );
+			}
+		);
+
+		Order_Display::enqueue_admin_assets();
+		$screen_id = 'woocommerce_page_wc-orders';
+		Order_Display::enqueue_admin_assets();
+		$screen_id = 'dashboard';
+		Order_Display::enqueue_admin_assets();
+
+		$this->assertCount( 2, $enqueued );
+		$this->assertSame( 'outlinepay-admin', $enqueued[0][0] );
+		$this->assertStringEndsWith( '/assets/css/admin.css', $enqueued[0][1] );
+		$this->assertSame( OUTLINEPAY_VERSION, $enqueued[0][3] );
+		$this->assertSame( 'outlinepay-admin', $enqueued[1][0] );
 	}
 
 	public function test_admin_test_mode_hooks_above_order_number_and_receipt_is_not_hooked_separately() {
@@ -133,6 +163,7 @@ class TestPaymentNoticeTest extends RefundTestCase {
 		);
 		Order_Display::register();
 
+		$this->assertContains( array( 'admin_enqueue_scripts', 'enqueue_admin_assets', 10, 1 ), $hooks );
 		$this->assertContains( array( 'woocommerce_admin_order_data_after_payment_info', 'admin_test_mode', 5, 1 ), $hooks );
 		$this->assertContains( array( 'woocommerce_admin_order_data_after_payment_info', 'admin_order_number', 10, 1 ), $hooks );
 		$this->assertNotContains( array( 'woocommerce_admin_order_data_after_order_details', 'admin_receipt', 10, 1 ), $hooks );

@@ -15,6 +15,7 @@ class ApprovalNumberTest extends RefundTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		Functions\when( 'wp_enqueue_style' )->justReturn( null );
 		Functions\when( 'wp_enqueue_script' )->justReturn( null );
 		Functions\when( 'plugins_url' )->justReturn( 'https://shop.example/wp-content/plugins/outlinepay/assets/js/admin.js' );
 		Functions\when( 'get_user_locale' )->justReturn( 'en_US' );
@@ -144,7 +145,7 @@ class ApprovalNumberTest extends RefundTestCase {
 		$this->paid_with( self::NUMBER );
 		$html = $this->admin_html();
 		$this->assertStringContainsString(
-			'<p class="outlinepay-approval-number" style="margin:4px 0 0"><strong>Approval number:</strong> <code style="user-select:all">12345678</code></p></div>',
+			'<p class="outlinepay-approval-number"><strong>Approval number:</strong> <code class="outlinepay-code-select">12345678</code></p></div>',
 			$html
 		);
 		$this->assertLessThan( strpos( $html, 'Approval number:' ), strpos( $html, 'order number:' ) );
@@ -175,7 +176,7 @@ class ApprovalNumberTest extends RefundTestCase {
 		$html = $this->admin_html();
 
 		$this->assertStringNotContainsString( 'Approval number:', $html );
-		$this->assertStringContainsString( '<p class="outlinepay-receipt" style="margin:4px 0 0"><a class="outlinepay-receipt-link"', $html );
+		$this->assertStringContainsString( '<p class="outlinepay-receipt"><a class="outlinepay-receipt-link"', $html );
 		$this->assertStringContainsString( 'View card receipt', $html );
 	}
 

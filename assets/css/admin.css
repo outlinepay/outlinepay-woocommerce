@@ -1,18 +1,44 @@
 /**
- * OutlinePay page: provider wordmark header and payment methods grouped by
- * contract, one card each. Plain stylesheet, no build step. Colors follow the
- * WordPress admin. The selected states use :has() and, for older browsers, the
- * is-checked class that the page renders and admin.js keeps in step.
+ * OutlinePay WP-Admin design system: settings page and order screen blocks.
+ * Plain stylesheet, no build step. Selected states use :has() and, for older
+ * browsers, the is-checked class rendered by PHP and synced by admin.js.
  */
+
+.outlinepay-admin,
+.outlinepay-order-number,
+.outlinepay-test-payment {
+	--outlinepay-max: 720px;
+	--outlinepay-radius: 12px;
+	--outlinepay-border: #e2e5ea;
+	--outlinepay-border-subtle: #eef0f4;
+	--outlinepay-surface: #ffffff;
+	--outlinepay-surface-muted: #f8fafc;
+	--outlinepay-ink: #111827;
+	--outlinepay-muted: #667085;
+	--outlinepay-toggle-on: #2271b1;
+}
+
+.outlinepay-admin .notice.inline,
+.outlinepay-admin > .notice {
+	max-width: var(--outlinepay-max);
+	box-sizing: border-box;
+	margin-left: 0;
+	margin-right: 0;
+}
+
+.outlinepay-code-select {
+	user-select: all;
+}
+
+/* Masthead card */
 .outlinepay-brand-header {
-	max-width: 720px;
+	max-width: var(--outlinepay-max);
 	margin: 4px 0 18px;
-	background: #fff;
-	border: 1px solid #dcdcde;
-	border-top: 3px solid var(--outlinepay-accent, #1b54b3);
-	border-radius: 10px;
-	padding: 15px 20px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	background: var(--outlinepay-surface);
+	border: 1px solid var(--outlinepay-border);
+	border-radius: var(--outlinepay-radius);
+	padding: 16px 20px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 	box-sizing: border-box;
 	display: flex;
 	flex-wrap: wrap;
@@ -33,15 +59,18 @@
 	height: 44px;
 	border-radius: 10px;
 	background: var(--outlinepay-accent, #1b54b3);
-	color: var(--outlinepay-accent-fg, #fff);
+	color: var(--outlinepay-accent-fg, #ffffff);
 	font-size: 21px;
 	font-weight: 700;
 	line-height: 1;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.14);
 	flex-shrink: 0;
+}
+
+.outlinepay-brand-tile-default {
+	background: url('../images/icon.svg') no-repeat center / cover;
 }
 
 .outlinepay-admin h1.outlinepay-brand {
@@ -55,7 +84,7 @@
 	font-size: clamp(22px, 2.6vw, 30px);
 	font-weight: 700;
 	letter-spacing: -0.015em;
-	color: #1d2327;
+	color: var(--outlinepay-ink);
 	overflow-wrap: anywhere;
 	word-break: keep-all;
 }
@@ -65,13 +94,13 @@
 	align-items: center;
 	gap: 7px;
 	margin: 0;
-	padding: 5px 10px;
+	padding: 5px 11px;
 	border-radius: 999px;
-	background: #f6f7f7;
-	border: 1px solid #e2e4e7;
+	background: var(--outlinepay-surface-muted);
+	border: 1px solid var(--outlinepay-border);
 	font-size: 12px;
 	font-weight: 500;
-	color: #646970;
+	color: var(--outlinepay-muted);
 	white-space: nowrap;
 }
 
@@ -82,18 +111,277 @@
 	background: url('../images/icon.svg') no-repeat center / contain;
 }
 
+/* Unified cards */
+.outlinepay-card,
+.outlinepay-danger-zone {
+	max-width: var(--outlinepay-max);
+	margin: 18px 0 0;
+	background: var(--outlinepay-surface);
+	border: 1px solid var(--outlinepay-border);
+	border-radius: var(--outlinepay-radius);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+.outlinepay-card-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 14px;
+	padding: 15px 20px;
+	border-bottom: 1px solid var(--outlinepay-border-subtle);
+}
+
+.outlinepay-card-head h2 {
+	margin: 0;
+	padding: 0;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-card-pills {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.outlinepay-card-body {
+	padding: 18px 20px;
+}
+
+.outlinepay-card-body > :first-child {
+	margin-top: 0;
+}
+
+.outlinepay-card-body > :last-child {
+	margin-bottom: 0;
+}
+
+.outlinepay-card-intro {
+	margin: 0 0 14px;
+	font-size: 13.5px;
+	line-height: 1.55;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-help {
+	margin: 0 0 14px;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--outlinepay-muted);
+}
+
+/* Status pills */
+.outlinepay-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.outlinepay-pill-ok {
+	background: #ecfdf3;
+	color: #067647;
+}
+
+.outlinepay-pill-warn {
+	background: #fffaeb;
+	color: #b54708;
+}
+
+.outlinepay-pill-err {
+	background: #fef3f2;
+	color: #b42318;
+}
+
+.outlinepay-pill-neutral {
+	background: #f2f4f7;
+	color: #475467;
+}
+
+/* Warning / staging copy card */
+.outlinepay-card-warn {
+	border-color: #fedf89;
+}
+
+.outlinepay-card-warn .outlinepay-card-head {
+	background: #fffaeb;
+	border-bottom-color: #fedf89;
+}
+
+.outlinepay-copy-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 14px;
+	margin-top: 16px;
+}
+
+.outlinepay-copy-choice,
+.outlinepay-copy-confirm {
+	padding: 16px;
+	background: var(--outlinepay-surface-muted);
+	border: 1px solid var(--outlinepay-border);
+	border-radius: 10px;
+}
+
+.outlinepay-copy-choice h3,
+.outlinepay-copy-confirm h3 {
+	margin: 0 0 6px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-copy-choice p,
+.outlinepay-copy-confirm p {
+	margin: 0 0 12px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--outlinepay-muted);
+}
+
+.outlinepay-choice-action {
+	margin: 0;
+}
+
+/* Connection summary grid */
+.outlinepay-conn-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 14px 20px;
+	margin: 0;
+	padding: 0;
+}
+
+.outlinepay-conn-grid dt {
+	margin: 0 0 4px;
+	font-size: 11.5px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--outlinepay-muted);
+}
+
+.outlinepay-conn-grid dd {
+	margin: 0;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--outlinepay-ink);
+	font-variant-numeric: tabular-nums;
+}
+
+.outlinepay-callout {
+	margin: 14px 0 0;
+	padding: 11px 14px;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.45;
+}
+
+.outlinepay-callout-warn {
+	background: #fffaeb;
+	border: 1px solid #fedf89;
+	color: #93370d;
+}
+
+.outlinepay-conn-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 18px;
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid var(--outlinepay-border-subtle);
+	font-size: 12px;
+	color: var(--outlinepay-muted);
+}
+
+.outlinepay-conn-meta code {
+	font-size: 12px;
+	background: var(--outlinepay-surface-muted);
+	padding: 2px 6px;
+	border-radius: 4px;
+}
+
+/* Connect form */
+.outlinepay-connect-form {
+	margin-top: 16px;
+}
+
+.outlinepay-field {
+	margin-bottom: 14px;
+}
+
+.outlinepay-field-label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-admin input.outlinepay-code-input {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	padding: 9px 12px;
+	font-size: 14px;
+	line-height: 1.4;
+	border: 1px solid #cfd5de;
+	border-radius: 8px;
+	box-sizing: border-box;
+	background: #ffffff;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-admin input.outlinepay-code-input:focus {
+	border-color: var(--outlinepay-toggle-on);
+	box-shadow: 0 0 0 1px var(--outlinepay-toggle-on);
+	outline: none;
+}
+
+/* Section wrapper for contract payment method cards */
+.outlinepay-section {
+	max-width: var(--outlinepay-max);
+	margin: 22px 0 0;
+}
+
+.outlinepay-section-heading {
+	margin: 0 0 6px;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-section-intro {
+	margin: 0 0 14px;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--outlinepay-muted);
+}
+
 .outlinepay-contracts {
 	display: grid;
 	gap: 16px;
-	max-width: 720px;
-	margin-top: 4px;
+	max-width: var(--outlinepay-max);
 }
 
 .outlinepay-contract {
-	background: #fff;
-	border: 1px solid #e0e0e0;
-	border-radius: 10px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	background: var(--outlinepay-surface);
+	border: 1px solid var(--outlinepay-border);
+	border-radius: var(--outlinepay-radius);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	overflow: hidden;
 }
 
 .outlinepay-contract-head {
@@ -102,15 +390,15 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px 16px;
-	padding: 14px 18px;
-	border-bottom: 1px solid #f0f0f1;
+	padding: 15px 20px;
+	border-bottom: 1px solid var(--outlinepay-border-subtle);
 }
 
 .outlinepay-contract-title h3 {
 	margin: 0;
 	font-size: 15px;
 	font-weight: 600;
-	color: #1d2327;
+	color: var(--outlinepay-ink);
 }
 
 .outlinepay-contract-tag {
@@ -118,18 +406,18 @@
 	margin-left: 6px;
 	padding: 1px 8px;
 	border-radius: 999px;
-	background: #f0f0f1;
+	background: #f2f4f7;
 	font-size: 12px;
-	font-weight: 400;
-	color: #787c82;
+	font-weight: 500;
+	color: var(--outlinepay-muted);
 	vertical-align: middle;
 	white-space: nowrap;
 }
 
 .outlinepay-contract-desc {
-	margin: 2px 0 0;
-	font-size: 12px;
-	color: #787c82;
+	margin: 3px 0 0;
+	font-size: 12.5px;
+	color: var(--outlinepay-muted);
 }
 
 .outlinepay-pg {
@@ -139,8 +427,9 @@
 }
 
 .outlinepay-pg-label {
-	font-size: 12px;
-	color: #787c82;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--outlinepay-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
 	white-space: nowrap;
@@ -153,7 +442,7 @@
 	padding: 3px;
 	border: 0;
 	border-radius: 999px;
-	background: #f0f0f1;
+	background: #f2f4f7;
 }
 
 .outlinepay-seg-option {
@@ -161,10 +450,10 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	padding: 6px 14px;
+	padding: 5px 13px;
 	border-radius: 999px;
 	font-size: 13px;
-	color: #50575e;
+	color: #475467;
 	white-space: nowrap;
 	cursor: pointer;
 }
@@ -179,7 +468,7 @@
 
 .outlinepay-seg-option .outlinepay-check {
 	display: none;
-	color: #2271b1;
+	color: var(--outlinepay-toggle-on);
 }
 
 .outlinepay-seg-option input:checked ~ .outlinepay-check {
@@ -187,14 +476,14 @@
 }
 
 .outlinepay-seg-option:has(input:checked) {
-	background: #fff;
-	color: #1d2327;
+	background: #ffffff;
+	color: var(--outlinepay-ink);
 	font-weight: 600;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1), 0 0 0 1px rgba(16, 24, 40, 0.04);
 }
 
 .outlinepay-seg-option:has(input:focus-visible) {
-	outline: 2px solid #2271b1;
+	outline: 2px solid var(--outlinepay-toggle-on);
 	outline-offset: 1px;
 }
 
@@ -205,65 +494,300 @@
 	}
 
 	.outlinepay-seg-option.is-checked {
-		background: #fff;
-		color: #1d2327;
+		background: #ffffff;
+		color: var(--outlinepay-ink);
 		font-weight: 600;
-		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+		box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1), 0 0 0 1px rgba(16, 24, 40, 0.04);
 	}
 
 	.outlinepay-seg-option:focus-within {
-		outline: 2px solid #2271b1;
+		outline: 2px solid var(--outlinepay-toggle-on);
 		outline-offset: 1px;
 	}
 }
 
 .outlinepay-pg-one {
 	display: inline-flex;
-	padding: 6px 14px;
+	padding: 5px 13px;
 	border-radius: 999px;
-	background: #f0f0f1;
+	background: #f2f4f7;
 	font-size: 13px;
-	color: #1d2327;
+	font-weight: 500;
+	color: var(--outlinepay-ink);
 	white-space: nowrap;
 }
 
+/* Unified payment method list rows */
+.outlinepay-methods-fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
 
 .outlinepay-methods {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 10px;
-	padding: 16px 18px;
+	display: flex;
+	flex-direction: column;
+}
+
+.outlinepay-card-body > .outlinepay-methods-fieldset {
+	margin: 0 -20px -18px;
+	border-top: 1px solid var(--outlinepay-border-subtle);
 }
 
 .outlinepay-method {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	padding: 10px 12px;
-	border: 1px solid #dcdcde;
-	border-radius: 8px;
-	background: #fff;
-	font-size: 13px;
-	color: #1d2327;
+	justify-content: space-between;
+	gap: 14px;
+	padding: 13px 20px;
+	background: var(--outlinepay-surface);
+	border-bottom: 1px solid var(--outlinepay-border-subtle);
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--outlinepay-ink);
+	cursor: pointer;
+	transition: background-color 0.12s ease;
+}
+
+.outlinepay-method:last-of-type {
+	border-bottom: 0;
+}
+
+.outlinepay-method:hover {
+	background: var(--outlinepay-surface-muted);
+}
+
+.outlinepay-method-info {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.outlinepay-method-badge {
+	display: inline-block;
+	height: 28px;
+	width: auto;
+	max-width: none;
+	flex-shrink: 0;
+}
+
+.outlinepay-method-name {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--outlinepay-ink);
+}
+
+/* Settings switch rows */
+.outlinepay-switch-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 10px 0;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--outlinepay-ink);
 	cursor: pointer;
 }
 
-.outlinepay-method:has(input:checked) {
-	border-color: #2271b1;
-	background: #f3f8fd;
+.outlinepay-switch-text {
+	line-height: 1.45;
 }
 
-@supports not selector(:has(input)) {
-	.outlinepay-method.is-checked {
-		border-color: #2271b1;
-		background: #f3f8fd;
+/* Accessible CSS Toggle Switch with full WordPress forms.css reset */
+.outlinepay-admin input.outlinepay-toggle[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 40px;
+	min-width: 40px;
+	height: 22px;
+	border: 0;
+	border-radius: 999px;
+	box-shadow: none;
+	background: #d0d5dd;
+	position: relative;
+	margin: 0;
+	padding: 0;
+	cursor: pointer;
+	flex-shrink: 0;
+	vertical-align: middle;
+	transition: background-color 0.15s ease;
+}
+
+.outlinepay-admin input.outlinepay-toggle[type="checkbox"]::before {
+	content: "";
+	float: none;
+	display: block;
+	margin: 0;
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 16px;
+	height: 16px;
+	border-radius: 999px;
+	background: #ffffff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	transition: transform 0.15s ease;
+}
+
+.outlinepay-admin input.outlinepay-toggle[type="checkbox"]:checked {
+	background: var(--outlinepay-toggle-on, #2271b1);
+}
+
+.outlinepay-admin input.outlinepay-toggle[type="checkbox"]:checked::before {
+	content: "";
+	float: none;
+	margin: 0;
+	width: 16px;
+	height: 16px;
+	transform: translateX(18px);
+}
+
+.outlinepay-admin input.outlinepay-toggle[type="checkbox"]:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.outlinepay-admin input.outlinepay-toggle[type="checkbox"]:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+[dir="rtl"] .outlinepay-admin input.outlinepay-toggle[type="checkbox"]::before {
+	left: auto;
+	right: 3px;
+}
+
+[dir="rtl"] .outlinepay-admin input.outlinepay-toggle[type="checkbox"]:checked::before {
+	transform: translateX(-18px);
+}
+
+@media (max-width: 782px) {
+	.outlinepay-admin input.outlinepay-toggle[type="checkbox"] {
+		width: 40px;
+		min-width: 40px;
+		height: 22px;
+		margin: 0;
+	}
+
+	.outlinepay-admin input.outlinepay-toggle[type="checkbox"]::before,
+	.outlinepay-admin input.outlinepay-toggle[type="checkbox"]:checked::before {
+		width: 16px;
+		height: 16px;
+		margin: 0;
 	}
 }
 
-.outlinepay-method input[type="checkbox"] {
+@media (forced-colors: active) {
+	.outlinepay-admin input.outlinepay-toggle[type="checkbox"] {
+		appearance: auto;
+		-webkit-appearance: auto;
+		width: 18px;
+		min-width: 18px;
+		height: 18px;
+		border-radius: 3px;
+		background: transparent;
+	}
+
+	.outlinepay-admin input.outlinepay-toggle[type="checkbox"]::before,
+	.outlinepay-admin input.outlinepay-toggle[type="checkbox"]:checked::before {
+		content: none;
+	}
+}
+
+/* Shopper cancel status chips */
+.outlinepay-cancel-statuses {
+	margin-top: 8px;
+	padding-top: 12px;
+	border-top: 1px solid var(--outlinepay-border-subtle);
+	transition: opacity 0.15s ease;
+}
+
+.outlinepay-cancel-statuses.is-disabled {
+	opacity: 0.5;
+}
+
+.outlinepay-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.outlinepay-chip {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 14px;
+	border: 1px solid #d0d5dd;
+	border-radius: 999px;
+	background: #ffffff;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--outlinepay-ink);
+	cursor: pointer;
+	transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.outlinepay-chip input[type="checkbox"] {
 	margin: 0;
 }
 
+.outlinepay-chip:has(input:checked) {
+	border-color: var(--outlinepay-toggle-on);
+	background: #f0f6fc;
+	color: #135e96;
+}
+
+.outlinepay-chip:has(input:disabled) {
+	cursor: not-allowed;
+}
+
+@supports not selector(:has(input)) {
+	.outlinepay-chip.is-checked {
+		border-color: var(--outlinepay-toggle-on);
+		background: #f0f6fc;
+		color: #135e96;
+	}
+}
+
+/* Sticky Save bar */
+.outlinepay-settings-form,
+.outlinepay-methods-form {
+	padding-bottom: 16px;
+}
+
+.outlinepay-settings-form input,
+.outlinepay-settings-form button,
+.outlinepay-settings-form label,
+.outlinepay-methods-form input,
+.outlinepay-methods-form button,
+.outlinepay-methods-form label {
+	scroll-margin-bottom: 84px;
+}
+
+.outlinepay-save-bar {
+	position: sticky;
+	bottom: 0;
+	z-index: 20;
+	max-width: var(--outlinepay-max);
+	margin-top: 20px;
+	padding: 13px 20px;
+	background: rgba(255, 255, 255, 0.96);
+	border: 1px solid var(--outlinepay-border);
+	border-radius: var(--outlinepay-radius);
+	box-shadow: 0 -4px 16px rgba(16, 24, 40, 0.08);
+	box-sizing: border-box;
+}
+
+.outlinepay-save-bar.is-dirty {
+	border-color: #fedf89;
+}
 
 .outlinepay-save {
 	display: flex;
@@ -273,22 +797,38 @@
 }
 
 .outlinepay-save-note {
-	font-size: 12px;
-	color: #787c82;
+	font-size: 12.5px;
+	color: var(--outlinepay-muted);
 }
 
-.outlinepay-status-table th,
-.outlinepay-status-table td {
-	padding: 6px 10px;
+.outlinepay-save-note.is-dirty {
+	color: #b54708;
+	font-weight: 600;
 }
 
+/* Action bar */
+.outlinepay-action-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+.outlinepay-inline-action {
+	margin: 6px 0 0;
+}
+
+/* Self-check accordion and tables */
 .outlinepay-self-check-details {
-	max-width: 720px;
-	margin-top: 24px;
-	background: #fff;
-	border: 1px solid #dcdcde;
-	border-radius: 6px;
+	max-width: var(--outlinepay-max);
+	margin-top: 20px;
+	background: var(--outlinepay-surface);
+	border: 1px solid var(--outlinepay-border);
+	border-radius: var(--outlinepay-radius);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 	box-sizing: border-box;
+	overflow: hidden;
 }
 
 .outlinepay-self-check-summary {
@@ -296,7 +836,7 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px 12px;
-	padding: 12px 16px;
+	padding: 14px 20px;
 	cursor: pointer;
 	list-style: none;
 }
@@ -308,7 +848,7 @@
 .outlinepay-self-check-summary::before {
 	content: "\25B6";
 	font-size: 10px;
-	color: #50575e;
+	color: var(--outlinepay-muted);
 	transition: transform 0.15s ease;
 }
 
@@ -317,71 +857,289 @@
 }
 
 .outlinepay-self-check-title {
-	font-size: 14px;
+	font-size: 15px;
 	font-weight: 600;
-	color: #1d2327;
+	color: var(--outlinepay-ink);
 }
 
 .outlinepay-self-check-status {
-	display: inline-block;
-	padding: 2px 8px;
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 10px;
 	border-radius: 999px;
 	font-size: 12px;
 	font-weight: 600;
+	line-height: 1.5;
 }
 
 .outlinepay-self-check-status-ok {
-	background: #edfaef;
-	color: #007017;
+	background: #ecfdf3;
+	color: #067647;
 }
 
 .outlinepay-self-check-status-warn {
-	background: #fcf0f1;
-	color: #b32d2e;
+	background: #fef3f2;
+	color: #b42318;
 }
 
 .outlinepay-self-check-time {
 	margin-left: auto;
 	font-size: 12px;
-	color: #646970;
+	color: var(--outlinepay-muted);
 }
 
 .outlinepay-self-check-body {
-	padding: 4px 16px 16px;
-	border-top: 1px solid #f0f0f1;
+	padding: 16px 20px 20px;
+	border-top: 1px solid var(--outlinepay-border-subtle);
 }
 
-.outlinepay-danger-zone {
-	max-width: 720px;
-	margin-top: 24px;
-	padding: 16px 18px;
-	background: #fff;
-	border: 1px solid #d63638;
-	border-left-width: 4px;
-	border-radius: 6px;
+.outlinepay-self-check-body > :first-child {
+	margin-top: 0;
+}
+
+.outlinepay-check-code {
+	margin: 14px 0 18px;
+	padding: 14px 16px;
+	background: var(--outlinepay-surface-muted);
+	border: 1px solid var(--outlinepay-border);
+	border-radius: 10px;
 	box-sizing: border-box;
 }
 
-.outlinepay-danger-zone h2 {
-	margin-top: 0;
-	color: #b32d2e;
+.outlinepay-check-code-ok {
+	border-color: #abefc6;
+	background: #f6fef9;
+}
+
+.outlinepay-check-code-fail {
+	border-color: #fecdca;
+	background: #fffbfa;
+}
+
+.outlinepay-check-code-label {
+	margin: 0 0 6px;
+	font-size: 11.5px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--outlinepay-muted);
+}
+
+.outlinepay-check-code-row {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.outlinepay-check-code-row code {
+	font-size: 16px;
+	font-weight: 600;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: #ffffff;
+	border: 1px solid var(--outlinepay-border);
+}
+
+.outlinepay-check-code-help {
+	margin: 8px 0 0;
+	font-size: 13px;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-check-code-time {
+	margin: 4px 0 0;
+	font-size: 12px;
+	color: var(--outlinepay-muted);
+}
+
+.outlinepay-check-group {
+	margin: 18px 0 8px;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-check-table {
+	width: 100%;
+	border-collapse: collapse;
+	border: 1px solid var(--outlinepay-border);
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--outlinepay-surface);
+	font-size: 13px;
+}
+
+.outlinepay-check-table thead th {
+	text-align: left;
+	padding: 9px 12px;
+	font-size: 11.5px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--outlinepay-muted);
+	background: var(--outlinepay-surface-muted);
+	border-bottom: 1px solid var(--outlinepay-border);
+}
+
+.outlinepay-check-table tbody td {
+	padding: 10px 12px;
+	vertical-align: top;
+	color: var(--outlinepay-ink);
+	border-bottom: 1px solid var(--outlinepay-border-subtle);
+	line-height: 1.45;
+}
+
+.outlinepay-check-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.outlinepay-check-col-result {
+	width: 78px;
+}
+
+.outlinepay-check-col-who {
+	width: 148px;
+}
+
+.outlinepay-check-who {
+	color: var(--outlinepay-muted);
+	font-size: 12.5px;
+}
+
+.outlinepay-support-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 18px 0 4px;
+	font-size: 13px;
+	color: var(--outlinepay-ink);
+}
+
+.outlinepay-support-time {
+	margin: 0;
+	font-size: 12px;
+	color: var(--outlinepay-muted);
+}
+
+.outlinepay-copy-status {
+	font-size: 12px;
+	font-weight: 600;
+	color: #067647;
+}
+
+/* Disconnect card */
+.outlinepay-danger-zone {
+	border-color: #f3c6c7;
+}
+
+.outlinepay-danger-zone .outlinepay-card-head {
+	border-bottom-color: #f9e2e2;
+}
+
+.outlinepay-danger-zone .outlinepay-card-head h2 {
+	color: #b42318;
 }
 
 .outlinepay-admin .button.outlinepay-danger-button {
-	background: #d63638;
-	border-color: #b32d2e;
-	color: #fff;
+	background: #d92d20;
+	border-color: #b42318;
+	color: #ffffff;
 }
 
 .outlinepay-admin .button.outlinepay-danger-button:hover,
 .outlinepay-admin .button.outlinepay-danger-button:focus {
-	background: #b32d2e;
-	border-color: #8a2424;
-	color: #fff;
+	background: #b42318;
+	border-color: #912018;
+	color: #ffffff;
+}
+
+/* WP-Admin Order Screen blocks */
+.outlinepay-order-number {
+	clear: both;
+	margin: 14px 0 6px;
+	padding: 13px 15px;
+	background: var(--outlinepay-surface-muted, #f8fafc);
+	border: 1px solid var(--outlinepay-border, #e2e5ea);
+	border-radius: 10px;
+	color: var(--outlinepay-ink, #111827);
+	box-sizing: border-box;
+}
+
+.outlinepay-order-number-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	margin: 0;
+	font-size: 13px;
+}
+
+.outlinepay-order-number code {
+	background: #ffffff;
+	border: 1px solid var(--outlinepay-border, #e2e5ea);
+	border-radius: 5px;
+	padding: 2px 7px;
+	font-size: 12.5px;
+}
+
+.outlinepay-order-number-hint {
+	margin: 6px 0 0;
+	font-size: 12.5px;
+	color: var(--outlinepay-muted, #667085);
+}
+
+.outlinepay-order-number .outlinepay-approval-number {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 10px 0 0;
+	padding-top: 10px;
+	border-top: 1px solid var(--outlinepay-border-subtle, #eef0f4);
+	font-size: 13px;
+}
+
+.outlinepay-order-number .outlinepay-receipt {
+	margin: 10px 0 0;
+	padding-top: 10px;
+	border-top: 1px solid var(--outlinepay-border-subtle, #eef0f4);
+	font-size: 13px;
+}
+
+.outlinepay-test-payment {
+	clear: both;
+	margin: 12px 0;
+	padding: 12px 14px;
+	background: #fffaeb;
+	border: 1px solid #fedf89;
+	border-radius: 10px;
+	color: #7a2e0e;
+	box-sizing: border-box;
+}
+
+.outlinepay-test-payment-text {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
 }
 
 @media (max-width: 600px) {
-	.outlinepay-methods {
-		grid-template-columns: 1fr;
+	.outlinepay-card-head,
+	.outlinepay-card-body,
+	.outlinepay-contract-head,
+	.outlinepay-method,
+	.outlinepay-self-check-summary,
+	.outlinepay-self-check-body,
+	.outlinepay-save-bar {
+		padding-left: 14px;
+		padding-right: 14px;
+	}
+
+	.outlinepay-card-body > .outlinepay-methods-fieldset {
+		margin-left: -14px;
+		margin-right: -14px;
 	}
 }

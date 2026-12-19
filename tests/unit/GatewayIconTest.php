@@ -28,9 +28,14 @@ class GatewayIconTest extends TestCase {
 
 	public function test_every_method_has_a_local_svg_icon() {
 		foreach ( Settings::METHODS as $method ) {
-			$url = Gateway::method_icon_url( $method );
+			$url  = Gateway::method_icon_url( $method );
+			$path = dirname( OUTLINEPAY_PLUGIN_FILE ) . '/assets/images/methods/' . $method . '.svg';
 			$this->assertStringEndsWith( '/assets/images/methods/' . $method . '.svg', $url, $method );
-			$this->assertFileExists( dirname( OUTLINEPAY_PLUGIN_FILE ) . '/assets/images/methods/' . $method . '.svg', $method );
+			$this->assertFileExists( $path, $method );
+			$svg = (string) file_get_contents( $path );
+			$this->assertStringContainsString( 'viewBox="0 0 48 28"', $svg, $method );
+			$this->assertStringContainsString( 'width="48" height="28"', $svg, $method );
+			$this->assertStringNotContainsString( '<text', $svg, $method . ' must use paths only' );
 		}
 		$this->assertSame( '', Gateway::method_icon_url( 'unknown_method' ) );
 	}
@@ -48,6 +53,7 @@ class GatewayIconTest extends TestCase {
 			$this->assertStringContainsString( '<img ', $img, $method );
 			$this->assertStringContainsString( '/assets/images/methods/' . $method . '.svg', $img, $method );
 			$this->assertStringContainsString( 'class="outlinepay-method-icon"', $img, $method );
+			$this->assertStringContainsString( 'width="48" height="28"', $img, $method );
 		}
 	}
 

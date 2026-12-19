@@ -28,6 +28,8 @@ Methods your provider can enable:
 * Naver Pay
 * Mobile carrier billing
 
+Payment method names and badges are used solely to identify supported checkout options and are the property of their respective owners.
+
 What the plugin does:
 
 * Connects your store with a one-time connect code from your payment provider. No API keys to copy.
@@ -148,9 +150,9 @@ CookiePay privacy policy: https://www.cookiepayments.com/terms/private
 
 == Screenshots ==
 
-1. WooCommerce checkout with Korean payment methods, icons, and a one-line reassurance note.
-2. WooCommerce > OutlinePay settings page with the connected provider wordmark, connection details, payment method toggles, and refund settings.
-3. WooCommerce order screen with the provider order number copy bar, card approval number, and View card receipt link.
+1. WooCommerce Checkout block with Korean payment methods, uniform payment badges, and a one-line reassurance note.
+2. WooCommerce > OutlinePay settings page with the connected provider wordmark, connection summary card, payment method toggle switches, gateway switcher, and sticky Save bar.
+3. WooCommerce order screen with the provider order number copy strip, card approval number, and View card receipt link.
 4. Shopper order confirmation page showing the Virtual Account deposit card with a one-tap copy button.
 
 == Changelog ==

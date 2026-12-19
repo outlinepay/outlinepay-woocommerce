@@ -1,7 +1,8 @@
 /**
  * OutlinePay page and order screen: the Copy buttons for the diagnostic
- * code and the provider's order number, the shopper cancel switch and the
- * payment gateway choice under Payment methods.
+ * code and the provider's order number, the shopper cancel switch, the
+ * payment gateway choice under Payment methods, and dirty-state tracking
+ * for settings forms.
  *
  * Plain script, no build step. Every button with data-outlinepay-copy copies
  * the text of its data-target element and writes the outcome into its
@@ -63,8 +64,8 @@
 		attach( buttons[ i ] );
 	}
 
-	// Shopper cancel: the status boxes belong to the switch above them, so
-	// they are greyed out while it is off.
+	// Shopper cancel: the status chips belong to the switch above them, so
+	// they are disabled while it is off.
 	var cancelSwitch = document.getElementById( 'outlinepay-cancel-enabled' );
 	var cancelStatuses = document.querySelector( '[data-outlinepay-cancel-statuses]' );
 	if ( cancelSwitch && cancelStatuses ) {
@@ -74,14 +75,14 @@
 			for ( var j = 0; j < cancelBoxes.length; j++ ) {
 				cancelBoxes[ j ].disabled = off;
 			}
-			cancelStatuses.style.opacity = off ? '0.5' : '';
+			cancelStatuses.classList.toggle( 'is-disabled', off );
 		};
 		cancelSwitch.addEventListener( 'change', syncCancel );
 		syncCancel();
 	}
 
 	// Payment methods: choosing a contract's payment gateway shows that
-	// gateway's method tiles and hides the others. Hidden boxes are disabled,
+	// gateway's method rows and hides the others. Hidden inputs are disabled,
 	// so the form sends only what the merchant sees. The is-checked classes
 	// mirror the ticks for browsers without CSS :has().
 	var pgChoices = document.querySelectorAll( '[data-outlinepay-pg-choice]' );
@@ -117,10 +118,58 @@
 			}
 		} );
 	}
-	var methodBoxes = document.querySelectorAll( '.outlinepay-method input[type="checkbox"]' );
-	for ( var b = 0; b < methodBoxes.length; b++ ) {
-		methodBoxes[ b ].addEventListener( 'change', function ( event ) {
+
+	// Keep .is-checked synced on method rows, switches, and status chips for
+	// browsers without CSS :has().
+	var checkLabels = document.querySelectorAll( '[data-outlinepay-check-label] input[type="checkbox"]' );
+	for ( var b = 0; b < checkLabels.length; b++ ) {
+		checkLabels[ b ].addEventListener( 'change', function ( event ) {
 			markChecked( event.target );
+		} );
+	}
+
+	// Sticky save bar dirty-state tracking and beforeunload guard.
+	var saveNotes = document.querySelectorAll( '.outlinepay-save-note' );
+	var dirtyForms = [];
+	var trackDirty = function ( note ) {
+		var form = note.closest( 'form' );
+		if ( ! form ) {
+			return;
+		}
+		var state = { form: form, dirty: false };
+		dirtyForms.push( state );
+		var bar = note.closest( '.outlinepay-save-bar' );
+		var markDirty = function () {
+			if ( state.dirty ) {
+				return;
+			}
+			state.dirty = true;
+			var dirtyLabel = note.getAttribute( 'data-dirty-label' );
+			if ( dirtyLabel ) {
+				note.textContent = dirtyLabel;
+			}
+			note.classList.add( 'is-dirty' );
+			if ( bar ) {
+				bar.classList.add( 'is-dirty' );
+			}
+		};
+		form.addEventListener( 'change', markDirty );
+		form.addEventListener( 'submit', function () {
+			state.dirty = false;
+		} );
+	};
+	for ( var s = 0; s < saveNotes.length; s++ ) {
+		trackDirty( saveNotes[ s ] );
+	}
+	if ( dirtyForms.length > 0 ) {
+		window.addEventListener( 'beforeunload', function ( event ) {
+			for ( var d = 0; d < dirtyForms.length; d++ ) {
+				if ( dirtyForms[ d ].dirty ) {
+					event.preventDefault();
+					event.returnValue = '';
+					return;
+				}
+			}
 		} );
 	}
 
