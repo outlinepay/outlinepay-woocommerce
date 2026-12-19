@@ -109,6 +109,49 @@ final class Brand {
 	}
 
 	/**
+	 * First grapheme of a brand name, for the monogram tile. Lowercase ASCII
+	 * letters are uppercased; empty names return an empty string.
+	 *
+	 * @param mixed $name Brand name.
+	 * @return string
+	 */
+	public static function monogram( $name ) {
+		$trimmed = trim( (string) $name );
+		if ( '' === $trimmed || 1 !== preg_match( '/^\X/u', $trimmed, $matches ) ) {
+			return '';
+		}
+		$first = $matches[0];
+		return 1 === preg_match( '/^[a-z]$/', $first ) ? strtoupper( $first ) : $first;
+	}
+
+	/**
+	 * Readable foreground color (#111722 or #ffffff) for text on an accent
+	 * background, using WCAG relative luminance.
+	 *
+	 * @param string|null $hex Accent color as #rrggbb. Defaults to Brand::accent() or #1b54b3.
+	 * @return string
+	 */
+	public static function accent_foreground( $hex = null ) {
+		if ( null === $hex ) {
+			$accent = self::accent();
+			$hex    = null !== $accent ? $accent : '#1b54b3';
+		}
+		if ( ! is_string( $hex ) || 1 !== preg_match( '/^#[0-9a-fA-F]{6}$/', $hex ) ) {
+			$hex = '#1b54b3';
+		}
+		$channels = array(
+			hexdec( substr( $hex, 1, 2 ) ) / 255,
+			hexdec( substr( $hex, 3, 2 ) ) / 255,
+			hexdec( substr( $hex, 5, 2 ) ) / 255,
+		);
+		foreach ( $channels as $index => $value ) {
+			$channels[ $index ] = $value <= 0.03928 ? $value / 12.92 : pow( ( $value + 0.055 ) / 1.055, 2.4 );
+		}
+		$luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+		return $luminance > 0.4 ? '#111722' : '#ffffff';
+	}
+
+	/**
 	 * The provider's support page (see Settings::provider_support_url).
 	 *
 	 * @return string

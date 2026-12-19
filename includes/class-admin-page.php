@@ -140,9 +140,10 @@ final class Admin_Page {
 			$accent = Brand::accent();
 			if ( null !== $accent ) {
 				$escaped_accent = esc_attr( $accent );
-				$inline_css     = '.outlinepay-admin{--outlinepay-accent:' . $escaped_accent . '}'
-					. '.outlinepay-admin .button-primary{background:' . $escaped_accent . ';border-color:' . $escaped_accent . ';color:#fff}'
-					. '.outlinepay-admin .button-primary:hover,.outlinepay-admin .button-primary:focus{background:' . $escaped_accent . ';border-color:' . $escaped_accent . ';color:#fff;filter:brightness(.92)}';
+				$escaped_fg     = esc_attr( Brand::accent_foreground( $accent ) );
+				$inline_css     = '.outlinepay-admin{--outlinepay-accent:' . $escaped_accent . ';--outlinepay-accent-fg:' . $escaped_fg . '}'
+					. '.outlinepay-admin .button-primary{background:' . $escaped_accent . ';border-color:' . $escaped_accent . ';color:var(--outlinepay-accent-fg,#fff)}'
+					. '.outlinepay-admin .button-primary:hover,.outlinepay-admin .button-primary:focus{background:' . $escaped_accent . ';border-color:' . $escaped_accent . ';color:var(--outlinepay-accent-fg,#fff);filter:brightness(.92)}';
 				wp_add_inline_style( self::SCRIPT, $inline_css );
 			}
 		}
@@ -887,13 +888,19 @@ final class Admin_Page {
 			echo '<h1>' . esc_html__( 'OutlinePay', 'outlinepay-for-woocommerce' ) . '</h1>';
 			return;
 		}
-		$name = Brand::user_name();
+		$name     = Brand::user_name();
+		$monogram = Brand::monogram( $name );
 		echo '<div class="outlinepay-brand-header">';
-		echo '<h1 class="outlinepay-brand"><span class="outlinepay-brand-bar" aria-hidden="true"></span><span class="outlinepay-wordmark">' . esc_html( $name ) . '</span></h1>';
-		// English on every site: it names the software, like the plugin list does.
-		echo '<p class="outlinepay-powered">Powered by OutlinePay</p>';
+		echo '<div class="outlinepay-brand-left">';
+		if ( '' !== $monogram ) {
+			echo '<span class="outlinepay-brand-tile" aria-hidden="true">' . esc_html( $monogram ) . '</span>';
+		}
+		echo '<h1 class="outlinepay-brand"><span class="outlinepay-wordmark">' . esc_html( $name ) . '</span></h1>';
 		echo '</div>';
-		// WordPress moves admin notices here, below the powered-by line.
+		// English on every site: it names the software, like the plugin list does.
+		echo '<p class="outlinepay-powered"><span class="outlinepay-powered-mark" aria-hidden="true"></span>Powered by OutlinePay</p>';
+		echo '</div>';
+		// WordPress moves admin notices here, below the masthead card.
 		echo '<hr class="wp-header-end">';
 	}
 

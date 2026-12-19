@@ -168,8 +168,8 @@ class BrandTest extends TestCase {
 
 	public function test_the_header_without_a_logo_is_a_word_mark() {
 		$html = $this->header();
-		$this->assertStringContainsString( '<h1 class="outlinepay-brand"><span class="outlinepay-brand-bar" aria-hidden="true"></span><span class="outlinepay-wordmark">CookiePay</span></h1>', $html );
-		$this->assertStringContainsString( '<p class="outlinepay-powered">Powered by OutlinePay</p>', $html );
+		$this->assertStringContainsString( '<div class="outlinepay-brand-left"><span class="outlinepay-brand-tile" aria-hidden="true">C</span><h1 class="outlinepay-brand"><span class="outlinepay-wordmark">CookiePay</span></h1></div>', $html );
+		$this->assertStringContainsString( '<p class="outlinepay-powered"><span class="outlinepay-powered-mark" aria-hidden="true"></span>Powered by OutlinePay</p>', $html );
 		$this->assertStringNotContainsString( '<img', $html );
 		$this->assertStringNotContainsString( '<style', $html );
 	}
@@ -177,10 +177,27 @@ class BrandTest extends TestCase {
 	public function test_the_header_with_a_logo_renders_wordmark_and_never_remote_image() {
 		$this->brand( self::full() );
 		$html = $this->header();
+		$this->assertStringContainsString( '<span class="outlinepay-brand-tile" aria-hidden="true">C</span>', $html );
 		$this->assertStringContainsString( '<span class="outlinepay-wordmark">CookiePay</span>', $html );
 		$this->assertStringNotContainsString( '<img', $html );
 		$this->assertStringNotContainsString( '<style', $html );
-		$this->assertStringContainsString( '<p class="outlinepay-powered">Powered by OutlinePay</p>', $html );
+		$this->assertStringContainsString( '<p class="outlinepay-powered"><span class="outlinepay-powered-mark" aria-hidden="true"></span>Powered by OutlinePay</p>', $html );
+	}
+
+	public function test_monogram_extracts_first_grapheme_and_uppercases_ascii() {
+		$this->assertSame( 'C', Brand::monogram( 'CookiePay' ) );
+		$this->assertSame( 'A', Brand::monogram( 'acme' ) );
+		$this->assertSame( '쿠', Brand::monogram( '쿠키페이' ) );
+		$this->assertSame( 'N', Brand::monogram( 'NHN KCP' ) );
+		$this->assertSame( '', Brand::monogram( '' ) );
+		$this->assertSame( '', Brand::monogram( '   ' ) );
+	}
+
+	public function test_accent_foreground_picks_readable_contrast() {
+		$this->assertSame( '#ffffff', Brand::accent_foreground( '#1b54b3' ) );
+		$this->assertSame( '#111722', Brand::accent_foreground( '#fee500' ) );
+		$this->brand( array( 'name' => 'Kakao', 'accent' => '#fee500' ) );
+		$this->assertSame( '#111722', Brand::accent_foreground() );
 	}
 
 	public function test_enqueue_adds_accent_inline_style_when_connected() {
@@ -200,16 +217,17 @@ class BrandTest extends TestCase {
 
 		$this->assertCount( 1, $enqueued_inline );
 		$this->assertSame( Admin_Page::SCRIPT, $enqueued_inline[0][0] );
-		$this->assertStringContainsString( '--outlinepay-accent:#1b54b3', $enqueued_inline[0][1] );
-		$this->assertStringContainsString( '.outlinepay-admin .button-primary{background:#1b54b3;border-color:#1b54b3;color:#fff}', $enqueued_inline[0][1] );
+		$this->assertStringContainsString( '--outlinepay-accent:#1b54b3;--outlinepay-accent-fg:#ffffff', $enqueued_inline[0][1] );
+		$this->assertStringContainsString( '.outlinepay-admin .button-primary{background:#1b54b3;border-color:#1b54b3;color:var(--outlinepay-accent-fg,#fff)}', $enqueued_inline[0][1] );
 	}
 
 	public function test_a_korean_admin_reads_the_korean_name_and_english_powered_by() {
 		$this->brand( self::full() );
 		$this->user_locale = 'ko_KR';
 		$html              = $this->header();
+		$this->assertStringContainsString( '<span class="outlinepay-brand-tile" aria-hidden="true">쿠</span>', $html );
 		$this->assertStringContainsString( '<span class="outlinepay-wordmark">쿠키페이</span>', $html );
-		$this->assertStringContainsString( '<p class="outlinepay-powered">Powered by OutlinePay</p>', $html );
+		$this->assertStringContainsString( '<p class="outlinepay-powered"><span class="outlinepay-powered-mark" aria-hidden="true"></span>Powered by OutlinePay</p>', $html );
 	}
 
 	public function test_the_header_escapes_the_record() {

@@ -5,40 +5,81 @@
  * is-checked class that the page renders and admin.js keeps in step.
  */
 .outlinepay-brand-header {
-	margin: 4px 0 14px;
+	max-width: 720px;
+	margin: 4px 0 18px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-top: 3px solid var(--outlinepay-accent, #1b54b3);
+	border-radius: 10px;
+	padding: 15px 20px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 18px;
 }
 
-.outlinepay-admin h1.outlinepay-brand {
+.outlinepay-brand-left {
 	display: inline-flex;
 	align-items: center;
-	gap: 10px;
-	margin: 0;
-	padding: 0;
-	line-height: 1.2;
+	gap: 14px;
+	min-width: 0;
 }
 
-.outlinepay-brand-bar {
-	display: inline-block;
-	width: 4px;
-	height: 24px;
-	border-radius: 999px;
+.outlinepay-brand-tile {
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
 	background: var(--outlinepay-accent, #1b54b3);
+	color: var(--outlinepay-accent-fg, #fff);
+	font-size: 21px;
+	font-weight: 700;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.14);
 	flex-shrink: 0;
 }
 
+.outlinepay-admin h1.outlinepay-brand {
+	margin: 0;
+	padding: 0;
+	line-height: 1.1;
+	min-width: 0;
+}
+
 .outlinepay-wordmark {
-	font-size: 24px;
+	font-size: clamp(22px, 2.6vw, 30px);
 	font-weight: 700;
-	letter-spacing: -0.02em;
-	color: inherit;
+	letter-spacing: -0.015em;
+	color: #1d2327;
+	overflow-wrap: anywhere;
 	word-break: keep-all;
 }
 
 .outlinepay-powered {
-	margin: 4px 0 0 14px;
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	margin: 0;
+	padding: 5px 10px;
+	border-radius: 999px;
+	background: #f6f7f7;
+	border: 1px solid #e2e4e7;
 	font-size: 12px;
 	font-weight: 500;
 	color: #646970;
+	white-space: nowrap;
+}
+
+.outlinepay-powered-mark {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	background: url('../images/icon.svg') no-repeat center / contain;
 }
 
 .outlinepay-contracts {
