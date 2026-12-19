@@ -1553,6 +1553,21 @@ class AdminPageTest extends TestCase {
 		$this->assertStringContainsString( '/assets/images/methods/card.svg', $html );
 		$this->assertStringNotContainsString( 'type="radio"', $html );
 		$this->assertStringNotContainsString( '<table', $html );
+		// Standalone form wraps the card, and the card closes before the sticky save bar.
+		$pos_form_open  = strpos( $html, 'class="outlinepay-methods-form">' );
+		$pos_card_open  = strpos( $html, '<section class="outlinepay-card">' );
+		$pos_card_close = strpos( $html, '</div></section>' );
+		$pos_save_bar   = strpos( $html, '<div class="outlinepay-save-bar">' );
+		$pos_form_close = strpos( $html, '</form>' );
+		$this->assertNotFalse( $pos_form_open );
+		$this->assertNotFalse( $pos_card_open );
+		$this->assertNotFalse( $pos_card_close );
+		$this->assertNotFalse( $pos_save_bar );
+		$this->assertNotFalse( $pos_form_close );
+		$this->assertLessThan( $pos_card_open, $pos_form_open );
+		$this->assertLessThan( $pos_card_close, $pos_card_open );
+		$this->assertLessThan( $pos_save_bar, $pos_card_close );
+		$this->assertLessThan( $pos_form_close, $pos_save_bar );
 	}
 
 	public function test_connection_and_refunds_cards_use_refunds_permitted_as_single_source_of_truth() {

@@ -1455,24 +1455,24 @@ final class Admin_Page {
 			self::render_contract_methods( $contracts, $standalone );
 			return;
 		}
-		self::card_open( __( 'Payment methods', 'outlinepay-for-woocommerce' ) );
-		echo '<p class="outlinepay-card-intro">' . esc_html__( 'These are the methods your payment provider has enabled for your store. You can hide any of them. To add a method, ask your payment provider.', 'outlinepay-for-woocommerce' ) . '</p>';
 		if ( $standalone ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="outlinepay-methods-form">';
 			wp_nonce_field( 'outlinepay_methods' );
 			echo '<input type="hidden" name="action" value="outlinepay_methods">';
 		}
+		self::card_open( __( 'Payment methods', 'outlinepay-for-woocommerce' ) );
+		echo '<p class="outlinepay-card-intro">' . esc_html__( 'These are the methods your payment provider has enabled for your store. You can hide any of them. To add a method, ask your payment provider.', 'outlinepay-for-woocommerce' ) . '</p>';
 		echo '<fieldset class="outlinepay-methods-fieldset"><legend class="screen-reader-text">' . esc_html__( 'Show at checkout', 'outlinepay-for-woocommerce' ) . '</legend>';
 		echo '<div class="outlinepay-methods">';
 		foreach ( $methods as $row ) {
 			self::method_row( 'outlinepay_shown_' . $row['method'], $row['method'], true, false );
 		}
 		echo '</div></fieldset>';
+		self::card_close();
 		if ( $standalone ) {
 			self::render_save_bar( __( 'Save methods', 'outlinepay-for-woocommerce' ), 'submit' );
 			echo '</form>';
 		}
-		self::card_close();
 	}
 
 	/**

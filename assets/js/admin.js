@@ -131,6 +131,25 @@
 	// Sticky save bar dirty-state tracking and beforeunload guard.
 	var saveNotes = document.querySelectorAll( '.outlinepay-save-note' );
 	var dirtyForms = [];
+	var snapshotForm = function ( form ) {
+		var parts = [];
+		var elements = form.elements;
+		for ( var idx = 0; idx < elements.length; idx++ ) {
+			var el = elements[ idx ];
+			if ( ! el.name || el.disabled ) {
+				continue;
+			}
+			var type = ( el.type || '' ).toLowerCase();
+			if ( type === 'submit' || type === 'button' || type === 'reset' || type === 'file' ) {
+				continue;
+			}
+			if ( ( type === 'checkbox' || type === 'radio' ) && ! el.checked ) {
+				continue;
+			}
+			parts.push( encodeURIComponent( el.name ) + '=' + encodeURIComponent( el.value ) );
+		}
+		return parts.join( '&' );
+	};
 	var trackDirty = function ( note ) {
 		var form = note.closest( 'form' );
 		if ( ! form ) {
@@ -139,21 +158,19 @@
 		var state = { form: form, dirty: false };
 		dirtyForms.push( state );
 		var bar = note.closest( '.outlinepay-save-bar' );
-		var markDirty = function () {
-			if ( state.dirty ) {
-				return;
-			}
-			state.dirty = true;
+		var cleanLabel = note.textContent;
+		var baseline = snapshotForm( form );
+		var syncDirty = function () {
+			var dirty = snapshotForm( form ) !== baseline;
+			state.dirty = dirty;
 			var dirtyLabel = note.getAttribute( 'data-dirty-label' );
-			if ( dirtyLabel ) {
-				note.textContent = dirtyLabel;
-			}
-			note.classList.add( 'is-dirty' );
+			note.textContent = dirty && dirtyLabel ? dirtyLabel : cleanLabel;
+			note.classList.toggle( 'is-dirty', dirty );
 			if ( bar ) {
-				bar.classList.add( 'is-dirty' );
+				bar.classList.toggle( 'is-dirty', dirty );
 			}
 		};
-		form.addEventListener( 'change', markDirty );
+		form.addEventListener( 'change', syncDirty );
 		form.addEventListener( 'submit', function () {
 			state.dirty = false;
 		} );
